@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B2263">
+<title>Psst! test game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* VOICE cozy and playful, never pushy. IDEA a bedside joke book: night rooms, lamp light, a puzzle on a card.
+   PICTURE Cozy Spot scenes behind the greeting and the board. COLOUR night purple, lamp yellow, lilac paper.
+   TYPE Fredoka for titles and letters, Nunito for reading. LAYOUT one phone column, tabs at the bottom. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--bg:#F4F1FB;--card:#FFFFFF;--ink:#231A47;--ink2:#5E5679;--line:#E8E2F5;--chip:#EEE9FA;--brand:#5B3FD9;--brand-d:#4128B5;--brand-ink:#4B32C4;--brand-soft:#EFEAFF;--sun:#FFC93C;--sun-d:#E2A611;--night:#2B2263;--night2:#221B52;--good:#167A4F;--good-bg:#E2F5EA;--warm-bg:#FFF3D1;--warm-ink:#7A4E00;--danger:#B3264F;--shadow:0 0.25rem 0.875rem rgba(35,26,71,.07);--surround:#E7E1F6}
+html[data-dark="1"]{--bg:#17132F;--card:#231D47;--ink:#F3F0FF;--ink2:#BDB5DB;--line:#362E68;--chip:#2F285E;--brand-ink:#CFC3FF;--brand-soft:#2F285E;--good:#7BE0B0;--good-bg:#183A2C;--warm-bg:#3A3018;--warm-ink:#FFD98A;--danger:#FF8FB0;--shadow:none;--surround:#0F0C22}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16PX;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[data-dark="1"]{color-scheme:dark}
+body{margin:0;background:var(--surround);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.35;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:0.1875rem solid #8B6CFF;outline-offset:0.125rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:30rem;margin:0 auto;min-height:100vh;min-height:var(--vh,100vh);background:var(--bg);position:relative;overflow:hidden}
+.screen{min-height:100vh;min-height:var(--vh,100vh);padding-top:var(--sat);padding-bottom:calc(6.5rem + var(--sab))}
+.screen.edge{padding-top:0}
+.screen.no-tabs{padding-bottom:calc(2rem + var(--sab))}
+.disp{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+.h1{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:1.85rem;line-height:1.1;margin:0}
+.h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:1.25rem;line-height:1.2;margin:0}
+.sub{font-size:.875rem;color:var(--ink2);font-weight:700}
+.small{font-size:.8rem;color:var(--ink2);font-weight:700}
+.row{display:flex;align-items:center;gap:0.625rem}
+.grow{flex:1}
+.pad{padding:0 1rem}
+.top{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem 0}
+.iconbtn{width:2.75rem;height:2.75rem;flex:none;border-radius:62.4375rem;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.iconbtn.glass{background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
+.coins{height:2.5rem;padding:0 0.3125rem 0 0.625rem;border-radius:62.4375rem;background:#fff;color:#231A47;display:inline-flex;align-items:center;gap:0.375rem;font-size:1rem;font-weight:800;box-shadow:var(--shadow);white-space:nowrap}
+.coins .plus{width:1.875rem;height:1.875rem;border-radius:62.4375rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.card{background:var(--card);border-radius:1.375rem;box-shadow:var(--shadow)}
+.btn{height:3.75rem;border-radius:1.25rem;background:var(--sun);box-shadow:0 0.3125rem 0 var(--sun-d);display:flex;align-items:center;justify-content:center;gap:0.625rem;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:1.45rem;color:#231A47;width:100%}
+.btn:active{transform:translateY(0.1875rem);box-shadow:0 0.125rem 0 var(--sun-d)}
+.btn.purple{background:var(--brand);box-shadow:0 0.25rem 0 var(--brand-d);color:#fff}
+.btn.mid{height:3.25rem;font-size:1.2rem}
+.btn.ghost{background:var(--card);box-shadow:none;border:0.125rem solid var(--line);color:var(--brand-ink);font-family:Nunito,sans-serif;font-weight:800;font-size:1rem}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{height:2.75rem;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--brand-ink);width:100%}
+.chip{height:2.125rem;padding:0 0.8125rem;border-radius:62.4375rem;background:var(--card);display:inline-flex;align-items:center;gap:0.375rem;font-weight:800;font-size:.9rem;white-space:nowrap}
+.pill{height:1.5rem;padding:0 0.5625rem;border-radius:62.4375rem;display:inline-flex;align-items:center;gap:0.25rem;font-size:.72rem;font-weight:800;letter-spacing:0.0187rem;white-space:nowrap}
+.bar{height:0.5rem;border-radius:62.4375rem;background:var(--chip);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:62.4375rem;background:var(--brand)}
+.switch{width:3.25rem;height:2rem;flex:none;border-radius:62.4375rem;background:#DDD6EE;position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;left:0.1875rem;top:0.1875rem;width:1.625rem;height:1.625rem;border-radius:62.4375rem;background:#fff;box-shadow:0 0.0625rem 0.1875rem rgba(0,0,0,.2);transition:left .2s}
+.switch[aria-checked="true"]{background:var(--brand)}
+.switch[aria-checked="true"]::after{left:1.4375rem}
+.list{border-radius:1.375rem;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.li{min-height:3.375rem;padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;border-bottom:0.0625rem solid var(--line);width:100%;text-align:left}
+.li:last-child{border-bottom:0}
+.li .ic{color:var(--brand-ink);display:flex}
+.sec{margin:1.25rem 1.5rem 0.5rem;font-size:.75rem;font-weight:800;letter-spacing:0.0625rem;color:var(--ink2)}
+.scene{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+/* tabs */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:30rem;height:calc(4.875rem + var(--sab));padding:0 0.25rem var(--sab);background:var(--card);border-top:0.0625rem solid var(--line);display:flex;z-index:20}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.1875rem;padding-top:0.5rem;color:var(--ink2);font-size:.75rem;font-weight:700}
+.tab .ti{width:3.5rem;height:2rem;border-radius:62.4375rem;display:flex;align-items:center;justify-content:center;position:relative}
+.tab.on{color:var(--brand-ink);font-weight:800}
+.tab.on .ti{background:var(--brand-soft)}
+.tab.locked{opacity:.5}
+.tab .lk{position:absolute;right:0.5rem;top:-0.125rem;width:1rem;height:1rem;border-radius:62.4375rem;background:var(--ink2);color:var(--card);display:flex;align-items:center;justify-content:center}
+/* sheets and toasts */
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(23,18,52,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:100%;max-width:30rem;max-height:92vh;overflow:auto;background:var(--card);border-radius:1.875rem 1.875rem 0 0;padding:0.75rem 1.375rem calc(1.625rem + var(--sab));animation:up .25s ease-out}
+.sheet .grab{width:2.75rem;height:0.3125rem;border-radius:62.4375rem;background:var(--line);margin:0 auto 0.875rem}
+.veil.center{align-items:center;padding:1rem}
+.veil.center .sheet{border-radius:1.75rem;padding:1.375rem}
+@keyframes up{from{transform:translateY(2.5rem);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.toast{position:fixed;left:50%;top:calc(0.875rem + var(--sat));transform:translateX(-50%);z-index:60;background:#231A47;color:#fff;padding:0.625rem 1rem;border-radius:1rem;font-weight:800;font-size:.9rem;box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.25);max-width:92vw;text-align:center;animation:drop .25s ease-out}
+@keyframes drop{from{transform:translate(-50%,-0.875rem);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+/* puzzle */
+.board{flex:none;background:#fff;border-radius:1.625rem;padding:0.625rem;box-shadow:0 0.75rem 1.875rem rgba(0,0,0,.18);touch-action:none;user-select:none;-webkit-user-select:none}
+.grid{position:relative}
+.cell{position:absolute;border-radius:27%;background:#F5F2FC}
+.cell.lit{background:var(--sun);animation:pop .35s ease-out}
+.cell.mark{box-shadow:inset 0 0 0 0.1875rem #8B62F0;animation:pulse 1.4s ease-in-out infinite}
+.cap{position:absolute;box-sizing:border-box;border-radius:62.4375rem}
+.cap.sel{background:rgba(91,63,217,.22);border:0.1562rem solid rgba(91,63,217,.6)}
+.ltr{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;font-weight:600;color:#231A47;pointer-events:none}
+.ltr.tap{background:var(--brand);color:#fff;border-radius:27%}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-0.375rem)}75%{transform:translateX(0.375rem)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 0.1875rem #FFC93C}}
+.wchip{height:2.125rem;padding:0 0.75rem;border-radius:62.4375rem;background:#fff;border:0.125rem solid #fff;display:inline-flex;align-items:center;font-weight:800;font-size:.92rem;letter-spacing:0.0625rem;color:#231A47;white-space:nowrap}
+.wchip.done{text-decoration:line-through}
+.helpbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:30rem;padding:0.75rem 0.5rem calc(1rem + var(--sab));display:flex;justify-content:space-around;background:#1B1544;border-top:0.0625rem solid #332A73;z-index:20}
+.hb{width:4.125rem;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:.75rem;font-weight:800}
+.hb .hi{position:relative;width:3.25rem;height:3.25rem;border-radius:1.125rem;background:#fff;color:#231A47;display:flex;align-items:center;justify-content:center}
+.hb .price{position:absolute;left:0.1875rem;right:0.1875rem;bottom:-0.5rem;height:1.1875rem;border-radius:62.4375rem;background:#fff;border:0.0938rem solid #E6DFF5;display:flex;align-items:center;justify-content:center;gap:0.125rem;font-size:.68rem;color:#231A47}
+.hb .price.free{background:var(--sun);border-color:var(--sun)}
+.hb span.lb{margin-top:0.75rem}
+.tiles{display:flex;justify-content:center;gap:0.375rem;flex-wrap:wrap}
+.tile{border-radius:0.75rem;background:var(--sun);box-shadow:0 0.25rem 0 var(--sun-d);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:700;color:#231A47}
+.fadein{animation:fade .5s both}
+.popin{animation:pop .45s ease-out both}
+input.field,textarea.field{width:100%;border-radius:1rem;border:0.125rem solid var(--line);background:var(--card);padding:0.625rem 0.875rem;font-weight:800;font-size:1.05rem;color:var(--ink)}
+input.field:focus,textarea.field:focus{outline:none;border-color:var(--brand)}
+.err{color:var(--danger);font-size:.85rem;font-weight:800;margin-top:0.375rem}
+/* puzzle screen: one column as tall as the screen; the board gets the space that is left (fitBoard in play.js) */
+.play{display:flex;flex-direction:column;height:100vh;height:var(--vh,100vh);padding-bottom:0;overflow:hidden}
+.play.scroll{height:auto;min-height:100vh;min-height:var(--vh,100vh);overflow:visible}
+.phead{position:relative;flex:none;height:calc(8.75rem + var(--sat));padding-top:var(--sat);overflow:hidden;border-radius:0 0 1.75rem 1.75rem}
+.phead .scrim{position:absolute;top:0;left:0;bottom:0;width:80%}
+.ptop{position:relative;padding:0.75rem 1rem 0}
+.ptitle{font-weight:800;line-height:1.25}
+.psub{font-size:.8rem;font-weight:700;opacity:.85}
+.pjoke{position:relative;flex:none;margin:-3rem 1rem 0;padding:0.875rem 1.125rem 1rem;background:#fff;border-radius:1.375rem;box-shadow:0 0.625rem 1.5rem rgba(0,0,0,.16);color:#231A47}
+.pjoke .lab{font-size:.75rem;font-weight:800;letter-spacing:0.075rem;color:#5B3FD9}
+.pjoke .q{margin-top:0.25rem;font-size:1.45rem;line-height:1.25}
+.pbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.875rem 1rem 0}
+.pintro{flex:none;padding:0.75rem 1.25rem 0;color:#231A47}
+.pintro .t{font-size:1.6rem;line-height:1.15}
+.pintro .s{font-size:.88rem;font-weight:700}
+.pchips{flex:none;margin:0.75rem 1rem 0}
+.parea{flex:1 1 0;min-height:0;margin:0.75rem 1rem 0;display:flex;align-items:center;justify-content:center}
+.pstatus{flex:none;margin-top:0.5rem;padding:0 1rem;min-height:1.3em;text-align:center;font-size:.88rem;font-weight:800;line-height:1.3}
+.pfoot{flex:none;margin-top:0.625rem}
+.play .helpbar{position:relative;left:auto;bottom:auto;transform:none;max-width:none}
+.recvfoot{padding:0 1rem calc(1rem + var(--sab))}
+.recvfoot .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem 1.375rem;margin-top:1rem;font-size:.8rem;font-weight:700}
+.ppunch{background:var(--card);color:var(--ink);text-align:center;border-radius:1.75rem 1.75rem 0 0;padding:1.125rem 1.375rem calc(1.375rem + var(--sab));box-shadow:0 -0.5rem 1.5rem rgba(0,0,0,.12)}
+.ppunch .lab{font-size:.8rem;font-weight:800;letter-spacing:0.075rem;color:var(--brand-ink)}
+.ppunch .pl{margin-top:0.375rem;font-size:1.9rem;line-height:1.15;transition:opacity .4s}
+.ppunch .btn{margin-top:1rem}
+.play.short .phead{height:calc(6.75rem + var(--sat))}
+.play.short .pjoke{margin-top:-2.375rem;padding:0.6875rem 1rem 0.8125rem}
+.play.short .pjoke .q{font-size:1.3rem}
+.play.short .pintro .t{font-size:1.4rem}
+.play.short .pchips,.play.short .parea{margin-top:0.5625rem}
+.play.tiny .phead{height:calc(3.875rem + var(--sat));border-radius:0 0 1.375rem 1.375rem}
+.play.tiny .ptop{padding-top:0.5625rem}
+.play.tiny .pjoke{margin-top:0.5rem;padding:0.5625rem 0.875rem 0.6875rem;box-shadow:0 0.375rem 1rem rgba(0,0,0,.12)}
+.play.tiny .pjoke .lab{font-size:.68rem}
+.play.tiny .pjoke .q{margin-top:0.125rem;font-size:1.16rem}
+.play.tiny .pbar{padding-top:0.625rem}
+.play.tiny .pintro{padding-top:0.5rem}
+.play.tiny .pintro .t{font-size:1.22rem}
+.play.tiny .pintro .s{font-size:.8rem}
+.play.tiny .pchips,.play.tiny .parea{margin-top:0.4375rem}
+.play.tiny .pstatus{margin-top:0.3125rem;font-size:.8rem}
+.play.tiny .pfoot{margin-top:0.375rem}
+.play.short .tiles,.play.tiny .tiles{gap:0.3125rem}
+.play.short .wchip{height:1.875rem;padding:0 0.625rem;font-size:.84rem;letter-spacing:0.05rem}
+.play.tiny .wchip{height:1.625rem;padding:0 0.5rem;font-size:.76rem;letter-spacing:0.025rem;border-width:0.0938rem}
+.play.short .helpbar,.play.tiny .helpbar{padding-top:0.5rem;padding-bottom:calc(0.625rem + var(--sab))}
+.play.short .hb .hi{width:2.875rem;height:2.875rem;border-radius:1rem}
+.play.tiny .hb .hi{width:2.625rem;height:2.625rem;border-radius:0.875rem}
+.play.short .hb span.lb,.play.tiny .hb span.lb{margin-top:0.625rem;font-size:.7rem}
+.play.tiny .board{padding:0.4375rem;border-radius:1.25rem}
+.play.short .ppunch .pl{font-size:1.6rem}
+.play.tiny .ppunch{padding-top:0.75rem;padding-bottom:calc(0.875rem + var(--sab))}
+.play.tiny .ppunch .pl{font-size:1.38rem}
+.play.tiny .ppunch .btn{margin-top:0.625rem;height:3.125rem;font-size:1.2rem}
+.play.tiny .recvfoot .links{margin-top:0.5rem}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast" aria-live="polite"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Psst! needs JavaScript to play.</p></noscript>
+<script>
+(function () {
+'use strict';
+/* Psst! puzzle generator, version 1.
+   Places theme words so the empty squares exactly fit a line (punchline or message),
+   then pours the line's letters into those squares in reading order. Seeded, so the
+   same line + theme + seed always rebuilds the same grid (needed for daily jokes and links). */
+const GEN_VERSION = 1;
+const DIRS = { R: [1, 0], D: [0, 1], DR: [1, 1], UR: [1, -1], L: [-1, 0], U: [0, -1], UL: [-1, -1], DL: [-1, 1] };
+const EASY = ['R', 'D'], MID = ['R', 'D', 'DR', 'UR'], HARD = ['R', 'D', 'DR', 'UR', 'L', 'U', 'UL', 'DL'];
+const MSG_DIRS = ['R', 'D', 'DR'];
+const GRID_BLOCK = ['DAMN', 'HELL', 'SHIT', 'FUCK', 'PISS', 'CRAP', 'SLUT', 'DICK', 'COCK', 'TWAT', 'CUNT', 'ARSE', 'NAZI', 'RAPE', 'PORN', 'BITCH', 'WHORE', 'PENIS'];
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function shuffleWith(arr, r) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  return arr;
+}
+
+function lettersOf(text) { return String(text).toUpperCase().replace(/[^A-Z]/g, ''); }
+
+function sizeFor(L) {
+  for (const n of [6, 7, 8, 9]) if (L <= Math.floor(n * n / 2)) return n;
+  return null;
+}
+
+function dirsFor(n) { return n <= 6 ? EASY : n <= 8 ? MID : HARD; }
+
+function placements(g, n, w, dirs) {
+  const out = [];
+  for (const d of dirs) {
+    const dx = DIRS[d][0], dy = DIRS[d][1];
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const ex = x + dx * (w.length - 1), ey = y + dy * (w.length - 1);
+        if (ex < 0 || ex >= n || ey < 0 || ey >= n) continue;
+        let fresh = 0, ok = true;
+        for (let i = 0; i < w.length; i++) {
+          const c = g[(y + dy * i) * n + x + dx * i];
+          if (c === null) fresh++;
+          else if (c !== w[i]) { ok = false; break; }
+        }
+        if (ok && fresh > 0) out.push([fresh, x, y, dx, dy]);
+      }
+    }
+  }
+  return out;
+}
+
+function lines8(g, n) {
+  const at = (x, y) => g[y * n + x];
+  const fw = [];
+  for (let y = 0; y < n; y++) { let s = ''; for (let x = 0; x < n; x++) s += at(x, y); fw.push(s); }
+  for (let x = 0; x < n; x++) { let s = ''; for (let y = 0; y < n; y++) s += at(x, y); fw.push(s); }
+  for (let y = 0; y < n; y++) { let s = ''; for (let k = 0; y + k < n; k++) s += at(k, y + k); fw.push(s); }
+  for (let x = 1; x < n; x++) { let s = ''; for (let k = 0; x + k < n; k++) s += at(x + k, k); fw.push(s); }
+  for (let y = 0; y < n; y++) { let s = ''; for (let k = 0; k <= y; k++) s += at(k, y - k); fw.push(s); }
+  for (let x = 1; x < n; x++) { let s = ''; for (let k = 0; x + k < n; k++) s += at(x + k, n - 1 - k); fw.push(s); }
+  return fw.concat(fw.map(s => s.split('').reverse().join('')));
+}
+
+function countPlain(s, w) {
+  let c = 0, i = s.indexOf(w);
+  while (i >= 0) { c++; i = s.indexOf(w, i + w.length); }
+  return c;
+}
+
+function countIn(ls, w) {
+  let total = 0;
+  for (const s of ls) total += countPlain(s, w);
+  if (w === w.split('').reverse().join('')) {
+    let half = 0;
+    for (let i = 0; i < ls.length / 2; i++) half += countPlain(ls[i], w);
+    total -= half;
+  }
+  return total;
+}
+
+function generate(line, pool, n, dirs, o) {
+  o = o || {};
+  const kmin = o.kmin == null ? 4 : o.kmin, kmax = o.kmax == null ? 7 : o.kmax, bmax = o.bmax == null ? 2 : o.bmax;
+  const tries = o.tries || 60;
+  const L = line.length, target = n * n - L;
+  if (target < 12) return null;
+  const r = mulberry32(o.seed == null ? 1 : o.seed);
+  const usable = pool.filter(w => w.length >= 3 && w.length <= n);
+  for (let attempt = 0; attempt < tries; attempt++) {
+    const g = new Array(n * n).fill(null);
+    const placed = [];
+    let covered = 0;
+    const words = shuffleWith(usable.slice(), r);
+    for (const w of words) {
+      const rest = target - covered;
+      if (rest === 0) break;
+      if (placed.length >= kmax + bmax) break;
+      const opts = placements(g, n, w, dirs).filter(p => p[0] <= rest);
+      if (!opts.length) continue;
+      const exact = opts.filter(p => p[0] === rest);
+      let pick;
+      if (exact.length && placed.length + 1 >= kmin) pick = exact[Math.floor(r() * exact.length)];
+      else {
+        const good = opts.filter(p => rest - p[0] >= 3 || rest - p[0] === 0);
+        if (!good.length) continue;
+        pick = good[Math.floor(r() * good.length)];
+      }
+      for (let i = 0; i < w.length; i++) g[(pick[2] + pick[4] * i) * n + pick[1] + pick[3] * i] = w[i];
+      placed.push({ w: w, x: pick[1], y: pick[2], dx: pick[3], dy: pick[4] });
+      covered += pick[0];
+    }
+    if (covered !== target || placed.length < kmin) continue;
+    const empty = [];
+    for (let i = 0; i < n * n; i++) if (g[i] === null) empty.push(i);
+    for (let j = 0; j < empty.length; j++) g[empty[j]] = line[j];
+    const ls = lines8(g, n);
+    if (placed.some(p => countIn(ls, p.w) !== 1)) continue;
+    if (ls.some(s => GRID_BLOCK.some(b => s.indexOf(b) >= 0))) continue;
+    const k = Math.min(placed.length, kmax);
+    return { n: n, g: g, words: placed.slice(0, k), bonus: placed.slice(k), empty: empty, attempt: attempt + 1 };
+  }
+  return null;
+}
+
+/* Build with fallbacks: same inputs always give the same result. */
+function buildPuzzle(line, pool, o) {
+  o = o || {};
+  const n = o.n || sizeFor(line.length);
+  if (!n) return null;
+  const dirs = o.dirs || dirsFor(n);
+  const base = o.seed == null ? hashStr(line) : o.seed;
+  for (let k = 0; k < 40; k++) {
+    const p = generate(line, pool, n, dirs, { kmin: o.kmin, kmax: o.kmax, bmax: o.bmax, seed: (base + k * 7919) >>> 0 });
+    if (p) { p.seedUsed = (base + k * 7919) >>> 0; return p; }
+  }
+  return null;
+}
+
+/* Cells of a placed word, in order. */
+function cellsOf(n, p) {
+  const out = [];
+  for (let i = 0; i < p.w.length; i++) out.push((p.y + p.dy * i) * n + p.x + p.dx * i);
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { GEN_VERSION, DIRS, EASY, MID, HARD, MSG_DIRS, mulberry32, hashStr, shuffleWith, lettersOf, sizeFor, dirsFor, placements, lines8, countIn, generate, buildPuzzle, cellsOf };
+
+/* Psst! test content: 6 chapters x 12 jokes, 21 daily jokes, word lists, message designs.
+   Each joke: [setup, punchline, wrong answer 1, wrong answer 2]. Sample jokes for testing. */
+const POOLS = {
+  kitchen: 'OVEN WHISK SPATULA KETTLE TOASTER APRON LADLE SKILLET RECIPE PANTRY BLENDER COLANDER TEAPOT PEPPER GARLIC BUTTER MUFFIN PANCAKE CINNAMON VANILLA NOODLE SAUCE BREAD CHEESE HONEY LEMON SPOON PLATE TIMER GRATER BAKING SIMMER ROAST SALAD PICKLE COOKIE TART MUG FORK',
+  garden: 'TULIP DAISY ROSE ORCHID LILY VIOLET SUNFLOWER SEED SPROUT BLOSSOM SHOVEL RAKE HOSE BASIL MINT THYME FERN IVY MOSS BUTTERFLY BEE LADYBUG SOIL PETAL STEM BLOOM HEDGE TRELLIS COMPOST MEADOW ORCHARD PEONY LAVENDER MARIGOLD POPPY CLOVER WILLOW',
+  ocean: 'WAVE CORAL DOLPHIN WHALE SHELL PEARL TIDE REEF ANCHOR SAILBOAT STARFISH SEAHORSE OCTOPUS CRAB LOBSTER SEAGULL OYSTER KELP SAND DUNE BREEZE TURTLE JELLYFISH CURRENT LAGOON PIER SURF PADDLE CAPTAIN BUOY MARLIN OTTER PELICAN SPLASH SHORE COVE',
+  music: 'PIANO GUITAR VIOLIN DRUMS FLUTE TRUMPET CELLO HARP TUBA BANJO CHOIR SONG MELODY RHYTHM TEMPO CHORD SCALE BAND CONCERT STAGE SINGER LYRICS RECORD RADIO ENCORE BALLAD OPERA JAZZ BLUES DISCO SOLO DUET TUNE ORGAN VOICE ALBUM HARMONY BASS CYMBAL MAESTRO',
+  travel: 'PASSPORT SUITCASE TICKET AIRPORT BEACH HOTEL TRAIN CRUISE ISLAND CAMERA JOURNEY POSTCARD MUSEUM HARBOR SUNSET BRIDGE VILLAGE CANYON LUGGAGE GUIDE COMPASS FERRY SOUVENIR TOURIST PICNIC CASTLE VOYAGE TAXI CABIN TRAIL DESERT VALLEY SAFARI GONDOLA PLAZA BOARDING LANDMARK BACKPACK MAP',
+  winter: 'FROST ICE SLED SKATES SCARF MITTENS BOOTS COAT CHIMNEY COCOA FIREPLACE BLANKET SNOWMAN IGLOO PENGUIN POLAR BLIZZARD FLURRY ICICLE CANDLE COZY SWEATER HOLLY WREATH PINE SLEIGH CHILL WOOL GLOVES LODGE FLAKE GINGER CAROL SNOWBALL SKI HAT NORTH TOBOGGAN EARMUFFS SNOW',
+  birthday: 'CAKE CANDLES BALLOON PARTY GIFT WISH FROSTING CONFETTI PRESENT RIBBON CARD SURPRISE CUPCAKE PINATA STREAMER SPRINKLES GUESTS SONG CELEBRATE FAMILY FRIENDS DANCE HATS TREAT SMILE CHEER GAMES ICING TOAST FUN',
+  holiday: 'TREE STAR GIFTS WREATH CANDLE CAROL BELLS SLEIGH COOKIES COCOA HOLLY TINSEL RIBBON PARTY FEAST FAMILY JOY PEACE HOPE CHEER LIGHTS PRESENT ANGEL STOCKING TOAST MERRY JOLLY PINE GINGER SNOW',
+  love: 'HEART KISS HUG ROSE SMILE SWEET DARLING HONEY CUDDLE FOREVER DREAM DATE DANCE CANDLE RING CHARM CUPID TRUE SPARK FLOWER BLISS ADORE TENDER WARM SUNSHINE PROMISE TOGETHER SOUL MATE DEAR',
+  baby: 'BABY BOTTLE CRIB RATTLE BLANKET DIAPER STROLLER TEDDY LULLABY CRADLE BOOTIES BIB NAP CUDDLE GIGGLE TINY SWEET MOMMY DADDY FAMILY NURSERY TOYS HUGS BLOCKS DUCKY ONESIE SMILE STORK BUNNY LOVE'
+};
+for (const k in POOLS) POOLS[k] = POOLS[k].split(' ');
+
+const CHAPTERS = [
+  { id: 'kitchen', name: 'Kitchen jokes', short: 'Kitchen', icon: 'pot', color: '#F2734F', tint: '#FFE4D9', ink: '#A83A1A', jokes: [
+    ['Why did the banana go to the doctor?', "It wasn't peeling well!", 'It had a split ending.', 'It needed a bunch of rest.'],
+    ['What do you call a fake noodle?', 'An impasta!', 'A fusilly goose!', 'A noodle doodle!'],
+    ["What do you call cheese that isn't yours?", 'Nacho cheese!', 'Swiss miss!', 'A cheddar mystery!'],
+    ['What did the egg say to the frying pan?', 'You crack me up!', 'Stop making me sizzle!', 'You are too hot to handle!'],
+    ['Why is the kettle always so calm?', 'It lets off steam!', 'It only drinks tea.', 'It never boils over at work.'],
+    ['Why did the cookie go to the doctor?', 'It felt crummy!', 'It had too many chips.', 'It was half baked.'],
+    ['Why did the grape stop in the middle of the road?', 'It ran out of juice!', 'It wanted to be a raisin.', 'It heard a whine.'],
+    ['Why did the cupcake go to the dentist?', 'It needed a filling!', 'Its icing was chipped.', 'It had a sweet tooth.'],
+    ['Why did the tomato turn red?', 'It saw the salad dressing!', 'It was too ripe to talk.', 'It ran out of ketchup.'],
+    ['What did the hungry clock do?', 'It went back four seconds!', 'It ate its own hands.', 'It had a quick bite.'],
+    ['Why did the baker stop making donuts?', 'He got tired of the hole business!', 'His dough ran away.', 'He was all out of sprinkles.'],
+    ['Why did the cookie cry?', 'Its mother had been a wafer so long!', 'It was feeling crumbly.', 'Someone dunked it in milk.']
+  ] },
+  { id: 'garden', name: 'Garden jokes', short: 'Garden', icon: 'leaf', color: '#2FA36F', tint: '#E2F5EA', ink: '#1A7A50', jokes: [
+    ['What did the big flower say to the little flower?', 'Hi, bud!', 'Nice stem!', 'Grow up!'],
+    ['What do you get when you plant kisses?', 'Tulips!', 'Smooch roses!', 'A peck of peppers!'],
+    ["What do you call a bee that can't make up its mind?", 'A maybe!', 'A wannabee!', 'A buzz-kill!'],
+    ["What is a tree's favorite drink?", 'Root beer!', 'Sap-ple juice!', 'Leaf-monade!'],
+    ['How do trees get online?', 'They log in!', 'They branch out!', 'With a root-er!'],
+    ['What did the tree say when spring came?', 'What a relief!', 'Bark if you love me!', 'Time to leaf the house!'],
+    ['Why was the mushroom invited to every party?', 'He was a fungi!', 'He had great spores-manship!', 'He mushed his way in!'],
+    ['Why did the gardener plant a light bulb?', 'He wanted a power plant!', 'He liked bright ideas!', 'It needed more sun!'],
+    ['Why are frogs always so happy?', 'They eat whatever bugs them!', 'They are toad-ally chill!', 'They never croak under pressure!'],
+    ['What did the dirt say to the rain?', 'If this keeps up, my name is mud!', 'You are soaking my soil!', 'Stop dripping on me!'],
+    ['Why did the farmer win an award?', 'He was outstanding in his field!', 'He grew the biggest beans!', 'His carrots were top notch!'],
+    ['Why did the snail paint an S on its car?', 'So people would say, look at that S car go!', 'To look a little faster!', 'It wanted to stay in its lane!']
+  ] },
+  { id: 'ocean', name: 'Ocean jokes', short: 'Ocean', icon: 'wave', color: '#4C84E8', tint: '#E3EDFF', ink: '#2F5FB8', jokes: [
+    ['What do you call a fish with no eyes?', 'A fsh!', 'A blind spot!', 'Fish-sight!'],
+    ['What do sea monsters eat?', 'Fish and ships!', 'Seaweed salad!', 'Sub-marine sandwiches!'],
+    ['What lies at the bottom of the ocean and twitches?', 'A nervous wreck!', 'A jittery jellyfish!', 'A shaky shell!'],
+    ['Why did the octopus win the fight?', 'It was well armed!', 'It had eight backup plans!', 'It inked the deal!'],
+    ['Why are pirates called pirates?', 'Because they arrr!', 'They love the sea-nery!', 'They are good at sailing!'],
+    ['Why are fish so smart?', 'They live in schools!', 'They eat brain food!', 'They follow the current news!'],
+    ['What did the ocean say to the beach?', 'Nothing, it just waved!', 'Shore thing!', 'Sea you later!'],
+    ['How do oysters call their friends?', 'On their shell phones!', 'They send sea-mail!', 'With a pearl-ephone!'],
+    ['Why did the crab never share?', "Because he's shellfish!", 'He was too crabby!', 'His claws were full!'],
+    ['Why did the dolphin cross the beach?', 'To get to the other tide!', 'To find a better wave!', 'It was late for school!'],
+    ["Why couldn't the sailors play cards?", 'The captain was standing on the deck!', 'The fish took all the aces!', 'The cards got wet!'],
+    ['Why do seagulls fly over the sea?', "If they flew over the bay, they'd be bagels!", 'The fish are better there!', 'They love the sea breeze!']
+  ] },
+  { id: 'music', name: 'Music jokes', short: 'Music', icon: 'note', color: '#8B62F0', tint: '#EFE8FF', ink: '#5B3FD9', jokes: [
+    ['What kind of music do balloons hate?', 'Pop music!', 'Heavy metal!', 'Air guitar solos!'],
+    ['Why did the drum take a nap?', 'It was beat!', 'It lost its rhythm!', 'It had a long gig!'],
+    ['What do you call a cow that plays an instrument?', 'A moosician!', 'A milk shaker!', 'A beef boxer!'],
+    ["What is a skeleton's favorite instrument?", 'The trombone!', 'The xylo-bone!', 'The spine-o!'],
+    ["What is an avocado's favorite music?", 'Guac and roll!', 'Hip-hop-cado!', 'Smooth jazz!'],
+    ['Why did the piano get locked out?', 'It lost its keys!', 'It played too loud!', 'It forgot the chords!'],
+    ['What did the guitar say to the musician?', 'Stop picking on me!', "Let's string along!", 'You are fretting too much!'],
+    ["Why don't skeletons play church music?", 'They have no organs!', 'They are too bony!', 'They lost their keys!'],
+    ['Why was the music teacher great at baseball?', 'She had perfect pitch!', 'She knew every base line!', 'She could hit the high C!'],
+    ['Why did the singer climb the ladder?', 'To reach the high notes!', 'To be top of the charts!', 'To get a better echo!'],
+    ['How do you make a bandstand?', 'Take away all their chairs!', 'Give them a stage!', 'Play a standing ovation!'],
+    ['Why did the trumpet win a gold medal?', 'It blew all the other instruments away!', 'It had the best toot-orial!', 'It was brass-tastic!']
+  ] },
+  { id: 'travel', name: 'Travel jokes', short: 'Travel', icon: 'plane', color: '#1E9AA0', tint: '#DFF5F3', ink: '#13807A', jokes: [
+    ['What travels around the world but stays in a corner?', 'A stamp!', 'A lazy suitcase!', 'A dusty globe!'],
+    ['Where do cows go on vacation?', 'Moo York!', 'Cow-lifornia!', 'The Milky Way!'],
+    ['Where do sheep go on vacation?', 'The Baaahamas!', 'Ewe-rope!', 'The Wool-dorf!'],
+    ['Why did the airplane get sent to its room?', 'Bad altitude!', 'It was flying too high!', 'It skipped the runway!'],
+    ['Where do pencils go on vacation?', 'Pencil-vania!', 'Sharp-ington!', 'The Eraser Islands!'],
+    ['Why do bicycles fall over?', "They're two tired!", 'They lost their balance!', 'They hit a speed bump!'],
+    ['What do you call a train full of toffee?', 'A chew chew train!', 'A sticky express!', 'A candy caboose!'],
+    ['Why did the tourist bring a pencil to the castle?', 'To draw the bridge!', 'To write a postcard!', 'To sketch the knights!'],
+    ["Why don't mountains get cold?", 'They wear snowcaps!', 'They have peak fitness!', 'They stay close to the sun!'],
+    ['How do mountains hear?', 'With their mountain ears!', 'With echo-phones!', 'They listen to the valley!'],
+    ['Why did the traveler bring a ladder to the airport?', 'She heard prices were sky high!', 'She wanted a window seat!', 'To reach the top bunk!'],
+    ["What's the best thing about Switzerland?", "I don't know, but the flag is a big plus!", 'The cheese has holes!', 'The mountains are peak!']
+  ] },
+  { id: 'winter', name: 'Winter jokes', short: 'Winter', icon: 'flake', color: '#3D8FD6', tint: '#E6F2FF', ink: '#2C6FB4', jokes: [
+    ['What falls in winter but never gets hurt?', 'Snow!', 'A lazy penguin!', 'Hot cocoa!'],
+    ['What do you call an old snowman?', 'Water!', 'A puddle pal!', 'A meltdown!'],
+    ['What do you call a penguin in the desert?', 'Lost!', 'A sand-guin!', 'Toasty!'],
+    ["What kind of ball doesn't bounce?", 'A snowball!', 'A meatball!', 'A cotton ball!'],
+    ['What does a snowman take when he gets sick?', 'A chill pill!', 'Frost aid!', 'Ice-pirin!'],
+    ['Where do snowmen keep their money?', 'In a snow bank!', 'In a cold wallet!', 'Under the igloo!'],
+    ['How do snowmen get around?', 'They ride an icicle!', 'They take the slush bus!', 'They snowboard!'],
+    ['Why did the snowman call his dog Frost?', 'Because Frost bites!', 'It was cool!', 'It liked the snow!'],
+    ['What did one snowman say to the other?', 'Do you smell carrots?', "Let's chill!", 'You look cool!'],
+    ['Why is it so cold at Christmas?', "Because it's in Decembrrr!", 'Santa left the door open!', 'The reindeer forgot to close the barn!'],
+    ['What did the hat say to the scarf?', "You hang around, I'll go on ahead!", 'Wrap it up!', "Let's stay warm!"],
+    ['Why did the snowman win the race?', 'He kept his cool all the way to the finish line!', 'He was on a roll!', 'He slid past everyone!']
+  ] }
+];
+
+const DAILY = [
+  ['What do you call a snowman in July?', 'A puddle!', 'A summer cold!', 'A melted friend!', 'winter'],
+  ['What do you call a peanut in a spacesuit?', 'An astro-nut!', 'A space butter!', 'A rocket snack!', 'kitchen'],
+  ['What do you call a lazy crab?', 'A slobster!', 'A crab nap!', 'A couch potato crab!', 'ocean'],
+  ['Why did the bee get married?', 'He found his honey!', 'He was buzzing with love!', 'The queen said so!', 'garden'],
+  ['What do you call a musical insect?', 'A humbug!', 'A jitterbug!', 'A beetle-hoven!', 'music'],
+  ['Why did the cow go to outer space?', 'To see the moooon!', 'To find the Milky Way!', 'For a cow-nt down!', 'travel'],
+  ['What do elves learn in school?', 'The elf-abet!', 'Gift wrapping!', 'Toy science!', 'winter'],
+  ['Why did the potato cross the road?', 'It saw a fork up ahead!', 'To get mashed!', 'It was a couch potato on the move!', 'kitchen'],
+  ['What do you call a fish that wears a bow tie?', 'Sofishticated!', 'A clownfish!', 'A fancy fin!', 'ocean'],
+  ['Why did the tree go to the dentist?', 'To get a root canal!', 'Its bark was worse than its bite!', 'To fix its sappy smile!', 'garden'],
+  ['Why did the chicken join the band?', 'It had the drumsticks!', 'It loved the beat!', 'It could really cluck!', 'music'],
+  ['Why did the map stay calm?', 'It knew where it was going!', 'It had a good compass!', 'It was well folded!', 'travel'],
+  ['What do penguins wear on their heads?', 'Ice caps!', 'Snow hats!', 'Fish bowls!', 'winter'],
+  ["Why don't eggs tell jokes?", "They'd crack each other up!", 'They are too shy!', 'They are always scrambled!', 'kitchen'],
+  ['Why did the sea monster eat five ships of potatoes?', 'Nobody can eat just one potato ship!', 'It was hungry for fries!', 'It was on a seafood diet!', 'ocean'],
+  ['What did the bee say to the flower?', 'Hey bud, when do you open?', 'You are un-bee-lievable!', 'Nice petals!', 'garden'],
+  ["What is a cat's favorite instrument?", 'The purr-cussion!', 'The meow-rimba!', 'The kitty-tar!', 'music'],
+  ["What has a bed you can't sleep in?", 'A river!', 'A busy train!', 'A tired ferry!', 'travel'],
+  ['What do you call a deer with no eyes?', 'No idea!', 'A snow-blind deer!', 'A deer-ly lost one!', 'winter'],
+  ['What did the coffee report to the police?', 'A mugging!', 'A brew-tal crime!', 'A stolen bean!', 'kitchen'],
+  ['What did the leaf say to the wind?', 'You blow me away!', 'Leaf me alone!', "Let's branch out!", 'garden']
+];
+const DAILY_START = '2026-12-04';   // DAILY[0] is the joke for this date; the list repeats
+
+const DESIGNS = [
+  { id: 'birthday', name: 'Birthday', pool: 'birthday', bg: '#FFF0C9', card: '#FFFFFF', ink: '#7A4E0E', tile: '#FFF6E0', accent: '#E8A33C', icon: 'gift', price: 0 },
+  { id: 'holiday', name: 'Holiday', pool: 'holiday', bg: '#E2F0FF', card: '#FFFFFF', ink: '#1F5A96', tile: '#F0F7FF', accent: '#3D8FD6', icon: 'flake', price: 0 },
+  { id: 'love', name: 'Love', pool: 'love', bg: '#FFE3EC', card: '#FFFFFF', ink: '#9C2450', tile: '#FFF2F6', accent: '#E0457B', icon: 'heart', price: 0 },
+  { id: 'baby', name: 'Baby news', pool: 'baby', bg: '#EFE8FF', card: '#FFFFFF', ink: '#4B32C4', tile: '#F7F3FF', accent: '#8B62F0', icon: 'moon', price: 2.99 }
+];
+
+/* Message filter word list (sample list for the test build). */
+const MSG_BLOCK = ['FUCK', 'FUCKING', 'FUCKER', 'SHIT', 'BITCH', 'CUNT', 'DICK', 'COCK', 'PUSSY', 'ASSHOLE', 'BASTARD', 'SLUT', 'WHORE', 'FAG', 'FAGGOT', 'NIGGER', 'NIGGA', 'RETARD', 'NAZI', 'RAPE', 'PORN', 'PENIS', 'VAGINA', 'TWAT', 'WANKER', 'MOTHERFUCKER'];
+const MSG_WORST = ['FUCK', 'SHIT', 'CUNT', 'NIGGER', 'FAGGOT'];
+
+if (typeof module !== 'undefined') module.exports = { POOLS, CHAPTERS, DAILY, DAILY_START, DESIGNS, MSG_BLOCK, MSG_WORST };
+
+/* Icons (1.5rem stroke) and Cozy Spot scenes, shared with the design canvas. */
+const ICONS = {"gear": "<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z\"/>", "noads": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"m6 6 12 12\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "pot": "<path d=\"M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M2 10h20\"/><path d=\"M9.5 6.5c0-1.5 1.5-1.5 1.5-3M13.5 6.5c0-1.5 1.5-1.5 1.5-3\"/>", "gift": "<rect x=\"3.5\" y=\"9\" width=\"17\" height=\"11.5\" rx=\"2\"/><path d=\"M2.5 9h19M12 9v11.5\"/><path d=\"M12 9c-2.5 0-5-1-5-3a2 2 0 0 1 4 0c0 1 1 3 1 3zM12 9c2.5 0 5-1 5-3a2 2 0 0 0-4 0c0 1-1 3-1 3z\"/>", "mail": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"m4 7 8 6 8-6\"/>", "check": "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>", "back": "<path d=\"M15 5l-7 7 7 7\"/>", "close": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "chev": "<path d=\"m9 5 7 7-7 7\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3.5 10h17\"/>", "grid": "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/>", "home": "<path d=\"M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5h-6v5H5.5A1.5 1.5 0 0 1 4 19z\"/>", "send": "<path d=\"M21 3 10 14\"/><path d=\"M21 3 14.5 21l-4.5-7-7-4.5z\"/>", "book": "<path d=\"M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z\"/><path d=\"M12 6v13.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "letter": "<path d=\"M5 19 10.5 5h3L19 19M7.5 13.5h9\"/>", "starts": "<circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"6\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><path d=\"M9 6h4M6 9v4M9 18h9M18 9v6\"/>", "eye": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "video": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2.5\"/><path d=\"m16 10.5 5-3v9l-5-3z\"/>", "share": "<path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5\"/><path d=\"M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/>", "lock": "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\"/>", "snow": "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9\"/><path d=\"m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2\"/>", "sound": "<path d=\"M4 9.5h3.5L12 6v12l-4.5-3.5H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "text": "<path d=\"M4 7V5h12v2M10 5v14M7.5 19h5\"/><path d=\"M14 13v-1.5h7V13M17.5 11.5V19M16 19h3\"/>", "moon": "<path d=\"M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z\"/>", "user": "<circle cx=\"12\" cy=\"8.5\" r=\"3.8\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0\"/>", "bag": "<path d=\"M5 8h14l-1 12.5H6z\"/><path d=\"M9 8V6.5a3 3 0 0 1 6 0V8\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7\"/><circle cx=\"12\" cy=\"17.2\" r=\".6\"/>", "shield": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/>", "flag": "<path d=\"M5 21V4M5 4h11l-2 4 2 4H5\"/>", "block": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M6 18 18 6\"/>", "camera": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M8.5 7 10 4.5h4L15.5 7\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "phone": "<rect x=\"6.5\" y=\"2.5\" width=\"11\" height=\"19\" rx=\"2.5\"/><path d=\"M10.5 18.5h3\"/>", "sparkle": "<path d=\"M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/>", "leaf": "<path d=\"M5 19c0-8 5-13 14-14 0 9-5 14-13 14z\"/><path d=\"M5 19 13 11\"/>", "wave": "<path d=\"M2.5 9c2.4 0 2.4-2 4.75-2S9.6 9 12 9s2.4-2 4.75-2S19.1 9 21.5 9M2.5 15c2.4 0 2.4-2 4.75-2S9.6 15 12 15s2.4-2 4.75-2 2.35 2 4.75 2\"/>", "note": "<path d=\"M9 18V5.5l11-2V16\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "plane": "<path d=\"M3 13.5 21 6l-5.5 15-3.5-6.5z\"/><path d=\"m12 14.5 3-3\"/>", "flake": "<path d=\"M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6\"/>", "paw": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"11\" cy=\"6\" r=\"1.8\"/><circle cx=\"15.5\" cy=\"7\" r=\"1.8\"/><circle cx=\"18\" cy=\"11\" r=\"1.8\"/><path d=\"M8.5 17.5c0-2.8 2-5 4.5-5s4 2.4 4 4.4c0 1.8-1.3 2.6-3 2.6-1.4 0-2-.6-3-.6s-1.5.6-2.6.6c-1.1 0-1.9-.7-1.9-2z\"/>", "film": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"16\" rx=\"2.5\"/><path d=\"M7.5 4v16M16.5 4v16M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4\"/>", "chat": "<path d=\"M5 18.5 3.5 21l.5-4A8.5 8.5 0 1 1 7.5 19\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8\"/>", "restore": "<path d=\"M20 12a8 8 0 1 1-2.4-5.7\"/><path d=\"M20 4v4.5h-4.5\"/>", "smile": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5c1.9 2 5.1 2 7 0\"/><path d=\"M9 10h.01M15 10h.01\"/>"};
+const SCENES = {"bed": "<rect width=\"390\" height=\"240\" fill=\"#2B2263\"/><g fill=\"#372C7A\"><circle cx=\"24\" cy=\"70\" r=\"2\"/><circle cx=\"64\" cy=\"100\" r=\"2\"/><circle cx=\"104\" cy=\"66\" r=\"2\"/><circle cx=\"146\" cy=\"98\" r=\"2\"/><circle cx=\"188\" cy=\"64\" r=\"2\"/><circle cx=\"40\" cy=\"140\" r=\"2\"/><circle cx=\"86\" cy=\"168\" r=\"2\"/><circle cx=\"128\" cy=\"138\" r=\"2\"/><circle cx=\"170\" cy=\"166\" r=\"2\"/><circle cx=\"212\" cy=\"120\" r=\"2\"/></g><circle cx=\"257\" cy=\"134\" r=\"72\" fill=\"#FFC93C\" opacity=\"0.07\"/><circle cx=\"257\" cy=\"134\" r=\"40\" fill=\"#FFC93C\" opacity=\"0.12\"/><rect x=\"254\" y=\"34\" width=\"132\" height=\"5\" rx=\"2.5\" fill=\"#9C8AF2\"/><rect x=\"282\" y=\"46\" width=\"94\" height=\"104\" rx=\"10\" fill=\"#4B3E9E\"/><rect x=\"289\" y=\"53\" width=\"80\" height=\"90\" rx=\"6\" fill=\"#17113B\"/><circle cx=\"345\" cy=\"80\" r=\"13\" fill=\"#FFF0C2\"/><circle cx=\"351\" cy=\"75\" r=\"11\" fill=\"#17113B\"/><g fill=\"#FFF0C2\"><circle cx=\"302\" cy=\"67\" r=\"1.6\"/><circle cx=\"318\" cy=\"88\" r=\"1.3\"/><circle cx=\"306\" cy=\"122\" r=\"1.6\"/><circle cx=\"356\" cy=\"117\" r=\"1.3\"/><circle cx=\"337\" cy=\"134\" r=\"1.1\"/></g><rect x=\"327\" y=\"53\" width=\"4\" height=\"90\" fill=\"#4B3E9E\"/><rect x=\"289\" y=\"96\" width=\"80\" height=\"4\" fill=\"#4B3E9E\"/><rect x=\"274\" y=\"148\" width=\"110\" height=\"8\" rx=\"4\" fill=\"#5A4BB5\"/><rect x=\"268\" y=\"38\" width=\"16\" height=\"124\" rx=\"8\" fill=\"#7B5FE6\"/><rect x=\"372\" y=\"38\" width=\"16\" height=\"124\" rx=\"8\" fill=\"#7B5FE6\"/><rect x=\"226\" y=\"168\" width=\"62\" height=\"80\" rx=\"6\" fill=\"#3D318C\"/><rect x=\"234\" y=\"194\" width=\"46\" height=\"3\" rx=\"1.5\" fill=\"#2B2263\"/><rect x=\"253\" y=\"146\" width=\"8\" height=\"22\" rx=\"2\" fill=\"#CBBBFF\"/><path d=\"M239 147 H275 L267 121 H247 Z\" fill=\"#FFC93C\"/><rect x=\"-12\" y=\"196\" width=\"226\" height=\"60\" rx=\"18\" fill=\"#4B3E9E\"/><ellipse cx=\"58\" cy=\"214\" rx=\"38\" ry=\"11\" fill=\"#E9E3FF\"/><ellipse cx=\"146\" cy=\"214\" rx=\"38\" ry=\"11\" fill=\"#E9E3FF\"/><rect x=\"-12\" y=\"220\" width=\"226\" height=\"40\" rx=\"10\" fill=\"#6B50DA\"/><g fill=\"#FFC93C\"><circle cx=\"18\" cy=\"232\" r=\"2.6\"/><circle cx=\"52\" cy=\"230\" r=\"2.6\"/><circle cx=\"86\" cy=\"232\" r=\"2.6\"/><circle cx=\"120\" cy=\"230\" r=\"2.6\"/><circle cx=\"154\" cy=\"232\" r=\"2.6\"/><circle cx=\"188\" cy=\"230\" r=\"2.6\"/></g>", "cafe": "<rect width=\"390\" height=\"240\" fill=\"#FFE3C8\"/><rect x=\"200\" y=\"26\" width=\"176\" height=\"132\" rx=\"14\" fill=\"#E2AE82\"/><rect x=\"208\" y=\"34\" width=\"160\" height=\"116\" rx=\"9\" fill=\"#BEE3FF\"/><circle cx=\"326\" cy=\"70\" r=\"27\" fill=\"#FFD45C\" opacity=\"0.3\"/><circle cx=\"326\" cy=\"70\" r=\"17\" fill=\"#FFD45C\"/><path d=\"M208 122 Q244 100 282 116 T368 108 V150 H208 Z\" fill=\"#A5D8AE\"/><circle cx=\"238\" cy=\"118\" r=\"14\" fill=\"#6DBB86\"/><circle cx=\"262\" cy=\"124\" r=\"10\" fill=\"#80CB96\"/><circle cx=\"348\" cy=\"116\" r=\"12\" fill=\"#6DBB86\"/><rect x=\"286\" y=\"34\" width=\"4\" height=\"116\" fill=\"#E2AE82\"/><rect x=\"118\" y=\"0\" width=\"2\" height=\"50\" fill=\"#8A5A3C\"/><path d=\"M96 70 Q119 38 142 70 Z\" fill=\"#2F6F5E\"/><ellipse cx=\"119\" cy=\"71\" rx=\"10\" ry=\"4\" fill=\"#FFE9A8\"/><rect x=\"14\" y=\"62\" width=\"70\" height=\"6\" rx=\"3\" fill=\"#C98352\"/><rect x=\"20\" y=\"40\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#FFFFFF\" opacity=\"0.85\"/><rect x=\"42\" y=\"46\" width=\"14\" height=\"16\" rx=\"4\" fill=\"#F7B98B\"/><rect x=\"62\" y=\"36\" width=\"16\" height=\"26\" rx=\"4\" fill=\"#A5D8AE\"/><path d=\"M24 158 L28 126 H60 L64 158 Z\" fill=\"#E98D6B\"/><path d=\"M44 126 C34 104 20 100 15 106 C24 110 32 116 38 126 Z\" fill=\"#4FA37A\"/><path d=\"M44 126 C48 98 60 92 67 96 C60 104 52 112 48 126 Z\" fill=\"#5DB487\"/><path d=\"M44 126 C41 106 43 92 47 86 C49 98 47 112 46 126 Z\" fill=\"#3E9369\"/><rect x=\"0\" y=\"158\" width=\"390\" height=\"12\" fill=\"#B36F43\"/><rect x=\"0\" y=\"170\" width=\"390\" height=\"70\" fill=\"#C98352\"/><rect x=\"0\" y=\"198\" width=\"390\" height=\"3\" fill=\"#B36F43\"/><ellipse cx=\"156\" cy=\"158\" rx=\"32\" ry=\"6\" fill=\"#F3E6DA\"/><path d=\"M132 128 H180 V144 a15 15 0 0 1 -15 15 H147 a15 15 0 0 1 -15 -15 Z\" fill=\"#FFFFFF\"/><path d=\"M180 133 h5 a8 8 0 0 1 0 16 h-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><path d=\"M148 120 c-4 -6 4 -10 0 -16 M160 120 c-4 -6 4 -10 0 -16\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"238\" cy=\"160\" rx=\"26\" ry=\"5\" fill=\"#F3E6DA\"/><path d=\"M222 158 L226 142 H250 L254 158 Z\" fill=\"#E98D6B\"/><path d=\"M220 144 a18 12 0 0 1 36 0 Z\" fill=\"#8A5230\"/>", "porch": "<rect width=\"390\" height=\"240\" fill=\"#FFD9AE\"/><circle cx=\"292\" cy=\"96\" r=\"44\" fill=\"#FFC56B\" opacity=\"0.35\"/><circle cx=\"292\" cy=\"96\" r=\"26\" fill=\"#FFB347\"/><path d=\"M0 150 Q90 112 180 140 T390 124 V240 H0 Z\" fill=\"#F4AE84\"/><path d=\"M0 178 Q110 150 220 172 T390 160 V240 H0 Z\" fill=\"#E48C66\"/><g fill=\"#C9694A\"><circle cx=\"60\" cy=\"170\" r=\"10\"/><circle cx=\"76\" cy=\"166\" r=\"13\"/><circle cx=\"330\" cy=\"158\" r=\"11\"/></g><rect x=\"0\" y=\"0\" width=\"390\" height=\"24\" fill=\"#7A4B36\"/><rect x=\"0\" y=\"24\" width=\"390\" height=\"6\" fill=\"#5E3828\"/><rect x=\"16\" y=\"30\" width=\"14\" height=\"210\" fill=\"#8D5A41\"/><rect x=\"360\" y=\"30\" width=\"14\" height=\"210\" fill=\"#8D5A41\"/><path d=\"M30 40 Q110 64 195 44 T360 40\" fill=\"none\" stroke=\"#5E3828\" stroke-width=\"1.5\"/><g fill=\"#FFE08A\"><circle cx=\"60\" cy=\"49\" r=\"4\"/><circle cx=\"100\" cy=\"56\" r=\"4\"/><circle cx=\"140\" cy=\"55\" r=\"4\"/><circle cx=\"180\" cy=\"48\" r=\"4\"/><circle cx=\"225\" cy=\"45\" r=\"4\"/><circle cx=\"270\" cy=\"50\" r=\"4\"/><circle cx=\"315\" cy=\"47\" r=\"4\"/></g><rect x=\"96\" y=\"30\" width=\"2\" height=\"40\" fill=\"#5E3828\"/><path d=\"M80 70 H114 L108 92 H86 Z\" fill=\"#E07B56\"/><path d=\"M86 72 C76 84 74 100 78 110 C82 98 88 86 92 74 Z\" fill=\"#4FA37A\"/><path d=\"M106 72 C116 84 118 98 114 108 C110 96 104 86 100 74 Z\" fill=\"#5DB487\"/><path d=\"M97 70 C92 60 96 52 102 50 C102 58 100 64 99 70 Z\" fill=\"#3E9369\"/><rect x=\"0\" y=\"186\" width=\"390\" height=\"10\" rx=\"3\" fill=\"#FFF6EA\"/><g fill=\"#FFF6EA\"><rect x=\"46\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"78\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"110\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"142\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"174\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"206\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"238\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"270\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"302\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"334\" y=\"196\" width=\"7\" height=\"44\"/></g><path d=\"M250 160 L254 186 H270 L274 160 Z\" fill=\"#FFF3B0\"/><rect x=\"250\" y=\"160\" width=\"24\" height=\"5\" fill=\"#FFE066\"/>", "fire": "<rect width=\"390\" height=\"240\" fill=\"#3A2238\"/><rect x=\"0\" y=\"206\" width=\"390\" height=\"34\" fill=\"#2A1726\"/><circle cx=\"195\" cy=\"170\" r=\"112\" fill=\"#FF8A2E\" opacity=\"0.08\"/><circle cx=\"195\" cy=\"180\" r=\"70\" fill=\"#FF8A2E\" opacity=\"0.12\"/><rect x=\"118\" y=\"78\" width=\"154\" height=\"136\" rx=\"6\" fill=\"#9B4A3C\"/><g fill=\"#84392D\"><rect x=\"126\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"162\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"198\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"234\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"126\" y=\"108\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"250\" y=\"108\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"126\" y=\"124\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"250\" y=\"124\" width=\"14\" height=\"8\" rx=\"2\"/></g><rect x=\"104\" y=\"68\" width=\"182\" height=\"14\" rx=\"4\" fill=\"#5A3A2E\"/><path d=\"M146 214 V150 a49 49 0 0 1 98 0 V214 Z\" fill=\"#1E1018\"/><path d=\"M166 208 C158 186 174 174 170 156 C184 168 188 148 195 136 C203 156 220 166 213 188 C223 182 225 196 221 208 Z\" fill=\"#FF7A2F\"/><path d=\"M179 208 C175 194 185 186 185 174 C193 184 197 172 199 164 C206 178 213 190 207 208 Z\" fill=\"#FFC93C\"/><rect x=\"158\" y=\"204\" width=\"76\" height=\"9\" rx=\"4.5\" fill=\"#6B4433\"/><rect x=\"132\" y=\"44\" width=\"8\" height=\"24\" rx=\"2\" fill=\"#FFF1D6\"/><ellipse cx=\"136\" cy=\"39\" rx=\"3\" ry=\"5\" fill=\"#FFC93C\"/><rect x=\"250\" y=\"48\" width=\"8\" height=\"20\" rx=\"2\" fill=\"#FFF1D6\"/><ellipse cx=\"254\" cy=\"43\" rx=\"3\" ry=\"5\" fill=\"#FFC93C\"/><rect x=\"184\" y=\"48\" width=\"22\" height=\"20\" rx=\"3\" fill=\"#C9B8FF\"/><rect x=\"188\" y=\"52\" width=\"14\" height=\"12\" rx=\"2\" fill=\"#3A2238\"/><path d=\"M302 154 a22 22 0 0 1 22 -22 h36 a22 22 0 0 1 22 22 v60 h-80 Z\" fill=\"#4E7A6A\"/><rect x=\"294\" y=\"178\" width=\"96\" height=\"30\" rx=\"12\" fill=\"#5F8F7D\"/><path d=\"M30 214 L38 150 H58 L66 214 Z\" fill=\"#5A3A2E\"/><path d=\"M26 150 Q48 112 70 150 Z\" fill=\"#FFC93C\" opacity=\"0.9\"/><ellipse cx=\"195\" cy=\"226\" rx=\"124\" ry=\"10\" fill=\"#B8503E\"/>"};
+
+/* Picture sizes are given in design px and drawn in rem, so they grow and shrink with the rest of the page. */
+function svgSize(w, h) { h = h || w; return 'width="' + w + '" height="' + h + '" style="width:' + (w / 16) + 'rem;height:' + (h / 16) + 'rem;flex:none"'; }
+function icon(name, size, sw) {
+  size = size || 24; sw = sw || 2;
+  return '<svg ' + svgSize(size) + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+function coin(size) {
+  size = size || 20;
+  return '<svg class="coin" ' + svgSize(size) + ' viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#F0A400"/><circle cx="10" cy="10" r="6.6" fill="#FFCB3A"/><circle cx="7.6" cy="7.4" r="1.7" fill="#FFF1BF"/></svg>';
+}
+function flame(size, fill) {
+  size = size || 24;
+  return '<svg ' + svgSize(size) + ' viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.3 3.2 4.8 4.6 7.2 2.4 4-.3 10.3-4.6 10.3S5 17.4 6.2 13.3c.6-2 2-3 2.6-4.6.4 1.3.3 2.4 1.3 3.3C10.4 9 11.8 6.6 12 2.5z" fill="' + (fill || '#FF7A2F') + '"/>' + (fill ? '' : '<path d="M12 12.2c.5 1.8 2.3 2.7 2.3 4.6a2.3 2.3 0 0 1-4.6 0c0-1.3 1-2.1 1.4-3.2.3.6.6 1 .9 1.2z" fill="#FFC93C"/>') + '</svg>';
+}
+function star(size, color) {
+  size = size || 18; color = color || '#FFB800';
+  return '<svg ' + svgSize(size) + ' viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="' + color + '" stroke="' + color + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+}
+function playTri(size, color) {
+  size = size || 20;
+  return '<svg ' + svgSize(size) + ' viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="' + (color || 'currentColor') + '"/></svg>';
+}
+function scene(name, align) {
+  return '<svg class="scene" viewBox="0 0 390 240" preserveAspectRatio="' + (align || 'xMidYMid') + ' slice" aria-hidden="true">' + (SCENES[name] || '') + '</svg>';
+}
+function heartFill(size) {
+  size = size || 20;
+  return '<svg ' + svgSize(size) + ' viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="#E0457B"/></svg>';
+}
+
+/* Psst! core: save, dates, coins and levels, goals, streak, puzzle specs, messages, platform. */
+const APP_URL = 'https://jamesodev.github.io/psst-play/';  // where shared links open: the game's website (set by build.py)
+const BUILD = 'local';  // the GitHub build number in the Android app
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rem = n => (n / 16).toFixed(4).replace(/\.?0+$/, '') + 'rem';
+
+/* ---------- screen size: one scale for the whole page ----------
+   Sizes are designed in px for a phone about 390 wide and served as rem (build.py), so the root font size scales everything:
+   1 on phones, bigger on tablets and with a big phone text size, never so big that the page is narrower than 320 design px. */
+let FONT_SCALE = 1, UIK = 1;
+/* Room taken by the phone's status bar and navigation bar when the page draws under them (--sat/--sab in style.css). */
+function barInsets() {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;top:0;width:0.0625rem;height:0;visibility:hidden;padding-top:var(--sat);padding-bottom:var(--sab)';
+  document.body.appendChild(d);
+  const cs = getComputedStyle(d), r = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  d.remove();
+  return r;
+}
+function applyScale() {
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 800;
+  let k = clamp(FONT_SCALE, 1, 1.3) * (S.set.big ? 1 : 0.92);
+  if (vw >= 600) k = Math.max(k, Math.min(vw / 430, vh / 900, 1.5));
+  UIK = clamp(Math.min(k, vw / 320), 0.75, 1.6);
+  const root = document.documentElement;
+  root.style.fontSize = (16 * UIK).toFixed(2) + 'px';
+  root.style.setProperty('--vh', vh + 'px');
+}
+
+/* ---------- dates (local time) ---------- */
+function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dayNum(key) { const p = key.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 864e5); }
+function keyAdd(key, n) { const p = key.split('-').map(Number); return todayKey(new Date(p[0], p[1] - 1, p[2] + n)); }
+function weekOf(key) { return Math.floor((dayNum(key) + 3) / 7); }
+function prettyDate(key) { const p = key.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+function shortDate(key) { const p = key.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+function msToMidnight() { const n = new Date(); const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return m - n; }
+function hoursLeft() { return Math.max(1, Math.round(msToMidnight() / 36e5)); }
+
+/* ---------- save ---------- */
+const SAVE_KEY = 'psst-save-v1';
+function freshSave() {
+  return {
+    v: 1, created: Date.now(), savedAt: 0, name: '', coins: 100, xp: 0, solvedCount: 0, wordsFound: 0,
+    solved: {}, seen: {}, book: [], inprog: {}, lastChapter: 'kitchen',
+    daily: { last: '', streak: 0, best: 0, freezeWeek: -1 },
+    goals: { date: '', list: [] }, freeLetter: '', wordHints: 0,
+    spots: { auto: true, current: 'bed', fireOwned: false, fireUntil: 0, sound: false, vol: 60 },
+    set: { big: true, chimes: true, buzz: true, theme: 'phone', remind: false },
+    noAds: false, owned: {}, sent: [], senderId: '', blocked: [], reports: [], flags: {},
+    ads: { lastAd: 0, lastReward: 0, lastAdSolved: -9 }
+  };
+}
+function mergeSave(o) {
+  const f = freshSave();
+  for (const k in o) {
+    if (f[k] && typeof f[k] === 'object' && !Array.isArray(f[k]) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) f[k] = Object.assign(f[k], o[k]);
+    else f[k] = o[k];
+  }
+  return f;
+}
+function loadLocal() {
+  try { const t = localStorage.getItem(SAVE_KEY); if (t) return mergeSave(JSON.parse(t)); } catch (e) { /* storage unavailable */ }
+  return null;
+}
+let S = loadLocal() || freshSave();
+const FIRST_OPEN = !S.savedAt;
+let cloud = null, cloudBusy = false, cloudDirty = false, cloudLast = '', cloudTimer = 0;
+function save() {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ }
+  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 2500); }
+}
+async function cloudPush() {
+  if (!cloud) return;
+  if (cloudBusy) { cloudDirty = true; return; }
+  const body = JSON.stringify(S);
+  if (body === cloudLast) return;
+  cloudBusy = true;
+  try { await cloud.set({ save: body, at: S.savedAt }); cloudLast = body; } catch (e) { if (e && e.code === 'invalid_argument') cloud = null; }
+  cloudBusy = false;
+  if (cloudDirty) { cloudDirty = false; cloudPush(); }
+}
+async function cloudInit(onLoaded) {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'); const user = await window.claude.use('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc('data/users/' + id + '/save');
+    const snap = await ref.get();
+    cloud = ref;
+    if (snap.exists) {
+      const d = snap.data();
+      if (d && d.save && (d.at || 0) > (S.savedAt || 0)) {
+        S = mergeSave(JSON.parse(d.save)); cloudLast = d.save;
+        try { localStorage.setItem(SAVE_KEY, d.save); } catch (e) { /* storage unavailable */ }
+        onLoaded && onLoaded();
+        return;
+      }
+    }
+    if (S.savedAt) cloudPush();
+  } catch (e) { cloud = null; }
+}
+
+/* ---------- coins, levels, toasts ---------- */
+const toastQ = [];
+function toast(t) { toastQ.push(t); if (toastQ.length === 1) showNextToast(); }
+function showNextToast() {
+  const box = document.getElementById('toast');
+  if (!toastQ.length || !box) return;
+  box.innerHTML = '<div class="toast" role="status">' + esc(toastQ[0]) + '</div>';
+  setTimeout(() => { toastQ.shift(); box.innerHTML = ''; setTimeout(showNextToast, 150); }, 2300);
+}
+function levelInfo(xp) {
+  let L = 1, need = 200, total = 0;
+  while (xp >= total + need) { total += need; L++; need += 60; }
+  return { L: L, into: xp - total, need: need };
+}
+function titleOf(L) { return L >= 15 ? 'Joke Master' : L >= 10 ? 'Punster' : L >= 6 ? 'Wisecracker' : L >= 3 ? 'Chuckler' : 'Giggler'; }
+function addXP(n) {
+  const a = levelInfo(S.xp).L; S.xp += n; const b = levelInfo(S.xp).L;
+  if (b > a) { S.coins += 100 * (b - a); toast('Level ' + b + ': ' + titleOf(b) + '! +100 coins'); }
+}
+
+/* ---------- unlock ladder (puzzles solved) ---------- */
+const UNLOCK = { home: 1, daily: 3, name: 3, send: 5, goals: 8, spots: 10, rating: 12, fireOffer: 15, ads: 20 };
+const opened = k => S.solvedCount >= UNLOCK[k];
+
+/* ---------- daily goals ---------- */
+const GOALS = [
+  { k: 'words', t: 'Find 30 words', n: 30, c: 40, ic: 'letter' },
+  { k: 'solve', t: 'Solve 3 joke puzzles', n: 3, c: 50, ic: 'check' },
+  { k: 'bonus', t: 'Find 2 bonus words', n: 2, c: 40, ic: 'sparkle' },
+  { k: 'nohint', t: 'Solve a puzzle with no hints', n: 1, c: 40, ic: 'star' },
+  { k: 'daily', t: "Play today's joke", n: 1, c: 30, ic: 'flame' },
+  { k: 'iknow', t: 'Guess a punchline with I know it!', n: 1, c: 40, ic: 'sparkle' },
+  { k: 'send', t: 'Send a secret message', n: 1, c: 50, ic: 'send' }
+];
+function goalsToday() {
+  const k = todayKey();
+  if (S.goals.date !== k) {
+    const r = mulberry32(hashStr('goals:' + k));
+    let pick = shuffleWith([0, 1, 2, 3, 4, 5, 6], r).slice(0, 3);
+    if (!opened('send')) pick = pick.map(i => i === 6 ? [0, 1, 2, 3, 4, 5].find(x => pick.indexOf(x) < 0) : i);
+    S.goals = { date: k, list: pick.sort((a, b) => a - b).map(i => ({ i: i, p: 0, claimed: false })) };
+  }
+  return S.goals.list;
+}
+function goalBump(kind, n) { goalsToday().forEach(g => { const G = GOALS[g.i]; if (G.k === kind && !g.claimed) g.p = Math.min(G.n, g.p + (n || 1)); }); }
+
+/* ---------- daily joke and streak ---------- */
+function dailyIndex(key) { const n = dayNum(key) - dayNum(DAILY_START); return ((n % DAILY.length) + DAILY.length) % DAILY.length; }
+function dailyDone() { return S.daily.last === todayKey(); }
+function freezeLeft() { return S.daily.freezeWeek !== weekOf(todayKey()); }
+function streakNow() {
+  const t = todayKey(), d = S.daily;
+  if (!d.last) return 0;
+  if (d.last === t || d.last === keyAdd(t, -1)) return d.streak;
+  if (d.last === keyAdd(t, -2) && freezeLeft()) return d.streak;
+  return 0;
+}
+function finishDailyStreak() {
+  const t = todayKey(), d = S.daily;
+  if (d.last === t) return { streak: d.streak, reward: 0, gift: false };
+  if (d.last === keyAdd(t, -1)) d.streak += 1;
+  else if (d.last === keyAdd(t, -2) && freezeLeft()) { d.freezeWeek = weekOf(t); d.streak += 1; toast('Your freeze saved the streak!'); }
+  else d.streak = 1;
+  d.last = t; d.best = Math.max(d.best, d.streak);
+  const reward = 30 + 10 * Math.min(d.streak, 7);
+  const gift = d.streak % 7 === 0;
+  if (gift) S.wordHints += 1;
+  return { streak: d.streak, reward: reward, gift: gift };
+}
+
+/* ---------- Cozy Spots ---------- */
+const SPOTS = [
+  { id: 'bed', name: 'Bed', when: 'Night', bg: '#2B2263', dark: true },
+  { id: 'cafe', name: 'Café', when: 'Morning', bg: '#FFE3C8', dark: false },
+  { id: 'porch', name: 'Porch', when: 'Afternoon', bg: '#FFD9AE', dark: false },
+  { id: 'fire', name: 'Fireplace', when: 'Any time', bg: '#3A2238', dark: true }
+];
+function spotByTime() { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'cafe' : h >= 12 && h < 19 ? 'porch' : 'bed'; }
+function fireOpen() { return S.spots.fireOwned || S.spots.fireUntil > Date.now(); }
+function currentSpot() {
+  const id = S.spots.auto ? spotByTime() : S.spots.current;
+  if (id === 'fire' && !fireOpen()) return SPOTS[0];
+  return SPOTS.find(s => s.id === id) || SPOTS[0];
+}
+function greeting() { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening'; }
+
+/* ---------- puzzle specs ---------- */
+function chapterSpec(chi, i) {
+  const ch = CHAPTERS[chi], j = ch.jokes[i], letters = lettersOf(j[1]);
+  const pool = POOLS[ch.id].filter(w => letters.indexOf(w) < 0);
+  const first = chi === 0 && i === 0;
+  const p = buildPuzzle(letters, pool, Object.assign({ seed: hashStr(ch.id + ':' + i + ':v1') }, first ? { kmin: 4, kmax: 4, bmax: 0 } : { kmin: 4, kmax: 7, bmax: 2 }));
+  return { id: ch.id + '-' + i, kind: 'chapter', chi: chi, i: i, joke: j, letters: letters, p: p, mystery: i === 2 || i === 6 || i === 10, title: ch.name, subtitle: 'Puzzle ' + (i + 1) + ' of 12' };
+}
+function dailySpec(key) {
+  const idx = dailyIndex(key), j = DAILY[idx], letters = lettersOf(j[1]);
+  const pool = POOLS[j[4]].filter(w => letters.indexOf(w) < 0);
+  const p = buildPuzzle(letters, pool, { seed: hashStr('daily:' + idx + ':v1'), kmin: 4, kmax: 7, bmax: 2 });
+  return { id: 'daily-' + key, kind: 'daily', key: key, joke: j.slice(0, 4), letters: letters, p: p, mystery: false, title: "Today's joke", subtitle: shortDate(key) };
+}
+function messageSpec(m) {
+  const design = DESIGNS.find(x => x.id === m.d) || DESIGNS[0], letters = lettersOf(m.m);
+  const pool = POOLS[design.pool].filter(w => letters.indexOf(w) < 0);
+  const p = buildPuzzle(letters, pool, { seed: m.s >>> 0, dirs: MSG_DIRS, kmin: 4, kmax: 8, bmax: 0 });
+  return { id: 'msg-' + m.id, kind: 'msg', msg: m, design: design, letters: letters, p: p, mystery: false };
+}
+function chapterOpen(chi, i) { const ch = CHAPTERS[chi]; return i === 0 || !!S.solved[ch.id + '-' + (i - 1)] || !!S.seen[ch.id + '-' + (i - 1)]; }
+function chapterSolvedCount(chi) { const ch = CHAPTERS[chi]; let n = 0; for (let i = 0; i < 12; i++) if (S.solved[ch.id + '-' + i]) n++; return n; }
+function chapterStars(chi) { const ch = CHAPTERS[chi]; let n = 0; for (let i = 0; i < 12; i++) { const s = S.solved[ch.id + '-' + i]; if (s) n += s.stars; } return n; }
+function nextChapterPuzzle() {
+  const order = [CHAPTERS.findIndex(c => c.id === S.lastChapter)].concat(CHAPTERS.map((c, k) => k)).filter(k => k >= 0);
+  for (const chi of order) for (let i = 0; i < 12; i++) { const id = CHAPTERS[chi].id + '-' + i; if (!S.solved[id] && chapterOpen(chi, i)) return { chi: chi, i: i }; }
+  return null;
+}
+
+/* ---------- messages: filter and links ---------- */
+function checkName(t) {
+  const s = String(t || '').trim().slice(0, 20);
+  if (!s) return { ok: true, name: '' };
+  if (/[^A-Za-zÀ-ÿ' .-]/.test(s)) return { ok: false, why: 'Use letters only.' };
+  if (blocked(s)) return { ok: false, why: "This name can't be used. Please change it." };
+  return { ok: true, name: s };
+}
+function normalizeForFilter(t) { return String(t).toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').replace(/\$/g, 'S').replace(/@/g, 'A').replace(/3/g, 'E').replace(/5/g, 'S'); }
+function blocked(t) {
+  const norm = normalizeForFilter(t);
+  const words = norm.split(/[^A-Z]+/).filter(Boolean);
+  if (words.some(w => MSG_BLOCK.indexOf(w) >= 0)) return true;
+  const joined = norm.replace(/[^A-Z]/g, '');
+  return MSG_WORST.some(w => joined.indexOf(w) >= 0);
+}
+function checkMessage(t) {
+  const letters = lettersOf(t);
+  if (blocked(t)) return { ok: false, letters: letters, why: "This message can't be sent. Please change it." };
+  if (/[0-9]/.test(t)) return { ok: false, letters: letters, why: "Numbers can't hide in the grid. Write them as words: FIFTY." };
+  if (letters.length < 4) return { ok: false, letters: letters, why: 'Add a few more letters, such as a name.' };
+  if (letters.length > 40) return { ok: false, letters: letters, why: 'Too long for one puzzle. Try dropping small words like VERY, REALLY or JUST.' };
+  return { ok: true, letters: letters };
+}
+const SCRAMBLE = [23, 71, 133, 9, 201, 54, 88, 160, 77, 12];
+function encodeMsg(o) {
+  const str = ['1', o.d, o.n || '', o.m, String(o.s), o.id, o.f, o.r || ''].join('\u001f');
+  const bytes = new TextEncoder().encode(str);
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) out += (bytes[i] ^ SCRAMBLE[i % SCRAMBLE.length]).toString(36).padStart(2, '0');
+  return 'psst-' + out;
+}
+function decodeMsg(code) {
+  try {
+    if (!/^psst-[0-9a-z]+$/.test(code) || (code.length - 5) % 2) return null;
+    const hex = code.slice(5), bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 36) ^ SCRAMBLE[i % SCRAMBLE.length];
+    const parts = new TextDecoder().decode(bytes).split('\u001f');
+    if (parts[0] !== '1' || parts.length < 7) return null;
+    const m = { d: parts[1], n: parts[2], m: parts[3], s: Number(parts[4]) >>> 0, id: parts[5], f: parts[6], r: parts[7] || '' };
+    if (!checkMessage(m.m).ok || !checkName(m.n).ok) return null;
+    return m;
+  } catch (e) { return null; }
+}
+function randId(n) { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < (n || 8); i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function senderId() { if (!S.senderId) { S.senderId = randId(10); save(); } return S.senderId; }
+function jokeCode(kind, id) { return 'psst-j' + kind + '-' + id; }
+
+/* ---------- platform: native app (Capacitor) or web page ---------- */
+const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+const PLUG = CAP ? (CAP.Plugins || {}) : {};
+const NATIVE = !!CAP;
+async function shareText(text, url) {
+  if (PLUG.Share) { try { await PLUG.Share.share({ title: 'Psst!', text: text, url: url, dialogTitle: 'Send with' }); return 'shared'; } catch (e) { return 'cancel'; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); return 'copied'; } catch (e) { return 'manual'; }
+}
+function buzz(ms) { if (S.set.buzz && navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) { /* not allowed */ } } }
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function chime(notes, gap) {
+  if (!S.set.chimes) return; const a = audio(); if (!a) return;
+  const t0 = a.currentTime + 0.01; gap = gap || 0.09;
+  notes.forEach((f, k) => {
+    const o = a.createOscillator(), g = a.createGain(), t = t0 + k * gap;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.45);
+  });
+}
+const SND = { find: () => chime([660, 880]), bonus: () => chime([523, 659, 784, 1047], 0.07), miss: () => chime([220], 0.1), lit: () => chime([988], 0.05), win: () => chime([523, 659, 784, 1047, 1319], 0.11), coin: () => chime([1175, 1568], 0.06) };
+/* gentle room sounds made from filtered noise */
+let amb = null;
+function ambience(on) {
+  if (amb) { try { amb.src.stop(); } catch (e) { /* already stopped */ } amb = null; }
+  if (!on || !S.spots.sound) return;
+  const a = audio(); if (!a) return;
+  const buf = a.createBuffer(1, a.sampleRate * 4, a.sampleRate), d = buf.getChannelData(0);
+  const spot = currentSpot().id;
+  let last = 0;
+  for (let i = 0; i < d.length; i++) {
+    const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02;
+    d[i] = spot === 'fire' ? (Math.random() < 0.0006 ? w * 0.9 : last * 3) : spot === 'cafe' ? last * 3.5 : spot === 'porch' ? last * 2 : w * 0.25;
+  }
+  const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = a.createBiquadFilter(); f.type = spot === 'bed' ? 'bandpass' : 'lowpass'; f.frequency.value = spot === 'bed' ? 1400 : spot === 'cafe' ? 700 : 1200;
+  const g = a.createGain(); g.gain.value = 0.12 * (S.spots.vol / 100);
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  amb = { src: src, gain: g };
+}
+
+/* Ads: real AdMob test ads in the Android app; clearly marked stand-ins on the web test page. */
+const ADMOB = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' };
+let admobReady = false, admobStarting = null;
+// Ads can be slow, or never answer at all on phones and emulators without Google Play services: never wait forever.
+const withTimeout = (p, ms) => Promise.race([p, new Promise((res, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+async function admobInit() {
+  if (!PLUG.AdMob || admobReady) return;
+  if (!admobStarting) admobStarting = PLUG.AdMob.initialize({ initializeForTesting: true }).then(() => { admobReady = true; }).catch(() => { admobStarting = null; });
+  try { await withTimeout(admobStarting, 8000); } catch (e) { /* not ready yet */ }
+}
+/* true: reward earned. false: closed early. null: no video could load (the caller shows the stand-in instead). */
+async function nativeRewarded() {
+  await admobInit(); if (!admobReady) return null;
+  try { await withTimeout(PLUG.AdMob.prepareRewardVideoAd({ adId: ADMOB.rewarded, isTesting: true }), 12000); } catch (e) { return null; }
+  try { const r = await PLUG.AdMob.showRewardVideoAd(); return !!r; } catch (e) { return e && e.code === 'REWARDED_AD_CANCELLED' ? false : null; }
+}
+async function nativeInterstitial() {
+  await admobInit(); if (!admobReady) return false;
+  try { await withTimeout(PLUG.AdMob.prepareInterstitial({ adId: ADMOB.interstitial, isTesting: true }), 8000); await PLUG.AdMob.showInterstitial(); return true; } catch (e) { return false; }
+}
+function adAllowed() {
+  const a = S.ads, now = Date.now();
+  return !S.noAds && opened('ads') && now - a.lastAd >= 4 * 60e3 && S.solvedCount - a.lastAdSolved >= 2 && now - a.lastReward >= 2 * 60e3;
+}
+
+/* Psst! screens (everything except the puzzle itself). Each returns HTML; main.js renders and wires actions. */
+const SCREENS = {};
+const SHEETS = {};
+
+function coinsPill() { return '<button class="coins" data-act="go" data-to="shop" aria-label="' + fmt(S.coins) + ' coins, get more">' + coin(22) + fmt(S.coins) + '<span class="plus">' + icon('plus', 18) + '</span></button>'; }
+function backBtn(to, label) { return '<button class="iconbtn" data-act="go" data-to="' + to + '" aria-label="' + (label || 'Back') + '">' + icon('back', 22) + '</button>'; }
+function sw(on, act, label, extra) { return '<button class="switch" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '" data-act="' + act + '"' + (extra || '') + '></button>'; }
+
+function tabbar(active) {
+  const tabs = [['daily', 'Daily', 'calendar', 'daily'], ['chapters', 'Chapters', 'grid', null], ['home', 'Home', 'home', null], ['send', 'Send', 'send', 'send'], ['book', 'Joke book', 'book', null]];
+  return '<nav class="tabs" aria-label="Main">' + tabs.map(t => {
+    const locked = t[3] && !opened(t[3]);
+    return '<button class="tab' + (active === t[0] ? ' on' : '') + (locked ? ' locked' : '') + '" data-act="' + (locked ? 'lockedTab' : 'go') + '" data-to="' + t[0] + '" data-need="' + (t[3] ? UNLOCK[t[3]] : 0) + '"' + (active === t[0] ? ' aria-current="page"' : '') + '><span class="ti">' + icon(t[2], 24, active === t[0] ? 2.2 : 2) + (locked ? '<span class="lk">' + icon('lock', 10, 3) + '</span>' : '') + '</span>' + t[1] + '</button>';
+  }).join('') + '</nav>';
+}
+
+/* ---------- splash ---------- */
+SCREENS.splash = () => '<div class="screen no-tabs" style="background:#2B2263;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;position:relative">' +
+  '<div style="position:absolute;width:26.25rem;height:26.25rem;border-radius:62.4375rem;background:#FFC93C;opacity:.06"></div>' +
+  '<div style="position:absolute;width:16.25rem;height:16.25rem;border-radius:62.4375rem;background:#FFC93C;opacity:.08"></div>' +
+  '<div class="popin" style="position:relative;width:14rem;height:10rem;transform:rotate(-4deg)"><svg width="224" height="160" viewBox="0 0 224 160" aria-hidden="true" style="position:absolute;left:0;top:0;width:14rem;height:10rem"><path d="M40 16 H184 a32 32 0 0 1 32 32 V104 a32 32 0 0 1 -32 32 H92 L58 158 L64 136 H40 a32 32 0 0 1 -32 -32 V48 a32 32 0 0 1 32 -32 Z" fill="#E2A611"/><path d="M40 8 H184 a32 32 0 0 1 32 32 V96 a32 32 0 0 1 -32 32 H92 L58 150 L64 128 H40 a32 32 0 0 1 -32 -32 V40 a32 32 0 0 1 32 -32 Z" fill="#FFC93C"/></svg>' +
+  '<div class="disp" style="position:absolute;left:0.5rem;top:0.5rem;width:13rem;height:7.5rem;display:flex;align-items:center;justify-content:center;font-size:4.125rem;font-weight:700;color:#231A47">Psst!</div></div>' +
+  '<div style="position:relative;margin-top:2.5rem;font-size:1.1rem;font-weight:700;color:#DCD3FF">Find the words. Get the joke.</div></div>';
+
+/* ---------- home ---------- */
+SCREENS.home = () => {
+  const sp = currentSpot(), lv = levelInfo(S.xp), nx = nextChapterPuzzle();
+  const ink = sp.dark ? '#FFFFFF' : '#231A47', halo = sp.dark ? '0 0.0625rem 0.1875rem rgba(0,0,0,.45)' : '0 0 0.625rem rgba(255,244,230,.95), 0 0 0.1875rem rgba(255,244,230,.95)';
+  let cont;
+  if (nx) {
+    const ch = CHAPTERS[nx.chi], done = chapterSolvedCount(nx.chi);
+    cont = '<div class="row"><div style="width:3rem;height:3rem;border-radius:0.9375rem;background:' + ch.tint + ';color:' + ch.ink + ';display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 26) + '</div>' +
+      '<div class="grow"><div class="h2">' + esc(ch.name) + '</div><div class="sub">Puzzle ' + (nx.i + 1) + ' of 12</div></div>' +
+      '<div class="row sub" style="gap:0.1875rem">' + star(16) + chapterStars(nx.chi) + '</div></div>' +
+      '<div class="row" style="margin-top:0.875rem"><div class="bar grow" style="height:0.625rem"><i style="width:' + Math.round(done / 12 * 100) + '%"></i></div><div class="sub">' + done + '/12</div>' +
+      '<span class="pill" style="height:1.75rem;background:var(--warm-bg);color:var(--warm-ink)">' + icon('gift', 16) + '100</span></div>' +
+      '<button class="btn" style="margin-top:1rem" data-act="playChapter" data-chi="' + nx.chi + '" data-i="' + nx.i + '">' + playTri(22, '#231A47') + 'Play</button>';
+  } else cont = '<div class="h2">Every chapter is done!</div><div class="sub" style="margin-top:0.25rem">New chapters arrive every two weeks. Today\'s joke is still waiting.</div>';
+  const st = streakNow(), dd = dailyDone();
+  const daily = opened('daily') ?
+    '<button class="card" data-act="go" data-to="daily" style="flex:1 1 9.375rem;padding:0.875rem;text-align:left;display:flex;flex-direction:column;gap:0.625rem">' +
+      '<div class="row"><div style="width:2.5rem;height:2.5rem;border-radius:0.8125rem;background:#FFEBDD;display:flex;align-items:center;justify-content:center">' + flame(26) + '</div>' +
+      '<div><div class="disp" style="font-size:1.35rem;line-height:1.1">' + (st ? st + (st === 1 ? ' day' : ' days') : 'New streak') + '</div><div class="small">Today\'s joke</div></div></div>' +
+      '<div style="height:2.375rem;border-radius:0.8125rem;background:' + (dd ? 'var(--good-bg)' : 'var(--sun)') + ';color:' + (dd ? 'var(--good)' : '#231A47') + ';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem">' + (dd ? 'Done. Next in ' + hoursLeft() + ' h' : "Play today's joke") + '</div></button>'
+    : lockedTile('calendar', "Today's joke", 'Opens after puzzle 3');
+  const send = opened('send') ?
+    '<button data-act="go" data-to="send" style="flex:1 1 9.375rem;padding:0.875rem;border-radius:1.375rem;background:var(--brand);color:#fff;text-align:left;display:flex;flex-direction:column;gap:0.5rem;box-shadow:0 0.375rem 1rem rgba(91,63,217,.28)">' +
+      '<div class="row"><div style="width:2.5rem;height:2.5rem;border-radius:0.8125rem;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">' + icon('mail', 22) + '</div><div class="disp" style="font-size:1.12rem;line-height:1.15">Secret<br>message</div></div>' +
+      '<div style="font-size:.82rem;font-weight:700;line-height:1.3;color:#E7E0FF">Hide your own words in a puzzle</div></button>'
+    : lockedTile('mail', 'Secret message', 'Opens after puzzle 5');
+  let offer = '';
+  if (S.solvedCount >= UNLOCK.fireOffer && !S.flags.fireOffer && !fireOpen()) offer = '<div class="card" style="margin:0.875rem 1rem 0;padding:0.875rem 1rem;display:flex;gap:0.75rem;align-items:center"><div style="width:3.25rem;height:3.25rem;flex:none;border-radius:1rem;overflow:hidden;position:relative;background:#3A2238">' + scene('fire') + '</div><div class="grow"><div style="font-weight:800">Try the Fireplace today</div><div class="small">A cozy new spot, free until midnight</div></div><button class="chip" style="background:var(--sun)" data-act="tryFire">' + icon('video', 16) + 'Try</button><button class="iconbtn" style="width:2.25rem;height:2.25rem;box-shadow:none" data-act="dismissFire" aria-label="Not now">' + icon('close', 16) + '</button></div>';
+  return '<div class="screen edge">' +
+    '<div style="position:relative;height:calc(14.5rem + var(--sat));padding-top:var(--sat);overflow:hidden;background:' + sp.bg + '">' + scene(sp.id) + '<div style="position:absolute;left:0;top:0;bottom:0;width:72%;background:linear-gradient(90deg,' + fade(sp.bg, 0.8) + ' 0%,' + fade(sp.bg, 0.45) + ' 50%,' + fade(sp.bg, 0) + ' 100%)"></div>' +
+      '<div class="row" style="position:relative;padding:0.75rem 1rem 0;gap:0.5rem"><button class="iconbtn glass" style="' + (sp.dark ? '' : 'background:rgba(35,26,71,.12);color:#231A47') + '" data-act="go" data-to="settings" aria-label="Settings">' + icon('gear', 22) + '</button><div class="grow"></div>' +
+      (opened('ads') && !S.noAds ? '<button class="chip" style="height:2rem;background:rgba(255,255,255,.2);color:' + ink + '" data-act="go" data-to="shop">' + icon('noads', 16) + 'No ads</button>' : '') + coinsPill() + '</div>' +
+      '<button data-act="' + (opened('spots') ? 'go' : 'lockedSpots') + '" data-to="spots" style="position:absolute;left:1.25rem;top:calc(4.875rem + var(--sat));text-align:left;color:' + ink + ';text-shadow:' + halo + '">' +
+        '<div class="disp" style="font-size:2rem;line-height:1.12">' + greeting() + (S.name ? ',<br>' + esc(S.name) : '!') + '</div>' +
+        '<div class="row" style="margin-top:0.5rem;gap:0.5rem;font-size:.88rem;font-weight:800">Level ' + lv.L + ' · ' + titleOf(lv.L) + (opened('spots') ? '<span class="pill" style="background:rgba(255,255,255,.2);text-shadow:none">' + icon('sun', 13) + esc(sp.name) + '</span>' : '') + '</div></button></div>' +
+    '<div class="card" style="position:relative;margin:-2.5rem 1rem 0;padding:1rem;border-radius:1.5rem;box-shadow:0 0.75rem 1.75rem rgba(35,26,71,.14)">' + cont + '</div>' +
+    '<div class="row" style="margin:0.875rem 1rem 0;gap:0.75rem;align-items:stretch;flex-wrap:wrap">' + daily + send + '</div>' + offer +
+    (opened('goals') ? goalsCard() : '') + '</div>';
+};
+function lockedTile(ic, title, need) {
+  return '<div style="flex:1 1 9.375rem;padding:0.875rem;border-radius:1.375rem;border:0.125rem dashed var(--line);display:flex;flex-direction:column;gap:0.5rem;color:var(--ink2)"><div class="row"><div style="width:2.5rem;height:2.5rem;border-radius:0.8125rem;background:var(--chip);display:flex;align-items:center;justify-content:center">' + icon(ic, 22) + '</div><div style="font-weight:800;color:var(--ink)">' + title + '</div></div><div class="small row" style="gap:0.3125rem">' + icon('lock', 14) + need + '</div></div>';
+}
+function goalsCard() {
+  const list = goalsToday();
+  return '<div class="card" style="margin:0.875rem 1rem 0;padding:0.875rem 1rem"><div class="row" style="justify-content:space-between"><div class="h2" style="font-size:1.1rem">Daily goals</div><div class="small">New goals in ' + hoursLeft() + ' h</div></div>' +
+    list.map((g, k) => {
+      const G = GOALS[g.i], full = g.p >= G.n;
+      const right = g.claimed ? '<span class="pill" style="height:1.875rem;background:var(--good-bg);color:var(--good)">' + icon('check', 14) + 'Done</span>' :
+        full ? '<button class="chip" style="height:2.25rem;background:var(--brand);color:#fff" data-act="claimGoal" data-k="' + k + '">Claim ' + coin(16) + G.c + '</button>' :
+        '<div class="row" style="gap:0.25rem;font-weight:800;font-size:.9rem;width:3.25rem;justify-content:flex-end">' + coin(16) + G.c + '</div>';
+      return '<div class="row" style="margin-top:0.75rem;gap:0.75rem"><div style="width:2.125rem;height:2.125rem;flex:none;border-radius:62.4375rem;background:' + (full ? 'var(--good-bg)' : 'var(--brand-soft)') + ';color:' + (full ? 'var(--good)' : 'var(--brand-ink)') + ';display:flex;align-items:center;justify-content:center">' + icon(full ? 'check' : G.ic, 18) + '</div>' +
+        '<div class="grow"><div class="row" style="justify-content:space-between;font-size:.88rem;font-weight:800;gap:0.375rem"><span>' + G.t + '</span><span style="flex:none;color:var(--ink2)">' + g.p + '/' + G.n + '</span></div><div class="bar" style="height:0.375rem;margin-top:0.375rem"><i style="width:' + Math.round(g.p / G.n * 100) + '%;background:' + (full ? '#2FA36F' : 'var(--brand)') + '"></i></div></div>' + right + '</div>';
+    }).join('') + '</div>';
+}
+
+/* ---------- daily ---------- */
+SCREENS.daily = () => {
+  const key = todayKey(), j = DAILY[dailyIndex(key)], done = dailyDone(), st = streakNow();
+  const words = j[1].toUpperCase().replace(/[^A-Z ]/g, '').split(/\s+/).filter(Boolean);
+  const total = words.join('').length;
+  const tiles = total <= 16 ? words.map(w => w.split('').map(() => '<div style="width:1.875rem;height:2.375rem;border-radius:0.625rem;border:0.125rem dashed #8E7BEA;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-size:1.0625rem;color:#B9ACF5">?</div>').join('')).join('<div style="width:0.5rem"></div>') : '<div class="small" style="color:#DCD3FF">A ' + total + '-letter punchline is hiding</div>';
+  const hero = done ?
+    '<div class="row" style="gap:0.5rem;font-size:.75rem;font-weight:800;letter-spacing:0.075rem;color:#7BE0B0">' + icon('check', 16) + 'DONE FOR TODAY</div>' +
+    '<div class="disp" style="margin-top:0.625rem;font-size:1.35rem;line-height:1.25">' + esc(j[0]) + '</div><div class="disp" style="margin-top:0.5rem;font-size:1.7rem;color:#FFD66B">' + esc(j[1]) + '</div>' +
+    '<div class="small" style="margin-top:0.75rem;color:#DCD3FF">A new joke comes in ' + hoursLeft() + ' hours.</div>' +
+    '<div class="row" style="margin-top:1rem;gap:0.625rem"><button class="btn mid ghost" style="flex:1;border-color:transparent" data-act="shareDaily">' + icon('share', 18) + 'Share</button><button class="btn mid" style="flex:1" data-act="continue">Play a chapter</button></div>'
+    : '<div class="row" style="gap:0.5rem;font-size:.75rem;font-weight:800;letter-spacing:0.075rem;color:#FFD66B">' + icon('flake', 16) + "TODAY'S JOKE</div>" +
+    '<div class="disp" style="margin-top:0.625rem;font-size:1.7rem;line-height:1.2">' + esc(j[0]) + '</div>' +
+    '<div class="row" style="margin-top:1rem;gap:0.3125rem;flex-wrap:wrap">' + tiles + '</div>' +
+    '<button class="btn" style="margin-top:1.25rem" data-act="playDaily">' + playTri(20, '#231A47') + "Play today's joke</button>";
+  return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Daily joke</div><div class="sub">' + prettyDate(key) + '</div></div>' + coinsPill() + '</div>' +
+    '<div style="position:relative;margin:1rem 1rem 0;padding:1.25rem;overflow:hidden;border-radius:1.75rem;background:#2B2263;color:#fff;box-shadow:0 0.875rem 1.875rem rgba(43,34,99,.3)"><div style="position:absolute;right:-2.5rem;top:-2.5rem;width:11.25rem;height:11.25rem;border-radius:62.4375rem;background:#FFC93C;opacity:.1"></div><div style="position:relative">' + hero + '</div></div>' +
+    '<div class="small" style="margin:0.75rem 1.5rem 0;text-align:center">The same joke for everyone today. Reward: ' + (30 + 10 * Math.min((done ? st : st + 1), 7)) + ' coins for the streak.</div>' +
+    '<button class="card" data-act="go" data-to="streak" style="display:block;width:calc(100% - 2rem);margin:1rem 1rem 0;padding:1rem;text-align:left">' +
+      '<div class="row"><div style="width:2.75rem;height:2.75rem;border-radius:0.875rem;background:#FFEBDD;display:flex;align-items:center;justify-content:center">' + flame(28) + '</div><div class="grow"><div class="h2">' + (st ? st + '-day streak' : 'No streak yet') + '</div><div class="small">' + (S.daily.best ? 'Best: ' + S.daily.best + (S.daily.best === 1 ? ' day' : ' days') : 'Play today to start one') + '</div></div>' + icon('chev', 20) + '</div>' + track(st, done, 38) +
+      '<div class="row" style="margin-top:0.875rem;gap:0.5rem;padding:0.625rem 0.75rem;border-radius:0.875rem;background:#EEF6FF;color:#1F5FA8;font-size:.82rem;font-weight:800">' + icon('snow', 16) + (freezeLeft() ? '1 free freeze left this week' : 'Freeze used this week') + '</div></button>' +
+    '<div class="card row" style="margin:0.75rem 1rem 0;padding:0 1rem;height:3.5rem"><span style="color:var(--brand-ink)">' + icon('bell', 22) + '</span><div class="grow" style="font-weight:800;font-size:.95rem">Remind me when the joke is ready</div>' + sw(S.set.remind, 'toggleSet', 'Daily reminder', ' data-k="remind"') + '</div></div>';
+};
+function track(st, doneToday, size) {
+  let pos = st === 0 ? 0 : ((st - 1) % 7) + 1;
+  if (!doneToday && pos === 7) pos = 0;
+  let h = '<div class="row" style="margin-top:0.875rem;justify-content:space-between">';
+  for (let d = 1; d <= 7; d++) {
+    const done = d <= pos;
+    const today = doneToday ? d === pos : d === pos + 1;
+    const coins = 30 + 10 * d;
+    let inner, style;
+    if (done) { inner = icon('check', 18); style = 'background:var(--brand);color:#fff'; }
+    else if (d === 7) { inner = icon('gift', 18); style = 'background:var(--brand-soft);color:var(--brand-ink)'; }
+    else { inner = '<span class="disp" style="font-size:0.9375rem">' + d + '</span>'; style = today ? 'border:0.1875rem solid var(--sun);background:var(--warm-bg);color:var(--ink)' : 'background:var(--chip);color:var(--ink2)'; }
+    h += '<div style="width:' + rem(size + 4) + ';display:flex;flex-direction:column;align-items:center;gap:0.25rem"><div style="width:' + rem(size) + ';height:' + rem(size) + ';box-sizing:border-box;border-radius:62.4375rem;display:flex;align-items:center;justify-content:center;' + style + '">' + inner + '</div><div style="font-size:.7rem;font-weight:800;color:var(--ink2)">' + coins + '</div></div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- streak ---------- */
+SCREENS.streak = () => {
+  const st = streakNow(), done = dailyDone();
+  return '<div class="screen no-tabs" style="background:#2B2263;color:#fff;position:relative;padding-bottom:0;display:flex;flex-direction:column">' +
+    '<div class="row" style="justify-content:flex-end;padding:0.75rem 1rem 0"><button class="iconbtn glass" data-act="go" data-to="home" aria-label="Close">' + icon('close', 22) + '</button></div>' +
+    '<div style="display:flex;flex-direction:column;align-items:center;padding-bottom:1.5rem"><div class="popin">' + flame(104) + '</div>' +
+    '<div class="disp" style="font-size:3.4rem;line-height:1.05;font-weight:700">' + st + (st === 1 ? ' day' : ' days') + '</div><div style="font-weight:800;color:#DCD3FF">Your daily joke streak</div>' +
+    '<div class="row" style="margin-top:1rem;gap:0.5rem"><span class="chip" style="background:rgba(255,255,255,.14);color:#fff">' + star(16) + 'Best: ' + S.daily.best + (S.daily.best === 1 ? ' day' : ' days') + '</span>' + (done && APP.lastDailyReward ? '<span class="chip" style="background:var(--sun);color:#231A47">' + coin(18) + '+' + APP.lastDailyReward + ' today</span>' : '') + '</div></div>' +
+    '<div style="flex:1 0 auto;background:var(--card);color:var(--ink);border-radius:2rem 2rem 0 0;padding:1.375rem 1.375rem calc(1.625rem + var(--sab))">' + track(st, done, 40) +
+    '<div class="small" style="text-align:center;margin-top:0.625rem">Day 7 opens a gift box with a free Word hint.</div>' +
+    '<div class="row" style="margin-top:0.875rem;gap:0.625rem;padding:0.75rem 0.875rem;border-radius:1rem;background:#EEF6FF;color:#1F5FA8;font-weight:800;font-size:.9rem">' + icon('snow', 18) + (freezeLeft() ? '1 free freeze left this week' : 'Your freeze is used this week') + '</div>' +
+    '<div style="margin-top:0.875rem;padding:0.75rem 0.875rem;border-radius:1rem;background:var(--bg);border:0.0938rem dashed var(--line)"><div class="small" style="letter-spacing:0.0625rem">YOUR FRIENDS WILL SEE</div><div style="margin-top:0.25rem;font-weight:700">' + esc(dailyShareText()) + '</div></div>' +
+    '<button class="btn purple mid" style="margin-top:1rem" data-act="shareDaily">' + icon('share', 20) + "Share today's result</button><button class=\"link\" style=\"margin-top:0.5rem\" data-act=\"go\" data-to=\"home\">Back to Home</button></div></div>";
+};
+function dailyShareText() {
+  const key = todayKey(), rec = S.solved['daily-' + key];
+  return 'Psst! daily joke, ' + shortDate(key) + ': ' + (rec ? (rec.hints ? 'solved with ' + rec.hints + (rec.hints === 1 ? ' hint' : ' hints') : 'solved with no hints') : 'still thinking') + ', ' + streakNow() + '-day streak. Can you get the punchline?';
+}
+
+/* ---------- chapters ---------- */
+SCREENS.chapters = () => {
+  const total = CHAPTERS.reduce((a, c, k) => a + chapterSolvedCount(k), 0);
+  return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Chapters</div><div class="sub">' + total + ' of ' + CHAPTERS.length * 12 + ' jokes solved</div></div>' + coinsPill() + '</div>' +
+    '<div style="margin:1rem 1rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem">' + CHAPTERS.map((ch, k) => {
+      const n = chapterSolvedCount(k), stars = chapterStars(k), playing = S.lastChapter === ch.id && n < 12;
+      return '<button class="card" data-act="go" data-to="chapter" data-chi="' + k + '" style="overflow:hidden;text-align:left;' + (playing ? 'box-shadow:0 0 0 0.125rem ' + ch.color + ',0 0.375rem 1rem rgba(0,0,0,.08)' : '') + '">' +
+        '<div style="position:relative;height:4.5rem;background:' + ch.tint + ';color:' + ch.ink + ';display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 36) +
+        (n === 12 ? '<span class="pill" style="position:absolute;left:0.625rem;top:0.625rem;background:#1E8A5C;color:#fff">' + icon('check', 12) + 'COMPLETE</span>' : playing ? '<span class="pill" style="position:absolute;left:0.625rem;top:0.625rem;background:#fff;color:' + ch.ink + '">PLAYING</span>' : '') + '</div>' +
+        '<div style="padding:0.625rem 0.75rem 0.75rem"><div style="font-weight:800">' + esc(ch.name) + '</div><div class="row small" style="justify-content:space-between;margin-top:0.125rem"><span>' + (n ? n + ' of 12 solved' : 'Not started') + '</span><span class="row" style="gap:0.125rem;flex:none">' + star(13, n ? '#FFB800' : '#C9C2DC') + stars + '</span></div>' +
+        '<div class="bar" style="height:0.375rem;margin-top:0.5rem"><i style="width:' + Math.round(n / 12 * 100) + '%;background:' + ch.color + '"></i></div></div></button>';
+    }).join('') + '</div>' +
+    '<div style="margin:0.75rem 1rem 0;padding:0.875rem 1rem;border-radius:1.375rem;border:0.125rem dashed var(--line);display:flex;align-items:center;gap:0.875rem"><div style="width:3rem;height:3rem;flex:none;border-radius:1rem;background:#FFF1E0;color:#B5651D;display:flex;align-items:center;justify-content:center">' + icon('paw', 28) + '</div><div><div class="small" style="letter-spacing:0.0625rem;color:var(--brand-ink)">COMING SOON</div><div style="font-weight:800">New chapter: Animal jokes</div><div class="small">A new chapter every two weeks</div></div></div></div>';
+};
+SCREENS.chapter = p => {
+  const chi = Number(p.chi || 0), ch = CHAPTERS[chi], n = chapterSolvedCount(chi);
+  let tiles = '';
+  for (let i = 0; i < 12; i++) {
+    const id = ch.id + '-' + i, rec = S.solved[id], open = chapterOpen(chi, i), size = sizeFor(lettersOf(ch.jokes[i][1]).length);
+    const myst = (i === 2 || i === 6 || i === 10) ? '<span class="pill" style="position:absolute;right:0.375rem;top:0.375rem;height:1.125rem;padding:0 0.375rem;font-size:.6rem;background:var(--brand-soft);color:var(--brand-ink)">MYSTERY</span>' : '';
+    if (rec) tiles += '<button class="card" style="position:relative;height:6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.25rem" data-act="playChapter" data-chi="' + chi + '" data-i="' + i + '" aria-label="Puzzle ' + (i + 1) + ', solved, play again">' + myst + '<div class="disp" style="font-size:1.6rem;line-height:1">' + (i + 1) + '</div><div class="row" style="gap:0.0625rem">' + star(15, rec.stars >= 1 ? '#FFB800' : '#DDD6EE') + star(15, rec.stars >= 2 ? '#FFB800' : '#DDD6EE') + star(15, rec.stars >= 3 ? '#FFB800' : '#DDD6EE') + '</div><div class="small" style="font-size:.7rem">' + size + '×' + size + '</div></button>';
+    else if (open) tiles += '<button style="position:relative;height:6rem;border-radius:1.25rem;background:var(--sun);box-shadow:0 0.3125rem 0 var(--sun-d),0 0 0 0.3125rem #FFEFC2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.125rem;color:#231A47" data-act="playChapter" data-chi="' + chi + '" data-i="' + i + '">' + myst + '<div class="disp" style="font-size:1.6rem;line-height:1">' + (i + 1) + '</div><div class="row" style="gap:0.25rem;font-weight:800">' + playTri(14, '#231A47') + (S.seen[id] || S.inprog[id] ? 'Continue' : 'Play') + '</div></button>';
+    else tiles += '<div style="position:relative;height:6rem;border-radius:1.25rem;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.25rem;color:var(--ink2)">' + myst + '<div class="disp" style="font-size:1.6rem;line-height:1">' + (i + 1) + '</div><div class="small" style="font-size:.7rem">' + size + '×' + size + '</div></div>';
+  }
+  return '<div class="screen no-tabs edge"><div style="padding:calc(0.75rem + var(--sat)) 1rem 1.125rem;background:' + ch.tint + ';border-radius:0 0 1.75rem 1.75rem;color:#231A47">' +
+    '<div class="row" style="justify-content:space-between">' + backBtn('chapters', 'Back to chapters') + coinsPill() + '</div>' +
+    '<div class="row" style="margin-top:0.875rem;gap:0.875rem"><div style="width:3.5rem;height:3.5rem;border-radius:1.125rem;background:#fff;color:' + ch.ink + ';display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 32) + '</div><div><div class="h1" style="font-size:1.7rem">' + esc(ch.name) + '</div><div class="row" style="gap:0.375rem;font-weight:700;color:' + ch.ink + '">' + n + ' of 12 solved · ' + star(14) + chapterStars(chi) + ' stars</div></div></div>' +
+    '<div class="row" style="margin-top:0.875rem"><div class="bar grow" style="height:0.625rem;background:#fff"><i style="width:' + Math.round(n / 12 * 100) + '%;background:' + ch.color + '"></i></div><span class="pill" style="height:1.75rem;background:#fff;color:#8A5A00">' + icon('gift', 16) + '100 + badge</span></div></div>' +
+    '<div style="margin:1rem 1rem 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem">' + tiles + '</div>' +
+    '<div class="small" style="margin:0.875rem 1.5rem 0;text-align:center">Mystery puzzles show only the first letter of each word. Solved puzzles replay for fun, without coins.</div></div>';
+};
+
+/* ---------- joke book ---------- */
+SCREENS.book = p => {
+  const f = p.f || 'all';
+  let list = S.book.slice().sort((a, b) => b.at - a.at);
+  if (f === 'fav') list = list.filter(b => b.fav);
+  else if (f === 'daily') list = list.filter(b => b.id.indexOf('daily-') === 0);
+  else if (f !== 'all') list = list.filter(b => b.id.indexOf(f + '-') === 0);
+  const badges = CHAPTERS.map((ch, k) => { const won = chapterSolvedCount(k) === 12; return badge(won, ch.icon, ch.short, ch.color); }).concat([badge(S.daily.best >= 7, 'flame', '7-day streak', '#FF7A2F')]);
+  badges.sort((a, b) => b.won - a.won);
+  const chips = [['all', 'All'], ['fav', 'Favorites'], ['daily', 'Daily']].concat(CHAPTERS.map(c => [c.id, c.short]));
+  return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Joke book</div><div class="sub">' + S.book.length + (S.book.length === 1 ? ' joke' : ' jokes') + ' collected</div></div>' + coinsPill() + '</div>' +
+    '<div style="margin-top:1rem;padding:0 1.25rem 0.375rem;display:flex;gap:0.75rem;overflow-x:auto">' + badges.map(b => b.html).join('') + '</div>' +
+    '<div style="margin-top:0.625rem;padding:0 1.25rem 0.25rem;display:flex;gap:0.5rem;overflow-x:auto">' + chips.map(c => '<button class="chip" data-act="bookFilter" data-f="' + c[0] + '" style="flex:none;' + (f === c[0] ? 'background:#231A47;color:#fff' : 'border:0.0938rem solid var(--line)') + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<div style="margin:0.875rem 1rem 0;display:flex;flex-direction:column;gap:0.75rem">' + (list.length ? list.map(b => {
+      const chId = b.id.split('-')[0], ch = CHAPTERS.find(c => c.id === chId);
+      const tag = ch ? '<span class="pill" style="background:' + ch.tint + ';color:' + ch.ink + '">' + icon(ch.icon, 13) + esc(ch.short) + '</span>' : '<span class="pill" style="background:var(--brand-soft);color:var(--brand-ink)">' + icon('calendar', 13) + 'Daily</span>';
+      return '<div class="card" style="padding:0.875rem 1rem"><div class="row" style="gap:0.5rem">' + tag + '<span class="small">' + timeAgo(b.at) + '</span></div><div style="margin-top:0.5rem;font-weight:800;line-height:1.3">' + esc(b.s) + '</div><div class="disp" style="margin-top:0.1875rem;font-size:1.3rem;color:var(--brand-ink)">' + esc(b.p) + '</div>' +
+        '<div class="row" style="margin-top:0.625rem;justify-content:space-between"><button class="chip" style="border:0.0938rem solid var(--line);color:var(--brand-ink)" data-act="sendJoke" data-id="' + esc(b.id) + '">' + icon('send', 15) + 'Send as a puzzle</button><button class="iconbtn" style="width:2.5rem;height:2.5rem;box-shadow:none;background:' + (b.fav ? '#FFE8F0' : 'var(--bg)') + '" data-act="fav" data-id="' + esc(b.id) + '" aria-label="' + (b.fav ? 'Remove from favorites' : 'Add to favorites') + '">' + (b.fav ? heartFill(20) : icon('heart', 20)) + '</button></div></div>';
+    }).join('') : '<div class="card" style="padding:1.375rem;text-align:center"><div class="h2">' + (f === 'all' ? 'Your first joke lands here' : 'Nothing here yet') + '</div><div class="small" style="margin-top:0.375rem">' + (f === 'fav' ? 'Tap the heart on a joke to keep it here.' : 'Every joke you finish or reveal is saved, setup and punchline.') + '</div></div>') + '</div></div>';
+};
+function badge(won, ic, label, color) {
+  return { won: won, html: '<div style="width:3.875rem;flex:none;display:flex;flex-direction:column;align-items:center;gap:0.3125rem"><div style="width:3.375rem;height:3.375rem;border-radius:62.4375rem;display:flex;align-items:center;justify-content:center;' + (won ? 'background:' + color + ';color:#fff;box-shadow:0 0 0 0.1875rem var(--card),0 0 0 0.3125rem ' + color : 'border:0.1562rem dashed var(--line);color:var(--ink2)') + '">' + icon(ic, 25) + '</div><div style="font-size:.68rem;font-weight:800;text-align:center;color:' + (won ? 'var(--ink)' : 'var(--ink2)') + '">' + esc(label) + '</div></div>' };
+}
+function timeAgo(t) { const k = todayKey(new Date(t)), d = dayNum(todayKey()) - dayNum(k); return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : shortDate(k); }
+
+/* ---------- Cozy Spots ---------- */
+SCREENS.spots = () => {
+  const cur = currentSpot().id;
+  return '<div class="screen no-tabs"><div class="top">' + backBtn('home', 'Back to Home') + '<div><div class="h2" style="font-size:1.6rem">Cozy Spots</div><div class="sub">The scene around your puzzles</div></div></div>' +
+    '<div class="card row" style="margin:1rem 1rem 0;padding:0.875rem 1rem;gap:0.75rem"><div style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.8125rem;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center">' + icon('sun', 22) + '</div><div class="grow"><div style="font-weight:800">Auto spot</div><div class="small">Café in the morning, Porch in the afternoon, Bed at night</div></div>' + sw(S.spots.auto, 'toggleAuto', 'Auto spot') + '</div>' +
+    '<div style="margin:0.75rem 1rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem">' + SPOTS.map(s => {
+      const lockedFire = s.id === 'fire' && !fireOpen(), on = cur === s.id;
+      return '<div class="card" style="overflow:hidden;' + (on ? 'box-shadow:0 0 0 0.1875rem var(--brand)' : '') + '"><button style="display:block;width:100%;text-align:left" data-act="' + (lockedFire ? 'noop' : 'pickSpot') + '" data-id="' + s.id + '" aria-pressed="' + on + '"><div style="position:relative;height:6.875rem;overflow:hidden;background:' + s.bg + '">' + scene(s.id) +
+        '<div style="position:absolute;left:50%;bottom:0.625rem;width:3.5rem;height:3.5rem;margin-left:-1.75rem;padding:0.375rem;border-radius:0.75rem;background:#fff;box-shadow:0 0.25rem 0.625rem rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-family:Fredoka,sans-serif;font-size:0.6875rem;line-height:0.9375rem;color:#231A47">' + 'HAHAHAHAH'.split('').map(c => '<span>' + c + '</span>').join('') + '</div>' +
+        (on ? '<span style="position:absolute;right:0.5rem;top:0.5rem;width:1.625rem;height:1.625rem;border-radius:62.4375rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center">' + icon('check', 15) + '</span>' : '') +
+        (lockedFire ? '<span class="pill" style="position:absolute;right:0.5rem;top:0.5rem;background:rgba(0,0,0,.5);color:#fff">' + icon('lock', 12) + 'Locked</span>' : '') + '</div>' +
+        '<div style="padding:0.625rem 0.75rem ' + (lockedFire ? '0' : '0.75rem') + '"><div style="font-weight:800">' + s.name + '</div><div class="small">' + s.when + (s.id === 'fire' ? (S.spots.fireOwned ? ' · yours' : S.spots.fireUntil > Date.now() ? ' · until midnight' : '') : ' · free') + '</div></div></button>' +
+        (lockedFire ? '<div style="padding:0.5rem 0.75rem 0.75rem"><button class="chip" style="width:100%;justify-content:center;background:var(--sun);height:2.25rem" data-act="buyFire">' + coin(16) + '400 coins</button><button class="chip" style="width:100%;justify-content:center;margin-top:0.375rem;border:0.0938rem solid var(--line);color:var(--brand-ink);height:2.25rem" data-act="tryFire">' + icon('video', 15) + 'Try today</button></div>' : '') + '</div>';
+    }).join('') + '</div>' +
+    '<div class="card" style="margin:0.75rem 1rem 0;padding:0.875rem 1rem"><div class="row" style="gap:0.75rem"><div style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.8125rem;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center">' + icon('sound', 22) + '</div><div class="grow"><div style="font-weight:800">Spot sounds</div><div class="small">Soft rain, café murmur, crackling fire</div></div>' + sw(S.spots.sound, 'toggleSound', 'Spot sounds') + '</div>' +
+    '<label class="small" for="vol" style="display:block;margin-top:0.75rem">Volume</label><input id="vol" type="range" min="0" max="100" value="' + S.spots.vol + '" data-input="vol" style="width:100%;accent-color:#5B3FD9"></div></div>';
+};
+
+/* ---------- send: write, preview, sent ---------- */
+SCREENS.send = () => {
+  const d = APP.draft, chk = checkMessage(d.m), n = chk.letters.length;
+  let tip = 'Spaces and punctuation are free';
+  if (d.m.trim() && !chk.ok) tip = chk.why;
+  return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Secret message</div><div class="sub">Hide your words in a puzzle for someone</div></div></div>' +
+    (d.r ? '<div class="pill" style="margin:0.625rem 1.25rem 0;height:1.75rem;background:var(--brand-soft);color:var(--brand-ink)">' + icon('mail', 14) + 'Your reply to ' + esc(d.rname || 'your friend') + '</div>' : '') +
+    '<div class="card" style="margin:0.875rem 1rem 0;padding:1rem"><label for="msg" class="small" style="display:block">Your message</label><textarea id="msg" class="field disp" data-input="msg" rows="2" maxlength="80" placeholder="Happy birthday Mom" style="margin-top:0.5rem;height:5.5rem;resize:none;font-size:1.5rem;font-weight:600;line-height:1.25;border-color:var(--brand)">' + esc(d.m) + '</textarea>' +
+    '<div class="row" style="margin-top:0.625rem;justify-content:space-between;font-size:.82rem;font-weight:800"><span id="cnt" style="color:' + (n > 40 ? 'var(--danger)' : 'var(--brand-ink)') + '">' + n + ' of 40 letters</span></div><div class="bar" style="height:0.375rem;margin-top:0.375rem"><i id="cntbar" style="width:' + Math.min(100, Math.round(n / 40 * 100)) + '%;background:' + (n > 40 ? 'var(--danger)' : 'var(--brand)') + '"></i></div><div id="tip" class="small" style="margin-top:0.5rem;color:' + (d.m.trim() && !chk.ok ? 'var(--danger)' : 'var(--ink2)') + '">' + esc(tip) + '</div>' +
+    '<div class="row" style="margin-top:0.875rem"><label for="from" class="small" style="width:2.875rem">From</label><input id="from" class="field" data-input="from" maxlength="20" value="' + esc(d.n) + '" placeholder="Your first name (optional)" style="height:2.875rem;padding:0 0.875rem"></div></div>' +
+    '<div class="sec" style="margin-top:1rem">PICK A DESIGN</div><div style="margin:0 1rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.625rem">' + DESIGNS.map(x => {
+      const on = d.d === x.id, owned = !x.price || S.owned[x.id];
+      return '<button data-act="pickDesign" data-id="' + x.id + '" aria-pressed="' + on + '" style="position:relative;overflow:hidden;border-radius:1.125rem;background:var(--card);box-shadow:' + (on ? '0 0 0 0.1875rem var(--brand)' : 'var(--shadow)') + ';text-align:center"><div style="height:3.625rem;background:' + x.bg + ';color:' + x.ink + ';display:flex;align-items:center;justify-content:center">' + icon(x.icon, 28) + '</div><div style="padding:0.375rem 0.25rem 0.5rem"><div style="font-weight:800;font-size:.8rem">' + x.name + '</div><div style="font-size:.7rem;font-weight:800;color:' + (owned ? 'var(--good)' : 'var(--brand-ink)') + '">' + (x.price ? (owned ? 'Yours' : '$' + x.price) : 'Free') + '</div></div>' + (on ? '<span style="position:absolute;right:0.3125rem;top:0.3125rem;width:1.375rem;height:1.375rem;border-radius:62.4375rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center">' + icon('check', 13) + '</span>' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<div style="margin:1.125rem 1rem 0"><button class="btn" data-act="makePuzzle">' + icon('sparkle', 22) + 'Make my puzzle</button></div>' +
+    '<div class="row small" style="margin:1rem 1.75rem 0;align-items:flex-start;gap:0.5rem;line-height:1.35"><span style="flex:none;margin-top:0.0625rem">' + icon('lock', 15) + '</span>Your message travels inside the link. It never sits on our server.</div></div>';
+};
+SCREENS.sendPreview = () => {
+  const sp = APP.preview, x = sp.design, n = sp.p.n, show = APP.showHidden !== false;
+  const hidden = {}; sp.p.empty.forEach(i => hidden[i] = 1);
+  const r = boardRatios(n);
+  const cells = sp.p.g.map((c, i) => '<div style="position:absolute;' + cellPos(r, n, i) + ';border-radius:24%;background:' + (show && hidden[i] ? '#FFD66B' : '#fff') + ';display:flex;align-items:center;justify-content:center;color:#231A47">' + c + '</div>').join('');
+  return '<div class="screen"><div class="top">' + backBtn('send', 'Back to writing') + '<div class="h2 grow" style="font-size:1.5rem">Preview</div></div>' +
+    '<div style="margin:0.875rem 1rem 0;padding:1rem 0.875rem 0.875rem;border-radius:1.625rem;background:' + x.bg + ';box-shadow:0 0.5rem 1.375rem rgba(0,0,0,.08)"><div class="row"><div style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.8125rem;background:#fff;color:' + x.ink + ';display:flex;align-items:center;justify-content:center">' + icon(x.icon, 22) + '</div><div><div class="disp" style="font-size:1.15rem;line-height:1.2;color:#231A47">' + esc(sp.msg.n || 'Someone') + ' hid a secret message for you</div><div style="font-size:.78rem;font-weight:700;color:' + x.ink + '">Find the ' + sp.p.words.length + ' words. The leftover letters spell it.</div></div></div>' +
+    '<div style="margin-top:0.75rem;position:relative;height:0;padding-top:100%;font-family:Fredoka,sans-serif;font-weight:600;font-size:' + (n <= 6 ? 1.5 : n <= 7 ? 1.3 : 1.1) + 'rem"><div style="position:absolute;left:0;top:0;width:100%;height:100%">' + cells + '</div></div>' +
+    '<div class="tiles" style="margin-top:0.75rem">' + sp.p.words.map(w => '<span class="wchip" style="height:1.875rem;font-size:.85rem">' + w.w + '</span>').join('') + '</div></div>' +
+    '<button class="card row" style="margin:0.75rem 1rem 0;width:calc(100% - 2rem);height:3.125rem;padding:0 0.875rem;gap:0.625rem" data-act="toggleHidden" role="switch" aria-checked="' + show + '"><span style="width:1.125rem;height:1.125rem;border-radius:0.375rem;background:#FFD66B"></span><span class="grow" style="text-align:left;font-weight:800">Show where my message hides</span><span class="switch" aria-hidden="true" aria-checked="' + show + '" style="pointer-events:none"></span></button>' +
+    '<div class="row" style="margin:0.75rem 1rem 0;padding:0.625rem 0.75rem;border-radius:1rem;border:0.0938rem dashed var(--line);background:var(--card)"><div class="disp" style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.625rem;background:var(--sun);color:#231A47;display:flex;align-items:center;justify-content:center;font-size:0.8125rem;font-weight:700">Psst!</div><div><div class="small" style="letter-spacing:0.05rem">IN CHATS THE LINK SHOWS</div><div style="font-weight:800">Someone hid a secret message for you</div></div></div>' +
+    '<div class="row" style="margin:0.875rem 1rem 0;gap:0.625rem"><button class="btn mid ghost" style="flex:1" data-act="tryOwn">' + playTri(16) + 'Try it yourself</button><button class="btn mid" style="flex:1" data-act="sendMsg">' + icon('share', 20) + (NATIVE ? 'Send' : 'Copy link') + '</button></div>' +
+    (NATIVE ? '' : '<div class="small" style="margin:0.625rem 1.5rem 0;text-align:center">Test page: the link is copied. Paste it in WhatsApp or Messages. Your friend can open it if you share this page from Claude.</div>') + '</div>';
+};
+SCREENS.sendSent = () => {
+  const list = S.sent.slice().reverse().slice(0, 4);
+  return '<div class="screen"><div style="position:relative;height:13.125rem;display:flex;align-items:center;justify-content:center"><div style="position:absolute;width:13.75rem;height:13.75rem;border-radius:62.4375rem;background:var(--sun);opacity:.16"></div><div style="position:absolute;width:9.375rem;height:9.375rem;border-radius:62.4375rem;background:var(--sun);opacity:.22"></div><div class="popin" style="position:relative;width:6.5rem;height:6.5rem;border-radius:2.125rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0.625rem 1.5rem rgba(91,63,217,.35)">' + icon('send', 52) + '</div></div>' +
+    '<div style="padding:0 2rem;text-align:center"><div class="h1">' + (APP.sentHow === 'shared' ? 'Your puzzle is on its way!' : 'Your link is ready!') + '</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + (APP.sentHow === 'shared' ? 'They will see "Someone hid a secret message for you", never the message itself.' : APP.sentHow === 'copied' ? 'The link is copied. Paste it into a chat with your friend.' : 'Copy the link below and paste it into a chat with your friend.') + '</div></div>' +
+    (APP.sentHow === 'manual' || APP.sentHow === 'copied' ? '<div style="margin:0.875rem 1rem 0"><textarea class="field" readonly rows="3" style="font-size:.8rem;font-weight:700" aria-label="Your message link" onclick="this.select()">' + esc(APP.sentLink) + '</textarea></div>' : '') +
+    '<div class="card" style="margin:1.125rem 1rem 0;padding:0.875rem 1rem 0.375rem"><div class="row" style="justify-content:space-between"><div class="h2" style="font-size:1.1rem">Sent</div><div class="small">Kept on this phone only</div></div>' +
+    list.map(s => { const x = DESIGNS.find(d => d.id === s.d) || DESIGNS[0]; return '<div class="row" style="padding:0.625rem 0;border-bottom:0.0625rem solid var(--line)"><div style="width:2.75rem;height:2.75rem;flex:none;border-radius:0.875rem;background:' + x.bg + ';color:' + x.ink + ';display:flex;align-items:center;justify-content:center">' + icon(x.icon, 22) + '</div><div class="grow"><div style="font-weight:800">' + esc(s.m) + '</div><div class="small">' + x.name + ' design · ' + timeAgo(s.at) + '</div></div></div>'; }).join('') + '</div>' +
+    '<div style="margin:1.125rem 1rem 0"><button class="btn" data-act="go" data-to="send" data-fresh="1">' + icon('plus', 22) + 'Send another</button></div></div>';
+};
+
+/* ---------- shop ---------- */
+SCREENS.shop = () => {
+  const pack = (name, what, price, art, coins, hints) => '<div class="card row" style="min-height:4.875rem;padding:0.625rem 0.875rem;gap:0.75rem"><div style="width:3.375rem;height:3.375rem;flex:none;border-radius:1rem;background:#FFF6DB;display:flex;align-items:center;justify-content:center">' + art + '</div><div class="grow"><div style="font-weight:800">' + name + '</div><div class="small">' + what + '</div></div><button class="chip" style="height:2.625rem;min-width:4.75rem;justify-content:center;background:#231A47;color:#fff" data-act="buyPack" data-coins="' + coins + '" data-hints="' + hints + '" data-price="' + price + '" data-name="' + esc(name) + '">$' + price + '</button></div>';
+  return '<div class="screen no-tabs"><div class="top">' + backBtn('home', 'Back to Home') + '<div class="h2 grow" style="font-size:1.6rem">Shop</div>' + coinsPill() + '</div>' +
+    '<div class="small" style="margin:0.625rem 1.25rem 0;padding:0.5rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink)">Test version: purchases are pretend. No money is charged.</div>' +
+    '<div style="position:relative;margin:0.75rem 1rem 0;padding:1.125rem;overflow:hidden;border-radius:1.625rem;background:var(--brand);color:#fff;box-shadow:0 0.625rem 1.5rem rgba(91,63,217,.3)"><div class="row"><div style="width:3rem;height:3rem;border-radius:1rem;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">' + icon('noads', 28) + '</div><div class="disp" style="font-size:1.55rem">Remove Ads</div></div><div style="margin-top:0.625rem;font-size:.9rem;font-weight:700;line-height:1.4;color:#E7E0FF">No full-screen ads, forever. Videos stay here whenever you want free coins.</div>' +
+    (S.noAds ? '<div class="btn mid" style="margin-top:0.875rem;background:#fff;box-shadow:none">' + icon('check', 20) + 'Yours. Thank you!</div>' : '<button class="btn mid" style="margin-top:0.875rem" data-act="buyNoAds">$4.99</button>') + '</div>' +
+    '<div class="sec">COINS</div><div style="margin:0 1rem;display:flex;flex-direction:column;gap:0.625rem">' +
+    pack('Handful of coins', '600 coins', '1.99', coin(34), 600, 0) +
+    pack('Jar of coins', '1,800 coins + 2 free Word hints', '4.99', coin(30) + coin(30), 1800, 2) +
+    pack('Chest of coins', '4,500 coins + 5 free Word hints', '9.99', '<svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" style="width:2.75rem;height:2.5rem"><circle cx="14" cy="13" r="6" fill="#FFCB3A"/><circle cx="23" cy="9" r="6" fill="#F0A400"/><circle cx="31" cy="13" r="6" fill="#FFCB3A"/><rect x="4" y="16" width="36" height="22" rx="4" fill="#B7713C"/><rect x="4" y="16" width="36" height="7" rx="3" fill="#94582B"/><rect x="19" y="20" width="6" height="8" rx="2" fill="#FFCB3A"/></svg>', 4500, 5) +
+    '<div class="row" style="min-height:4.375rem;padding:0.625rem 0.875rem;gap:0.75rem;border-radius:1.375rem;border:0.125rem dashed var(--line)"><div style="width:2.875rem;height:2.875rem;flex:none;border-radius:0.9375rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('video', 24) + '</div><div class="grow"><div style="font-weight:800">Free coins</div><div class="small">Watch a short video for 50 coins</div></div><button class="chip" style="height:2.625rem;background:var(--sun);color:#231A47" data-act="freeCoins">' + coin(16) + '+50</button></div></div>' +
+    '<button class="link" style="margin-top:0.875rem" data-act="restore">' + icon('restore', 18) + '&nbsp;Restore purchases</button><div class="small" style="margin:0 2rem;text-align:center">No timers and no fake discounts.</div></div>';
+};
+
+/* ---------- settings ---------- */
+SCREENS.settings = () => {
+  const lv = levelInfo(S.xp);
+  const row = (ic, label, right, act, extra) => '<' + (act ? 'button data-act="' + act + '"' + (extra || '') : 'div') + ' class="li"><span class="ic">' + icon(ic, 22) + '</span><span class="grow" style="font-weight:800">' + label + '</span>' + (right || '') + '</' + (act ? 'button' : 'div') + '>';
+  const chev = '<span style="color:var(--ink2)">' + icon('chev', 18) + '</span>';
+  const theme = t => '<button data-act="setTheme" data-t="' + t[0] + '" style="flex:1;height:2.25rem;border-radius:0.6875rem;font-weight:800;font-size:.85rem;background:' + (S.set.theme === t[0] ? 'var(--card)' : 'transparent') + '">' + t[1] + '</button>';
+  return '<div class="screen no-tabs"><div class="top">' + backBtn('home', 'Back to Home') + '<div class="h2" style="font-size:1.6rem">Settings</div></div>' +
+    '<div class="card row" style="margin:1rem 1rem 0;padding:0.875rem 1rem;gap:0.875rem"><div class="disp" style="width:3.25rem;height:3.25rem;flex:none;border-radius:62.4375rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem">' + esc((S.name || '?').slice(0, 1).toUpperCase()) + '</div><div class="grow"><div style="font-weight:800;font-size:1.1rem">' + esc(S.name || 'No name yet') + '</div><div class="small">Level ' + lv.L + ' · ' + titleOf(lv.L) + ' · ' + lv.into + '/' + lv.need + ' XP</div></div><button class="chip" style="border:0.0938rem solid var(--line);color:var(--brand-ink)" data-act="sheet" data-s="name">Edit name</button></div>' +
+    '<div class="sec">READING AND LOOK</div><div class="list" style="margin:0 1rem">' + row('text', 'Big text<div class="small" style="font-weight:700">Bigger letters and buttons' + (NATIVE ? '. Your phone\'s text size counts too.' : '') + '</div>', sw(S.set.big, 'toggleSet', 'Big text', ' data-k="big"')) +
+    '<div class="li" style="display:block"><div class="row"><span class="ic">' + icon('moon', 22) + '</span><span style="font-weight:800">Light or dark</span></div><div class="row" style="margin-top:0.625rem;padding:0.25rem;border-radius:0.875rem;background:var(--bg);gap:0.25rem">' + [['light', 'Light'], ['dark', 'Dark'], ['phone', 'Like my phone']].map(theme).join('') + '</div></div></div>' +
+    '<div class="sec">SOUND AND REMINDER</div><div class="list" style="margin:0 1rem">' + row('sound', 'Chimes', sw(S.set.chimes, 'toggleSet', 'Chimes', ' data-k="chimes"')) + row('phone', 'Vibration', sw(S.set.buzz, 'toggleSet', 'Vibration', ' data-k="buzz"')) +
+    (opened('spots') ? row('sun', 'Cozy Spots and sounds', '<span class="small">' + currentSpot().name + '</span>' + chev, 'go', ' data-to="spots"') : '') +
+    row('bell', 'Daily joke reminder<div class="small" style="font-weight:700">' + (S.set.remind ? 'On. ' : 'Off. ') + (NATIVE ? 'Every day at 8:00 PM' : 'Works in the Android app') + '</div>', sw(S.set.remind, 'toggleSet', 'Daily joke reminder', ' data-k="remind"')) + '</div>' +
+    '<div class="sec">PURCHASES</div><div class="list" style="margin:0 1rem">' + row('noads', 'Remove Ads', '<span style="font-weight:800">' + (S.noAds ? 'Yours' : '$4.99') + '</span>' + chev, 'go', ' data-to="shop"') + row('restore', 'Restore purchases', chev, 'restore') + '</div>' +
+    '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'Message rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + row('flag', 'Report a problem', chev, 'sheet', ' data-s="contact"') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('eye', 'Privacy choices', chev, 'sheet', ' data-s="privacy"') + '</div>' +
+    '<div style="margin:1.25rem 1rem 0"><button class="btn mid ghost" style="color:var(--danger);border-color:#F3C5D3" data-act="sheet" data-s="reset">' + icon('reset', 18) + 'Reset progress</button></div><div class="small" style="text-align:center;margin-top:0.5rem">It asks a second time before anything is deleted.</div>' +
+    '<div class="small" style="text-align:center;margin-top:1.125rem">Psst! test version 0.1 · ' + (NATIVE ? 'Android app, build ' + BUILD : 'web test page') + '</div></div>';
+};
+
+/* ---------- sheets ---------- */
+SHEETS.howto = () => '<div class="h1" style="font-size:1.75rem">How to play</div><div style="margin-top:1rem;display:flex;flex-direction:column;gap:1rem">' +
+  howRow('<div style="position:relative;width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:0.5625rem;right:0.5625rem;top:1rem;height:1.5rem;border-radius:62.4375rem;background:#FFC2B3;border:0.125rem solid #E8735A"></div><div class="disp" style="position:relative;font-size:1rem;letter-spacing:0.3125rem;padding-left:0.3125rem;color:#231A47">MUG</div></div>', 'Find the words', 'Drag across a word, or tap its first and last letter.') +
+  howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center;gap:0.25rem"><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">H</div><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">A</div></div>', 'The leftover letters spell the punchline', 'After the last word, they light up in order.') +
+  howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('smile', 28) + '</div>', 'Nothing can be failed', 'No timer, no lives. A wrong line costs nothing.') +
+  '</div><button class="btn" style="margin-top:1.5rem" data-act="closeSheet">Let\'s play</button>';
+function howRow(art, t, s) { return '<div class="row" style="gap:0.875rem"><div style="flex:none">' + art + '</div><div><div style="font-weight:800;font-size:1.05rem">' + t + '</div><div class="small" style="margin-top:0.125rem;line-height:1.35">' + s + '</div></div></div>'; }
+SHEETS.name = () => '<div style="width:3.5rem;height:3.5rem;border-radius:62.4375rem;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center">' + icon('user', 28) + '</div><div class="h1" style="margin-top:0.875rem;font-size:1.7rem">What should we call you?</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">We use it to say hello and to sign the secret messages you send.</div>' +
+  '<form data-form="name"><label for="nm" class="small" style="display:block;margin-top:1.125rem">Your first name</label><input id="nm" class="field" maxlength="20" autocomplete="given-name" value="' + esc(S.name) + '" style="margin-top:0.375rem;height:3.5rem;font-size:1.25rem"><div id="nmerr" class="err" role="alert"></div>' +
+  '<button class="btn mid" type="submit" style="margin-top:1.125rem">Save</button></form><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Skip for now</button><div class="small" style="text-align:center">You can change it any time in Settings.</div>';
+SHEETS.rules = () => '<div class="h1" style="font-size:1.6rem">Message rules</div><div class="sub" style="margin-top:0.75rem;line-height:1.5">Secret messages are for people you know.<br><br>Letters only: numbers, links and phone numbers can\'t hide in a puzzle. Rude words are blocked. Every page has "Report this message" and "Block this sender". Reported messages stop opening once checked, and a sender with 2 confirmed reports can no longer send.</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">Got it</button>';
+SHEETS.privacy = () => '<div class="h1" style="font-size:1.6rem">Privacy</div><div class="sub" style="margin-top:0.75rem;line-height:1.5">Your secret messages live only inside the links you send: they are never stored on our servers. Your progress stays on this phone' + (cloud ? ' and in your Claude account for this test' : '') + '.<br><br>This test version has no real ads, no tracking and no purchases.</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">Got it</button>';
+SHEETS.contact = () => '<div class="h1" style="font-size:1.6rem">Contact us</div><div class="sub" style="margin-top:0.75rem;line-height:1.5">This is a test version. Tell the Psst! team what you liked, what confused you and anything that broke.</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">Close</button>';
+SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
+SHEETS.rating = () => '<div style="text-align:center"><div class="popin" style="display:inline-flex">' + star(56) + '</div><div class="h1" style="margin-top:0.5rem;font-size:1.6rem">Enjoying Psst?</div><div class="sub" style="margin-top:0.5rem">You finished your first chapter. A rating helps other people find the jokes.</div></div><button class="btn mid" style="margin-top:1.25rem" data-act="rateYes">Rate Psst!</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
+SHEETS.info = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.title) + '</div><div class="sub" style="margin-top:0.625rem;line-height:1.5">' + esc(p.text) + '</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">OK</button>';
+SHEETS.buy = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.name) + '</div><div class="sub" style="margin-top:0.5rem">$' + esc(p.price) + '</div><div class="small" style="margin-top:0.875rem;padding:0.625rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink);line-height:1.4">Test purchase: no money is charged. In the real app, Google Play asks you to confirm here.</div><button class="btn mid" style="margin-top:1.125rem" data-act="buyConfirm">Buy for $' + esc(p.price) + ' (test)</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
+SHEETS.poor = p => '<div class="h1" style="font-size:1.55rem">Not enough coins</div><div class="sub" style="margin-top:0.5rem">This hint costs ' + p.cost + ' coins. You have ' + fmt(S.coins) + '.</div><button class="btn mid" style="margin-top:1.125rem" data-act="freeCoins">' + icon('video', 20) + 'Watch a video: +50 coins</button><button class="btn mid ghost" style="margin-top:0.625rem" data-act="go" data-to="shop">Go to the shop</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
+SHEETS.video = p => '<div style="text-align:center"><div class="small" style="letter-spacing:0.0625rem">' + (p.loading ? 'LOADING VIDEO' : 'TEST VIDEO') + '</div><div id="vidring" class="disp' + (p.loading ? ' spin' : '') + '" style="margin:1.125rem auto 0;width:7.5rem;height:7.5rem;border-radius:62.4375rem;border:0.5rem solid var(--brand-soft);border-top-color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:2.4rem">' + (p.loading ? '' : '5') + '</div>' +
+  '<div class="h2" style="margin-top:1rem">' + esc(p.reward || 'Reward') + '</div><div class="small" style="margin-top:0.375rem;line-height:1.4">' + (p.loading ? 'One moment, the video is on its way.' : (NATIVE ? 'No video could load on this phone, so this test countdown stands in. ' : 'In the real app, a short ad plays here. ') + 'Closing early gives nothing.') + '</div></div><button class="link" style="margin-top:0.75rem" data-act="videoClose">Close</button>';
+SHEETS.ad = () => '<div style="text-align:center"><div class="small" style="letter-spacing:0.0625rem">TEST AD</div><div class="h1" style="margin-top:0.625rem;font-size:1.6rem">A full-screen ad shows here</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Only between chapter puzzles, at least 4 minutes apart, never two puzzles in a row. Remove Ads ends them.</div><div id="adcount" class="disp" style="margin-top:1rem;font-size:2rem">3</div></div><button id="adclose" class="btn mid" style="margin-top:0.875rem" data-act="adClose" disabled>Close ad</button>';
+SHEETS.report = () => '<div class="h1" style="font-size:1.6rem">Report this message</div><div class="sub" style="margin-top:0.5rem">What is wrong with it?</div><div style="margin-top:0.875rem;display:flex;flex-direction:column;gap:0.5rem">' + ['Rude', 'Harassing', 'Adult', 'Spam', 'Something else'].map(r => '<button class="btn mid ghost" data-act="reportSend" data-r="' + r + '">' + r + '</button>').join('') + '</div><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
+SHEETS.film = () => '<div style="text-align:center"><div style="margin:0 auto;width:3.75rem;height:3.75rem;border-radius:62.4375rem;background:#FFE3EC;color:#C2305F;display:flex;align-items:center;justify-content:center">' + icon('camera', 30) + '</div><div class="h1" style="margin-top:0.875rem;font-size:1.6rem">Film your reaction for ' + esc(APP.recv && APP.recv.msg.n || 'your friend') + '?</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">One word left! The video stays on your phone unless you choose to send it.</div></div><button class="btn purple mid" style="margin-top:1.125rem" data-act="filmYes">' + icon('camera', 20) + 'Yes, film it</button><button class="link" style="margin-top:0.375rem" data-act="filmNo">No thanks</button>';
+SHEETS.iknow = () => {
+  const pl = APP.play, opts = shuffleWith([pl.spec.joke[1], pl.spec.joke[2], pl.spec.joke[3]], mulberry32(hashStr(pl.spec.id + 'iknow')));
+  return '<div class="h1" style="font-size:1.6rem">I know it!</div><div class="sub" style="margin-top:0.375rem">' + esc(pl.spec.joke[0]) + '</div><div style="margin-top:0.875rem;display:flex;flex-direction:column;gap:0.625rem">' + opts.map(o => '<button class="btn mid ghost" style="height:auto;min-height:3.5rem;padding:0.625rem 0.875rem;line-height:1.3;color:var(--ink)" data-act="iknowPick" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div><div class="small" style="margin-top:0.625rem;text-align:center">One try per puzzle. A wrong pick costs nothing.</div>';
+};
+
+/* Psst! puzzle screen: chapter, daily, your own message ("try"), a friend's message ("recv") and joke links ("joke"). */
+const CAP_COLORS = [['#FFC2B3', '#E8735A'], ['#B5EBD3', '#3AAE7E'], ['#BFD6FF', '#4C84E8'], ['#FFE08A', '#D9A400'], ['#DCCBFF', '#8B62F0'], ['#FFC4E1', '#E05FA0'], ['#C7F0F4', '#2AA7B5'], ['#FFD8B0', '#E0882E'], ['#D5E8C4', '#6FA34A']];
+let quietTimer = 0;
+
+function startPlay(spec, mode) {
+  if (!spec || !spec.p) { toast('This puzzle could not be built.'); return; }
+  const keep = (mode === 'chapter' || mode === 'daily') && S.inprog[spec.id];
+  APP.play = {
+    spec: spec, mode: mode, found: new Set(keep ? keep.found : []), bonus: new Set(keep ? keep.bonus : []), hints: keep ? keep.hints : 0,
+    marks: new Set(keep ? keep.marks : []), iknow: keep ? keep.iknow : 'none', video: keep ? !!keep.video : false,
+    tapStart: -1, lastFind: Date.now(), done: false, lit: 0, replay: !!S.solved[spec.id] && (mode === 'chapter' || mode === 'daily'),
+    coinsWords: 0, coinsBonus: 0, filmAsked: false, status: ''
+  };
+  if (mode === 'chapter') { S.lastChapter = CHAPTERS[spec.chi].id; save(); }
+  go('play');
+}
+function persistPlay() {
+  const pl = APP.play; if (!pl || pl.done || (pl.mode !== 'chapter' && pl.mode !== 'daily')) return;
+  S.inprog[pl.spec.id] = { found: Array.from(pl.found), bonus: Array.from(pl.bonus), hints: pl.hints, marks: Array.from(pl.marks), iknow: pl.iknow, video: pl.video };
+  save();
+}
+
+/* Board geometry as fractions of the grid's width, so one board can be any size: fitBoard() sets the size. */
+function boardRatios(n) {
+  const gap = n <= 6 ? 0.02 : n === 7 ? 0.017 : 0.014;
+  const cell = (1 - gap * (n - 1)) / n;
+  return { gap: gap, cell: cell, pitch: cell + gap, T: cell * 0.84 };
+}
+const pct = v => (v * 100).toFixed(3) + '%';
+function cellPos(r, n, i) { return 'left:' + pct((i % n) * r.pitch) + ';top:' + pct(Math.floor(i / n) * r.pitch) + ';width:' + pct(r.cell) + ';height:' + pct(r.cell); }
+function capStyle(r, x0, y0, x1, y1, fill, stroke) {
+  const cx0 = x0 * r.pitch + r.cell / 2, cy0 = y0 * r.pitch + r.cell / 2;
+  const len = Math.hypot((x1 - x0) * r.pitch, (y1 - y0) * r.pitch);
+  const deg = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  return 'left:' + pct(cx0 - r.T / 2) + ';top:' + pct(cy0 - r.T / 2) + ';width:' + pct(len + r.T) + ';height:' + pct(r.T) +
+    ';transform-origin:' + pct(r.T / 2 / (len + r.T)) + ' 50%;transform:rotate(' + deg.toFixed(1) + 'deg)' + (fill ? ';background:' + fill + ';border:0.1562rem solid ' + stroke : '');
+}
+function wordColor(i) { return CAP_COLORS[i % CAP_COLORS.length]; }
+/* Room on the screen in design px: shorter screens get a tighter puzzle layout. */
+function playMode() { const b = barInsets(), hd = ((window.innerHeight || 800) - b.top - b.bottom) / UIK; return hd < 640 ? 'tiny' : hd < 740 ? 'short' : ''; }
+function fade(hex, a) { const v = parseInt(hex.slice(1), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; }
+
+SCREENS.play = () => {
+  const pl = APP.play, sp = pl.spec, p = sp.p, n = p.n, r = boardRatios(n), mode = playMode();
+  const recv = pl.mode === 'recv' || pl.mode === 'try', joke = pl.mode === 'joke';
+  const litSet = {}; p.empty.slice(0, pl.lit).forEach(i => litSet[i] = 1);
+  const lastOf = w => { const e = cellsOf(n, w); return e[e.length - 1]; };
+  let caps = '';
+  p.words.forEach((w, wi) => { if (pl.found.has(wi)) { const c = wordColor(wi), e = lastOf(w); caps += '<div class="cap" style="' + capStyle(r, w.x, w.y, e % n, Math.floor(e / n), c[0], c[1]) + '"></div>'; } });
+  p.bonus.forEach((w, bi) => { if (pl.bonus.has(bi)) { const e = lastOf(w); caps += '<div class="cap" style="' + capStyle(r, w.x, w.y, e % n, Math.floor(e / n), '#E9E4F7', '#A99BDB') + ';border-style:dashed"></div>'; } });
+  let cells = '', letters = '';
+  p.g.forEach((ch, i) => {
+    const pos = cellPos(r, n, i);
+    cells += '<div class="cell' + (litSet[i] ? ' lit' : '') + (pl.marks.has(i) && !pl.done ? ' mark' : '') + '" data-c="' + i + '" style="' + pos + '"></div>';
+    letters += '<div class="ltr' + (pl.tapStart === i ? ' tap' : '') + '" style="' + pos + '">' + ch + '</div>';
+  });
+  const chips = p.words.map((w, wi) => {
+    const on = pl.found.has(wi), c = wordColor(wi);
+    const label = sp.mystery && !on ? w.w[0] + ' ' + '_ '.repeat(w.w.length - 1).trim() : w.w;
+    return '<span class="wchip' + (on ? ' done' : '') + '" style="' + (on ? 'background:' + c[0] + ';border-color:' + c[1] : '') + '">' + label + '</span>';
+  }).join('');
+  const design = recv ? sp.design : null, spot = currentSpot();
+  const dark = recv ? false : spot.dark;
+  const pageBg = recv ? design.bg : dark ? '#221B52' : '#FFF1E3';
+  const statusColor = recv ? design.ink : dark ? '#DCD3FF' : '#6B4E2E';
+  let top;
+  if (recv) {
+    top = '<div class="pbar">' + (pl.mode === 'try' ? '<button class="iconbtn" data-act="go" data-to="sendPreview" aria-label="Back to preview">' + icon('back', 22) + '</button>' : '<div class="disp" style="height:2rem;padding:0 0.75rem;border-radius:62.4375rem;background:#FFC93C;box-shadow:0 0.1875rem 0 #E2A611;display:flex;align-items:center;font-size:1rem;font-weight:700;color:#231A47">Psst!</div>') +
+      '<div class="chip" style="height:2rem">' + pl.found.size + ' of ' + p.words.length + ' found</div></div>' +
+      '<div class="pintro"><div class="disp t">Find the ' + p.words.length + ' words</div><div class="s" style="color:' + design.ink + '">The leftover letters spell ' + esc(sp.msg.n ? sp.msg.n + "'s" : 'the') + ' message.</div></div>';
+  } else {
+    const ink = dark ? '#FFFFFF' : '#231A47';
+    top = '<div class="phead" style="background:' + spot.bg + '">' +
+      (mode === 'tiny' ? '' : scene(spot.id, 'xMaxYMin') + '<div class="scrim" style="background:linear-gradient(90deg,' + fade(spot.bg, 0.94) + ' 0%,' + fade(spot.bg, 0.8) + ' 45%,' + fade(spot.bg, 0) + ' 100%)"></div>') +
+      '<div class="row ptop"><button class="iconbtn glass" style="' + (dark ? '' : 'background:rgba(35,26,71,.12);color:#231A47') + '" data-act="leavePlay" aria-label="Back">' + icon('back', 22) + '</button>' +
+      '<div class="grow" style="color:' + ink + '"><div class="ptitle">' + esc(joke ? 'A joke for you' : sp.title) + '</div><div class="psub">' + esc(joke ? 'Find the words to get the punchline' : sp.subtitle + (sp.mystery ? ' · Mystery' : '') + (pl.replay ? ' · Replay' : '')) + '</div></div>' +
+      (joke ? '' : '<div class="coins">' + coin(22) + fmt(S.coins) + '</div>') + '</div></div>' +
+      '<div class="pjoke"><div class="lab">THE JOKE</div><div class="disp q">' + esc(sp.joke[0]) + '</div></div>';
+  }
+  const status = recv || pl.done ? '' : '<div id="status" class="pstatus" style="color:' + statusColor + '">' + esc(pl.status || (pl.video ? 'Punchline: ' + sp.joke[1] : pl.found.size + ' of ' + p.words.length + ' words found')) + '</div>';
+  let foot = '';
+  if (recv) {
+    foot = '<div class="pfoot recvfoot"><div class="row"><button class="chip" style="height:2.875rem;border:0.125rem solid ' + design.accent + '55;color:#231A47;background:#fff" data-act="showWord">' + icon('eye', 18) + 'Show me a word<span class="pill" style="height:1.25rem;background:#E2F5EA;color:#167A4F">FREE</span></button><div id="status" class="grow" style="text-align:right;font-size:.8rem;font-weight:700;color:' + statusColor + '">' + esc(pl.status) + '</div></div>' +
+      (pl.mode === 'recv' ? '<div class="links" style="color:' + design.ink + '"><button data-act="sheet" data-s="report" style="text-decoration:underline;gap:0.3125rem" class="row">' + icon('flag', 14) + 'Report this message</button><button data-act="blockSender" style="text-decoration:underline;gap:0.3125rem" class="row">' + icon('block', 14) + 'Block this sender</button></div>' : '') + '</div>';
+  } else if (pl.done) {
+    foot = '<div class="pfoot ppunch fadein"><div class="lab">THE PUNCHLINE</div><div id="punch" class="disp pl" style="opacity:' + (pl.lit >= p.empty.length ? 1 : 0) + '">' + esc(sp.joke[1]) + '</div><button class="btn" data-act="' + (joke ? 'jokeDone' : 'toResult') + '">' + (joke ? 'Play more jokes' : 'See your result') + '</button></div>';
+  } else if (!joke) {
+    const half = pl.found.size * 2 >= p.words.length, freeL = S.freeLetter !== todayKey();
+    foot = '<div class="pfoot helpbar">' +
+      hb('letter', 'Letter', freeL ? 'FREE' : '25', 'hint', 'letter', freeL) + hb('starts', 'All starts', '40', 'hint', 'starts') + hb('eye', 'Word', S.wordHints ? 'FREE' : '60', 'hint', 'word', S.wordHints > 0) +
+      (pl.found.size >= 1 && !pl.video ? '<button class="hb" data-act="punchVideo" aria-label="Watch a video to see the punchline"><span class="hi" style="background:#FFC93C">' + icon('video', 24) + '</span><span class="lb">Punchline</span></button>' : '') +
+      (half && pl.iknow === 'none' ? '<button class="hb" data-act="sheet" data-s="iknow" aria-label="I know it: pick the punchline"><span class="hi" style="background:#7B5FE6;color:#fff">' + icon('sparkle', 24) + '</span><span class="lb">I know it!</span></button>' : '') + '</div>';
+  }
+  return '<div class="screen play ' + mode + (recv ? ' no-tabs' : ' edge') + '" style="background:' + pageBg + '">' + top +
+    '<div class="tiles pchips">' + chips + '</div>' +
+    '<div class="parea" id="parea"><div class="board" id="board"><div class="grid" id="grid">' + cells + caps + '<div id="selcap" class="cap sel" style="display:none"></div>' + letters + '</div></div></div>' +
+    status + foot + '</div>';
+};
+/* Size the board to the room that is left on the screen. On a phone held sideways there is not enough
+   height for readable letters, so there the page scrolls instead; upright, the hint bar always stays in view. */
+function fitBoard() {
+  const area = document.getElementById('parea'), board = document.getElementById('board'), grid = document.getElementById('grid');
+  if (!area || !board || !grid || !APP.play) return;
+  const r = boardRatios(APP.play.spec.p.n), pad = parseFloat(getComputedStyle(board).paddingLeft) || 0;
+  const forCell = c => Math.ceil(c * UIK / r.cell + 2 * pad);
+  let side = Math.floor(Math.min(area.clientWidth, area.clientHeight));
+  if (side < forCell(20) && window.innerWidth > window.innerHeight) {
+    side = Math.min(area.clientWidth, forCell(34));
+    area.parentNode.classList.add('scroll'); area.style.flex = 'none'; area.style.height = side + 'px';
+  }
+  board.style.width = board.style.height = side + 'px';
+  const inner = side - 2 * pad;
+  grid.style.width = grid.style.height = inner + 'px';
+  grid.style.fontSize = (inner * r.cell * 0.56).toFixed(1) + 'px';
+}
+function hb(ic, label, price, act, kind, free) {
+  return '<button class="hb" data-act="' + act + '" data-k="' + kind + '" aria-label="' + label + ' hint, ' + (free ? 'free' : price + ' coins') + '"><span class="hi">' + icon(ic, 24) + '<span class="price' + (free ? ' free' : '') + '">' + (free ? 'FREE' : coin(11) + price) + '</span></span><span class="lb">' + label + '</span></button>';
+}
+
+/* ---------- grid input: drag across, or tap first and last letter ---------- */
+let drag = null;
+function wireGrid() {
+  const grid = document.getElementById('grid'); if (!grid) return;
+  const pl = APP.play, n = pl.spec.p.n, g = boardRatios(n);
+  const cellAt = (e) => {
+    const rc = grid.getBoundingClientRect(), pitch = rc.width * g.pitch;
+    return [clamp(Math.floor((e.clientX - rc.left) / pitch), 0, n - 1), clamp(Math.floor((e.clientY - rc.top) / pitch), 0, n - 1)];
+  };
+  const snap = (a, b) => {
+    let dx = b[0] - a[0], dy = b[1] - a[1];
+    if (dx && dy && Math.abs(dx) !== Math.abs(dy)) {
+      const ang = Math.atan2(dy, dx), k = Math.round(ang / (Math.PI / 4));
+      const ux = Math.round(Math.cos(k * Math.PI / 4)), uy = Math.round(Math.sin(k * Math.PI / 4));
+      let len = Math.max(Math.abs(dx), Math.abs(dy));
+      while (len > 0 && (a[0] + ux * len < 0 || a[0] + ux * len >= n || a[1] + uy * len < 0 || a[1] + uy * len >= n)) len--;
+      dx = ux * len; dy = uy * len;
+    }
+    return [a[0] + dx, a[1] + dy];
+  };
+  grid.addEventListener('pointerdown', e => {
+    if (pl.done) return;
+    audio();
+    const c = cellAt(e); drag = { a: c, b: c, moved: false };
+    try { grid.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    e.preventDefault();
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const b = snap(drag.a, cellAt(e));
+    if (b[0] !== drag.b[0] || b[1] !== drag.b[1]) { drag.b = b; if (b[0] !== drag.a[0] || b[1] !== drag.a[1]) drag.moved = true; }
+    const sel = document.getElementById('selcap');
+    if (sel && drag.moved) { sel.style.cssText = capStyle(g, drag.a[0], drag.a[1], drag.b[0], drag.b[1]); sel.style.display = 'block'; }
+  });
+  const end = () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    const sel = document.getElementById('selcap'); if (sel) sel.style.display = 'none';
+    const ai = d.a[1] * n + d.a[0], bi = d.b[1] * n + d.b[0];
+    if (d.moved) { pl.tapStart = -1; tryLine(ai, bi); return; }
+    if (pl.tapStart < 0) { pl.tapStart = ai; setStatus('Now tap the last letter of the word'); render(); }
+    else if (pl.tapStart === ai) { pl.tapStart = -1; setStatus(''); render(); }
+    else { const s = pl.tapStart; pl.tapStart = -1; tryLine(s, ai); }
+  };
+  grid.addEventListener('pointerup', end);
+  grid.addEventListener('pointercancel', () => { drag = null; const sel = document.getElementById('selcap'); if (sel) sel.style.display = 'none'; });
+}
+function setStatus(t) { const pl = APP.play; if (!pl) return; pl.status = t; const el = document.getElementById('status'); if (el) el.textContent = t || (pl.video && pl.spec.joke ? 'Punchline: ' + pl.spec.joke[1] : pl.found.size + ' of ' + pl.spec.p.words.length + ' words found'); }
+
+function tryLine(a, b) {
+  const pl = APP.play, p = pl.spec.p, n = p.n;
+  const ax = a % n, ay = Math.floor(a / n), bx = b % n, by = Math.floor(b / n);
+  if (!(ax === bx || ay === by || Math.abs(bx - ax) === Math.abs(by - ay))) return miss();
+  const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), len = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) + 1;
+  const cells = []; for (let k = 0; k < len; k++) cells.push((ay + dy * k) * n + ax + dx * k);
+  const key = cells.join(','), rkey = cells.slice().reverse().join(',');
+  const wi = p.words.findIndex((w, i) => !pl.found.has(i) && (cellsOf(n, w).join(',') === key || cellsOf(n, w).join(',') === rkey));
+  if (wi >= 0) return foundWord(wi, false);
+  const bi = p.bonus.findIndex((w, i) => !pl.bonus.has(i) && (cellsOf(n, w).join(',') === key || cellsOf(n, w).join(',') === rkey));
+  if (bi >= 0) return foundBonus(bi);
+  const already = p.words.some((w, i) => pl.found.has(i) && (cellsOf(n, w).join(',') === key || cellsOf(n, w).join(',') === rkey));
+  if (already) { setStatus('You found that one already!'); render(); return; }
+  miss();
+}
+function miss() {
+  setStatus('No word there. Try another line.');
+  render();
+  const b = document.getElementById('board'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  buzz(30);
+}
+function foundWord(wi, byHint) {
+  const pl = APP.play, sp = pl.spec, p = sp.p;
+  pl.found.add(wi); pl.lastFind = Date.now(); pl.status = '';
+  const coinsOn = (pl.mode === 'chapter' || pl.mode === 'daily') && !pl.replay;
+  if (coinsOn && !byHint) { S.coins += 5; pl.coinsWords += 5; addXP(10); S.wordsFound++; goalBump('words'); }
+  SND.find(); buzz(15);
+  if (pl.found.size === p.words.length) { finishPuzzle('words'); return; }
+  if (pl.mode === 'recv' && !pl.filmAsked && pl.found.size === p.words.length - 1) { pl.filmAsked = true; render(); openSheet('film'); return; }
+  persistPlay(); render();
+}
+function foundBonus(bi) {
+  const pl = APP.play;
+  pl.bonus.add(bi); pl.lastFind = Date.now();
+  const coinsOn = (pl.mode === 'chapter' || pl.mode === 'daily') && !pl.replay;
+  if (coinsOn) { S.coins += 20; pl.coinsBonus += 20; addXP(25); goalBump('bonus'); toast('Bonus word: ' + pl.spec.p.bonus[bi].w + '! +20 coins'); }
+  else toast('Bonus word: ' + pl.spec.p.bonus[bi].w + '!');
+  SND.bonus(); buzz(20); persistPlay(); render();
+}
+
+/* ---------- hints, punchline video, I know it ---------- */
+function useHint(kind) {
+  const pl = APP.play, p = pl.spec.p, n = p.n;
+  const open = p.words.map((w, i) => i).filter(i => !pl.found.has(i));
+  if (!open.length) return;
+  const today = todayKey();
+  let cost = kind === 'letter' ? 25 : kind === 'starts' ? 40 : 60, free = false;
+  if (kind === 'letter' && S.freeLetter !== today) free = true;
+  if (kind === 'word' && S.wordHints > 0) free = true;
+  if (!free && S.coins < cost) { openSheet('poor', { cost: cost }); return; }
+  if (kind === 'letter') {
+    const pick = open.map(i => cellsOf(n, p.words[i])[0]).filter(c => !pl.marks.has(c));
+    if (!pick.length) { toast('Every first letter is already shown.'); return; }
+    pl.marks.add(pick[Math.floor(Math.random() * pick.length)]);
+    if (free) S.freeLetter = today;
+  } else if (kind === 'starts') {
+    open.forEach(i => pl.marks.add(cellsOf(n, p.words[i])[0]));
+  }
+  if (!free) S.coins -= cost; else if (kind === 'word') S.wordHints -= 1;
+  pl.hints += 1;
+  SND.coin();
+  if (kind === 'word') { foundWord(open[Math.floor(Math.random() * open.length)], true); return; }
+  persistPlay(); render();
+}
+function punchVideo() {
+  const pl = APP.play;
+  watchVideo('See the punchline now', () => {
+    pl.video = true; S.ads.lastReward = Date.now();
+    if (pl.spec.kind === 'chapter' || pl.spec.kind === 'daily') { S.seen[pl.spec.id] = true; addToBook(pl.spec); }
+    persistPlay(); setStatus(''); render();
+    toast('Saved to your joke book. Finish the words for the finishing coins.');
+  });
+}
+function iknowPick(v) {
+  const pl = APP.play; closeSheet();
+  if (v === pl.spec.joke[1]) { SND.win(); finishPuzzle('iknow'); }
+  else { pl.iknow = 'used'; persistPlay(); toast('Not this time! Keep finding words.'); render(); }
+}
+
+/* ---------- finishing and the reveal ---------- */
+function finishPuzzle(via) {
+  const pl = APP.play, sp = pl.spec;
+  pl.done = true; pl.tapStart = -1;
+  if (pl.mode === 'chapter' || pl.mode === 'daily') {
+    const stars = pl.hints === 0 ? 3 : pl.hints === 1 ? 2 : 1, first = !S.solved[sp.id];
+    let fin = 0, extra = 0, daily = 0;
+    if (first) {
+      fin = 20 + 5 * stars;
+      if (via === 'iknow') extra = 10 + 5 * (sp.p.words.length - pl.found.size);
+      S.coins += fin + extra; addXP(100);
+      S.solved[sp.id] = { stars: stars, at: Date.now(), hints: pl.hints };
+      S.solvedCount += 1;
+      goalBump('solve'); if (pl.hints === 0) goalBump('nohint'); if (via === 'iknow') goalBump('iknow');
+      if (sp.kind === 'daily') { const r = finishDailyStreak(); daily = r.reward; S.coins += daily; APP.lastDailyReward = daily; goalBump('daily'); if (r.gift) toast('Day 7 gift: a free Word hint!'); }
+      if (sp.kind === 'chapter' && chapterSolvedCount(sp.chi) === 12) { S.coins += 100; toast(CHAPTERS[sp.chi].name + ' complete! +100 coins and a badge'); }
+    }
+    addToBook(sp);
+    delete S.inprog[sp.id];
+    pl.result = { stars: stars, fin: fin, extra: extra, daily: daily, words: pl.coinsWords, bonus: pl.coinsBonus, first: first, via: via, doubled: false };
+    save();
+  }
+  if (via === 'iknow') pl.lit = sp.p.empty.length;
+  render(); revealLetters();
+}
+function revealLetters() {
+  const pl = APP.play, p = pl.spec.p;
+  const step = () => {
+    if (APP.play !== pl || APP.screen !== 'play') return;
+    if (pl.lit >= p.empty.length) {
+      const pe = document.getElementById('punch'); if (pe) pe.style.opacity = 1;
+      SND.win();
+      if (pl.mode === 'recv' || pl.mode === 'try') setTimeout(() => { if (APP.play === pl) go(pl.mode === 'recv' ? 'rReveal' : 'rReveal'); }, 900);
+      return;
+    }
+    const idx = p.empty[pl.lit]; pl.lit += 1;
+    const c = document.querySelector('.cell[data-c="' + idx + '"]'); if (c) c.classList.add('lit');
+    if (pl.lit % 2) SND.lit();
+    setTimeout(step, pl.mode === 'recv' ? 230 : 120);
+  };
+  setTimeout(step, 350);
+}
+function addToBook(sp) {
+  if (S.book.some(b => b.id === sp.id)) return;
+  S.book.push({ id: sp.id, s: sp.joke[0], p: sp.joke[1], at: Date.now(), fav: false });
+}
+
+/* ---------- result card ---------- */
+SCREENS.result = () => {
+  const pl = APP.play, sp = pl.spec, r = pl.result || { stars: 3, fin: 0, extra: 0, daily: 0, words: 0, bonus: 0, first: false };
+  const total = r.words + r.fin + r.extra + r.bonus + r.daily;
+  const lines = [];
+  if (r.words) lines.push(r.words + ' for ' + (r.words / 5) + ' words');
+  if (r.fin) lines.push(r.fin + ' for finishing with ' + r.stars + (r.stars === 1 ? ' star' : ' stars'));
+  if (r.extra) lines.push(r.extra + ' for I know it!');
+  if (r.bonus) lines.push(r.bonus + ' for bonus words');
+  if (r.daily) lines.push(r.daily + ' streak gift');
+  const isDaily = sp.kind === 'daily';
+  const st = s => star(s === 46 ? 46 : 36, '#FFB800');
+  return '<div class="screen no-tabs" style="background:#221B52;padding-bottom:0;display:flex;flex-direction:column">' +
+    '<div class="row" style="padding:0.75rem 1rem 0;color:#fff"><div class="grow"><div style="font-weight:800">' + esc(sp.title) + '</div><div style="font-size:.8rem;font-weight:700;color:#DCD3FF">' + esc(sp.subtitle) + ' solved</div></div><div class="coins">' + coin(22) + fmt(S.coins) + '</div></div>' +
+    '<div style="flex:1 0 auto;background:var(--card);color:var(--ink);border-radius:2rem 2rem 0 0;margin-top:1.375rem;padding:1.375rem 1.375rem calc(1.75rem + var(--sab))">' +
+    '<div class="row popin" style="justify-content:center;align-items:flex-end;gap:0.375rem">' + star(36, r.stars >= 1 ? '#FFB800' : '#DDD6EE') + star(46, r.stars >= 2 ? '#FFB800' : '#DDD6EE') + star(36, r.stars >= 3 ? '#FFB800' : '#DDD6EE') + '</div>' +
+    '<div class="sub" style="text-align:center;margin-top:0.625rem">' + esc(sp.joke[0]) + '</div><div class="h1" style="text-align:center;margin-top:0.25rem;font-size:2rem;font-weight:700">' + esc(sp.joke[1]) + '</div>' +
+    (r.first ? '<div class="row" style="margin-top:0.875rem;padding:0.75rem 0.875rem;border-radius:1.125rem;background:var(--warm-bg);gap:0.5rem 0.75rem;flex-wrap:wrap"><div class="row disp" style="gap:0.375rem;font-size:1.6rem;flex:none">' + coin(26) + '+' + total + '</div><div class="small" style="flex:1 1 6.875rem;color:var(--warm-ink);line-height:1.35">' + lines.join('<br>') + '</div>' +
+      (r.doubled ? '<span class="pill" style="margin-left:auto;background:var(--good-bg);color:var(--good)">Doubled</span>' : '<button class="chip" style="margin-left:auto;background:#231A47;color:#fff;height:2.5rem" data-act="doubleCoins">' + icon('video', 16) + 'Double</button>') + '</div>'
+      : '<div class="small" style="text-align:center;margin-top:0.75rem">Replays are just for fun: no coins this time.</div>') +
+    '<div class="row small" style="justify-content:center;margin-top:0.75rem;gap:0.375rem">' + icon('book', 16) + 'Saved to your joke book.</div>' +
+    '<button class="btn" style="margin-top:1rem" data-act="' + (isDaily ? 'go' : 'nextJoke') + '" data-to="streak">' + (isDaily ? 'See your streak' : 'Next joke') + icon('chev', 22) + '</button>' +
+    '<div class="row" style="margin-top:0.875rem;gap:0.625rem;flex-wrap:wrap"><button class="btn mid ghost" style="flex:1 1 8.75rem;font-size:.95rem" data-act="sendJoke" data-id="' + esc(sp.id) + '">' + icon('send', 18) + 'Send this joke</button>' +
+    (opened('home') ? '<button class="btn mid ghost" style="flex:1 1 8.75rem;font-size:.95rem;color:var(--ink)" data-act="go" data-to="home">' + icon('home', 18) + 'Home</button>' : '') + '</div></div></div>';
+};
+
+/* ---------- a friend's message: open, reveal, after ---------- */
+SCREENS.rOpen = () => {
+  const sp = APP.recv, x = sp.design, who = sp.msg.n || 'Someone';
+  return '<div class="screen no-tabs" style="background:' + x.bg + ';color:#231A47;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(1.125rem + var(--sat)) 1.5rem calc(7.5rem + var(--sab))">' +
+    '<div class="disp" style="height:2.125rem;padding:0 0.875rem;border-radius:62.4375rem;background:#FFC93C;box-shadow:0 0.1875rem 0 #E2A611;display:flex;align-items:center;font-size:1.125rem;font-weight:700">Psst!</div>' +
+    '<div class="popin" style="position:relative;margin-top:2.125rem;width:15.625rem;height:11.875rem"><svg width="250" height="190" viewBox="0 0 250 190" aria-hidden="true" style="position:absolute;left:0;top:0;width:15.625rem;height:11.875rem"><rect x="10" y="40" width="230" height="140" rx="18" fill="rgba(0,0,0,.08)"/><rect x="10" y="32" width="230" height="140" rx="18" fill="#FFFFFF"/><path d="M14 44 L125 118 L236 44" fill="none" stroke="' + x.tile + '" stroke-width="5" stroke-linejoin="round"/></svg><div aria-hidden="true" class="disp" style="position:absolute;left:5.5625rem;top:5.125rem;width:4.5rem;height:4.5rem;border-radius:62.4375rem;background:' + x.accent + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.125rem;font-weight:700;transform:rotate(-10deg)">Psst!</div></div>' +
+    '<div class="h1" style="margin-top:1.75rem;font-size:2rem">' + esc(who) + ' hid a secret message for you</div>' +
+    '<div style="margin-top:0.75rem;font-size:1.05rem;font-weight:700;line-height:1.4;color:' + x.ink + '">Find the ' + sp.p.words.length + ' words and the leftover letters will spell it.</div>' +
+    '<button class="btn purple" style="margin-top:1.75rem;max-width:22.5rem" data-act="recvStart">Start</button>' +
+    '<div class="row" style="margin-top:1rem;gap:0.375rem 1rem;flex-wrap:wrap;justify-content:center;font-size:.88rem;font-weight:700;color:' + x.ink + '"><span class="row" style="gap:0.3125rem;white-space:nowrap">' + icon('check', 16) + 'No app needed</span><span class="row" style="gap:0.3125rem;white-space:nowrap">' + icon('check', 16) + 'No ads</span><span class="row" style="gap:0.3125rem;white-space:nowrap">' + icon('check', 16) + 'Free</span></div>' +
+    '<div class="row" style="position:absolute;bottom:calc(1.375rem + var(--sab));left:0;right:0;justify-content:center;gap:1.375rem;font-size:.8rem;font-weight:700;color:' + x.ink + '"><button data-act="sheet" data-s="report" style="text-decoration:underline" class="row">' + icon('flag', 14) + '&nbsp;Report this message</button><button data-act="blockSender" style="text-decoration:underline" class="row">' + icon('block', 14) + '&nbsp;Block this sender</button></div></div>';
+};
+SCREENS.rReveal = () => {
+  const sp = APP.recv, x = sp.design;
+  const words = sp.msg.m.trim().split(/\s+/).map(w => lettersOf(w)).filter(Boolean);
+  // Biggest tiles (design px) that keep every word on one line and the whole message on the screen.
+  const W = Math.min((window.innerWidth || 390) / UIK, 480) - 40, H = Math.max(180, (window.innerHeight || 800) / UIK - 320);
+  const fit = t => {
+    const g = Math.round(t * 0.14), wg = Math.round(t * 0.45), lg = Math.round(t * 0.28);
+    let lines = 1, used = 0;
+    for (let i = 0; i < words.length; i++) {
+      const ww = words[i].length * t + (words[i].length - 1) * g;
+      if (ww > W) return null;
+      if (used && used + wg + ww > W) { lines++; used = ww; } else used += (used ? wg : 0) + ww;
+    }
+    return lines * Math.round(t * 1.3) + (lines - 1) * lg <= H ? { t: t, g: g, wg: wg, lg: lg, lines: lines } : null;
+  };
+  // Prefer fewer, fuller lines over slightly bigger tiles: each extra line costs 0.375rem of tile size.
+  let f = null;
+  for (let t = 46; t >= 18; t--) { const c = fit(t); if (c && (!f || c.t - 6 * c.lines > f.t - 6 * f.lines)) f = c; }
+  if (!f) f = { t: 18, g: 3, wg: 8, lg: 5 };
+  let k = 0;
+  const rows = words.map(w => '<div class="tiles" style="flex-wrap:nowrap;gap:' + rem(f.g) + '">' + w.split('').map(c => { k++; return '<div class="tile popin" style="width:' + rem(f.t) + ';height:' + rem(Math.round(f.t * 1.3)) + ';font-size:' + rem(Math.round(f.t * 0.75)) + ';border-radius:' + rem(Math.max(7, Math.round(f.t * 0.26))) + ';box-shadow:0 ' + rem(Math.max(2, Math.round(f.t * 0.09))) + ' 0 var(--sun-d);animation-delay:' + (0.25 + k * 0.13).toFixed(2) + 's">' + c + '</div>'; }).join('') + '</div>').join('');
+  return '<div class="screen no-tabs" style="background:' + x.bg + ';color:#231A47;padding:calc(1.125rem + var(--sat)) 1.25rem calc(2.5rem + var(--sab));text-align:center">' +
+    '<div class="disp" style="display:inline-flex;height:2rem;padding:0 0.75rem;border-radius:62.4375rem;background:#FFC93C;box-shadow:0 0.1875rem 0 #E2A611;align-items:center;font-size:1rem;font-weight:700">Psst!</div>' +
+    '<div style="margin-top:1.875rem;font-size:.8rem;font-weight:800;letter-spacing:0.0875rem;color:' + x.ink + '">' + esc((sp.msg.n ? sp.msg.n + "'s" : 'Your') + ' secret message').toUpperCase() + '</div>' +
+    '<div style="margin-top:1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:' + rem(f.lg) + ' ' + rem(f.wg) + '">' + rows + '</div>' +
+    (sp.msg.n ? '<div class="disp popin row" style="justify-content:center;margin-top:1.5rem;font-size:1.5rem;color:' + x.ink + ';animation-delay:' + (0.4 + k * 0.13).toFixed(2) + 's">' + heartFill(24) + 'From ' + esc(sp.msg.n) + '</div>' : '') +
+    '<button class="btn mid ghost" style="margin-top:1.875rem;color:#231A47;background:#fff" data-act="go" data-to="' + (APP.play && APP.play.mode === 'try' ? 'sendPreview' : 'rAfter') + '">' + (APP.play && APP.play.mode === 'try' ? 'Back to my preview' : 'Continue') + icon('chev', 20) + '</button></div>';
+};
+SCREENS.rAfter = () => {
+  const sp = APP.recv, x = sp.design, who = sp.msg.n || 'them';
+  return '<div class="screen no-tabs" style="background:' + x.bg + ';color:#231A47;padding:calc(0.875rem + var(--sat)) 1rem calc(5.625rem + var(--sab));position:relative">' +
+    '<div class="row" style="justify-content:center"><div class="disp" style="height:2rem;padding:0 0.75rem;border-radius:62.4375rem;background:#FFC93C;box-shadow:0 0.1875rem 0 #E2A611;display:flex;align-items:center;font-size:1rem;font-weight:700">Psst!</div></div>' +
+    '<div style="text-align:center;margin-top:1.25rem"><div class="h1" style="font-size:1.8rem">Make ' + esc(who) + ' smile back</div><div style="margin-top:0.375rem;font-weight:700;color:' + x.ink + '">Hide your own message in a puzzle. It takes about a minute.</div></div>' +
+    '<button class="btn" style="margin-top:1.375rem" data-act="sendBack">' + icon('mail', 24) + 'Send one back</button>' +
+    '<div style="margin-top:1.375rem;padding:0.875rem 1rem;border-radius:1.375rem;background:#2B2263;color:#fff" class="row"><div class="disp" style="width:3.25rem;height:3.25rem;flex:none;border-radius:1rem;background:#FFC93C;color:#231A47;display:flex;align-items:center;justify-content:center;font-size:0.9375rem;font-weight:700">Psst!</div><div class="grow"><div style="font-weight:800">Get Psst! for a new joke every day</div><div style="font-size:.8rem;font-weight:700;color:#DCD3FF">' + (NATIVE ? 'You have it already!' : 'Try the jokes right here') + '</div></div><button class="chip" style="background:#fff;color:#231A47;height:2.5rem" data-act="startApp">Play</button></div>' +
+    (APP.filmWanted ? '<div class="small" style="margin-top:0.875rem;text-align:center;color:' + x.ink + '">Reaction videos come in the full version of the page.</div>' : '') +
+    '<div class="row" style="position:absolute;bottom:calc(1.375rem + var(--sab));left:0;right:0;justify-content:center;gap:1.375rem;font-size:.8rem;font-weight:700;color:' + x.ink + '"><button data-act="sheet" data-s="report" style="text-decoration:underline" class="row">' + icon('flag', 14) + '&nbsp;Report this message</button><button data-act="blockSender" style="text-decoration:underline" class="row">' + icon('block', 14) + '&nbsp;Block this sender</button></div></div>';
+};
+SCREENS.rBlocked = () => '<div class="screen no-tabs" style="padding:calc(3.75rem + var(--sat)) 1.75rem calc(2rem + var(--sab));text-align:center"><div style="display:inline-flex;width:4rem;height:4rem;border-radius:62.4375rem;background:var(--chip);align-items:center;justify-content:center;color:var(--ink2)">' + icon('block', 30) + '</div><div class="h1" style="margin-top:1rem;font-size:1.7rem">You blocked this sender</div><div class="sub" style="margin-top:0.5rem">Their messages no longer open on this phone.</div><button class="btn mid ghost" style="margin-top:1.5rem" data-act="unblock">Unblock</button><button class="link" style="margin-top:0.375rem" data-act="startApp">Play Psst! jokes</button></div>';
+
+/* Psst! app shell: navigation, sheets, actions, boot. */
+const APP = { screen: 'home', params: {}, sheet: null, play: null, recv: null, preview: null, showHidden: true, sentHow: '', sentLink: '', lastDailyReward: 0, filmWanted: false,
+  draft: { m: '', n: S.name, d: 'birthday', r: '', rname: '' } };
+const ROOT = document.getElementById('app');
+const TABS_FOR = { home: 'home', daily: 'daily', chapters: 'chapters', send: 'send', sendPreview: 'send', sendSent: 'send', book: 'book' };
+
+function render() {
+  const s = APP.screen, fn = SCREENS[s] || SCREENS.home;
+  let html = fn(APP.params || {});
+  if (TABS_FOR[s] && opened('home') && !(s === 'send' && APP.draft.r && !opened('send'))) html += tabbar(TABS_FOR[s]);
+  ROOT.innerHTML = html;
+  if (s === 'play') { fitBoard(); wireGrid(); }
+  applyBars();
+}
+/* Android app on newer phones: the page reaches under the status bar and navigation bar, so their icons follow
+   what is behind them (dark icons on light colours). Older WebViews keep the bars on the night-purple app background. */
+let barsNow = '';
+function barTones() {
+  const s = APP.screen, dk = document.documentElement.getAttribute('data-dark') === '1', pl = APP.play;
+  if (s === 'splash') return [true, true];
+  if (s === 'home') return [currentSpot().dark, dk];
+  if (s === 'streak' || s === 'result') return [true, dk];
+  if (s === 'rOpen' || s === 'rReveal' || s === 'rAfter') return [false, false];
+  if (s === 'chapter') return [false, dk];
+  if (s === 'play') {
+    if (!pl || pl.mode === 'recv' || pl.mode === 'try') return [false, false];
+    return [currentSpot().dark, pl.done ? dk : pl.mode === 'joke' ? currentSpot().dark : true];
+  }
+  return [dk, dk];
+}
+function applyBars() {
+  const SB = PLUG.SystemBars; if (!SB) return;
+  if (!(barInsets().top > 0)) return;
+  const t = barTones(), key = t.join();
+  if (key === barsNow) return;
+  barsNow = key;
+  try {
+    SB.setStyle({ style: t[0] ? 'DARK' : 'LIGHT', bar: 'StatusBar' });
+    SB.setStyle({ style: t[1] ? 'DARK' : 'LIGHT', bar: 'NavigationBar' });
+  } catch (e) { /* older app shell */ }
+}
+function go(to, params) {
+  if (APP.screen === 'play' && to !== 'play') persistPlay();
+  APP.screen = to; APP.params = params || {};
+  render();
+  try { window.scrollTo(0, 0); } catch (e) { /* not allowed */ }
+  ambience(to === 'home' || to === 'play');
+  if (to === 'home' || (to === 'play' && APP.play && APP.play.mode === 'chapter')) setTimeout(maybePrompt, 400);
+}
+function maybePrompt() {
+  if (APP.sheet) return;
+  if (!S.flags.named && S.solvedCount >= UNLOCK.name) { S.flags.named = 1; save(); openSheet('name'); return; }
+  if (!S.flags.rating && (S.solvedCount >= UNLOCK.rating || CHAPTERS.some((c, k) => chapterSolvedCount(k) === 12))) { S.flags.rating = 1; save(); openSheet('rating'); }
+}
+
+/* ---------- sheets ---------- */
+const STICKY = { video: 1, ad: 1, film: 1 };
+function openSheet(name, params) {
+  APP.sheet = { name: name, params: params || {} };
+  const box = document.getElementById('sheet');
+  box.innerHTML = '<div class="veil' + (name === 'ad' ? ' center' : '') + '" data-veil="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="grab"></div>' + SHEETS[name](params || {}) + '</div></div>';
+  const f = box.querySelector('input,button.btn'); if (f && name === 'name') setTimeout(() => { try { f.focus(); } catch (e) { /* no focus */ } }, 60);
+  if (name === 'video' && !(params && params.loading)) runVideo();
+  if (name === 'ad') runAd();
+}
+function closeSheet() { APP.sheet = null; document.getElementById('sheet').innerHTML = ''; clearInterval(vidTimer); }
+
+/* ---------- rewarded videos and full-screen ads ---------- */
+let vidTimer = 0, vidDone = null, vidReq = 0;
+function watchVideo(reward, cb) {
+  if (APP.sheet && APP.sheet.name === 'video') return;
+  if (NATIVE && PLUG.AdMob) {
+    // Show at once that something is happening; the ad can take a few seconds to load.
+    const req = ++vidReq;
+    vidDone = cb; openSheet('video', { reward: reward, loading: true });
+    nativeRewarded().then(ok => {
+      if (req !== vidReq) return;               // closed meanwhile
+      if (ok) { closeSheet(); vidDone = null; S.ads.lastReward = Date.now(); cb(); save(); }
+      else if (ok === false) { closeSheet(); vidDone = null; toast('Closed early: no reward this time.'); }
+      else { vidDone = cb; openSheet('video', { reward: reward }); }   // no video on this phone: the 5-second stand-in
+    });
+    return;
+  }
+  vidDone = cb; openSheet('video', { reward: reward });
+}
+function runVideo() {
+  let t = 5; clearInterval(vidTimer);
+  vidTimer = setInterval(() => {
+    t -= 1; const el = document.getElementById('vidring'); if (el) el.textContent = t;
+    if (t <= 0) { clearInterval(vidTimer); const cb = vidDone; vidDone = null; closeSheet(); S.ads.lastReward = Date.now(); if (cb) cb(); save(); }
+  }, 1000);
+}
+let adNext = null;
+function showAd(next) {
+  if (NATIVE && PLUG.AdMob) { nativeInterstitial().then(() => next()); return; }
+  adNext = next; openSheet('ad');
+}
+function runAd() {
+  let t = 3;
+  const tick = setInterval(() => {
+    t -= 1; const c = document.getElementById('adcount'); if (c) c.textContent = t > 0 ? t : '';
+    if (t <= 0) { clearInterval(tick); const b = document.getElementById('adclose'); if (b) b.disabled = false; }
+  }, 1000);
+}
+
+/* ---------- actions ---------- */
+function startOnboarding() {
+  go('splash');
+  setTimeout(() => { S.flags.howto = 1; save(); startPlay(chapterSpec(0, 0), 'chapter'); openSheet('howto'); }, 1400);
+}
+function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) { /* ignore */ } } }
+function jokeLink(id) {
+  if (id.indexOf('daily-') === 0) return APP_URL + '#psstj-d-' + dailyIndex(id.slice(6));
+  return APP_URL + '#psstj-' + id;
+}
+function nextJoke() {
+  const go2 = () => { const nx = nextChapterPuzzle(); if (nx) startPlay(chapterSpec(nx.chi, nx.i), 'chapter'); else go('home'); };
+  if (APP.play && APP.play.mode === 'chapter' && APP.play.result && APP.play.result.first && adAllowed()) {
+    S.ads.lastAd = Date.now(); S.ads.lastAdSolved = S.solvedCount; save(); showAd(go2); return;
+  }
+  go2();
+}
+const ACT = {
+  noop() {},
+  go(d) {
+    if (d.to === 'send' && d.fresh) APP.draft = { m: '', n: S.name, d: APP.draft.d || 'birthday', r: '', rname: '' };
+    if (d.to === 'send' && !opened('send') && !APP.draft.r) { toast('Secret messages open after puzzle ' + UNLOCK.send); return; }
+    closeSheet(); go(d.to, d.chi != null ? { chi: d.chi } : {});
+  },
+  lockedTab(d) { toast('Opens after puzzle ' + d.need); },
+  lockedSpots() { toast('Cozy Spots open after puzzle ' + UNLOCK.spots); },
+  playChapter(d) { startPlay(chapterSpec(Number(d.chi), Number(d.i)), 'chapter'); },
+  continue() { const nx = nextChapterPuzzle(); if (nx) startPlay(chapterSpec(nx.chi, nx.i), 'chapter'); else go('chapters'); },
+  playDaily() { startPlay(dailySpec(todayKey()), 'daily'); },
+  leavePlay() {
+    if (!opened('home')) { toast('Home opens after your first joke. You can do it!'); return; }
+    const pl = APP.play; go(pl && pl.mode === 'chapter' ? 'chapter' : 'home', pl && pl.mode === 'chapter' ? { chi: pl.spec.chi } : {});
+  },
+  hint(d) { useHint(d.k); },
+  punchVideo() { punchVideo(); },
+  sheet(d) { openSheet(d.s); },
+  closeSheet() { closeSheet(); },
+  iknowPick(d) { iknowPick(d.v); },
+  toResult() { go('result'); },
+  nextJoke() { nextJoke(); },
+  doubleCoins() {
+    const r = APP.play && APP.play.result; if (!r || r.doubled) return;
+    watchVideo('Double your coins', () => { const add = r.words + r.fin; S.coins += add; r.doubled = true; save(); render(); toast('+' + add + ' coins'); SND.coin(); });
+  },
+  sendJoke(d) {
+    const url = jokeLink(d.id);
+    shareText('Psst! Can you get the punchline?', url).then(how => { if (how === 'copied') toast('Link copied. Paste it in a chat!'); else if (how === 'manual') openSheet('info', { title: 'Copy this link', text: url }); });
+  },
+  claimGoal(d) {
+    const g = goalsToday()[Number(d.k)], G = g && GOALS[g.i];
+    if (!g || g.claimed || g.p < G.n) return;
+    g.claimed = true; S.coins += G.c; SND.coin(); save(); render(); toast('+' + G.c + ' coins');
+  },
+  tryFire() { watchVideo('The Fireplace until midnight', () => { S.spots.fireUntil = Date.now() + msToMidnight(); S.flags.fireOffer = 1; S.spots.auto = false; S.spots.current = 'fire'; save(); render(); toast('Enjoy the Fireplace until midnight!'); }); },
+  dismissFire() { S.flags.fireOffer = 1; save(); render(); },
+  buyFire() {
+    if (S.coins < 400) { openSheet('poor', { cost: 400 }); return; }
+    S.coins -= 400; S.spots.fireOwned = true; S.spots.auto = false; S.spots.current = 'fire'; S.flags.fireOffer = 1; save(); render(); SND.coin(); toast('The Fireplace is yours!');
+  },
+  pickSpot(d) { S.spots.current = d.id; S.spots.auto = false; save(); render(); ambience(true); },
+  toggleAuto() { S.spots.auto = !S.spots.auto; save(); render(); ambience(true); },
+  toggleSound() { S.spots.sound = !S.spots.sound; save(); render(); ambience(S.spots.sound); if (S.spots.sound && !audio()) toast('Sound is not available here.'); },
+  bookFilter(d) { go('book', { f: d.f }); },
+  fav(d) { const b = S.book.find(x => x.id === d.id); if (b) { b.fav = !b.fav; save(); render(); } },
+  pickDesign(d) {
+    const x = DESIGNS.find(z => z.id === d.id);
+    if (x.price && !S.owned[x.id]) { openSheet('buy', { name: x.name + ' design', price: String(x.price), kind: 'design', id: x.id }); return; }
+    APP.draft.d = d.id; render();
+  },
+  makePuzzle() {
+    const dr = APP.draft, chk = checkMessage(dr.m), nm = checkName(dr.n);
+    if (!chk.ok) { toast(chk.why); return; }
+    if (!nm.ok) { toast(nm.why); return; }
+    const m = { d: dr.d, n: nm.name, m: dr.m.trim().replace(/\s+/g, ' '), s: Math.floor(Math.random() * 4294967295), id: randId(8), f: senderId(), r: dr.r || '' };
+    const sp = messageSpec(m);
+    if (!sp.p) { toast('Try a slightly different message.'); return; }
+    if (nm.name && nm.name !== S.name && !S.name) { S.name = nm.name; save(); }
+    APP.preview = sp; APP.showHidden = true; go('sendPreview');
+  },
+  toggleHidden() { APP.showHidden = APP.showHidden === false; render(); },
+  tryOwn() { APP.recv = APP.preview; startPlay(APP.preview, 'try'); },
+  sendMsg() {
+    const m = APP.preview.msg, url = APP_URL + '#' + encodeMsg(m), text = 'Psst! I hid a secret message for you. Tap to find it:';
+    shareText(text, url).then(how => {
+      if (how === 'cancel') return;
+      APP.sentHow = how; APP.sentLink = text + ' ' + url;
+      S.sent.push({ m: m.m, d: m.d, at: Date.now() }); goalBump('send'); save(); go('sendSent');
+    });
+  },
+  buyNoAds() { openSheet('buy', { name: 'Remove Ads', price: '4.99', kind: 'noads' }); },
+  buyPack(d) { openSheet('buy', { name: d.name, price: d.price, kind: 'pack', coins: Number(d.coins), hints: Number(d.hints) }); },
+  buyConfirm() {
+    const p = APP.sheet && APP.sheet.params; if (!p) return;
+    if (p.kind === 'noads') S.noAds = true;
+    if (p.kind === 'pack') { S.coins += p.coins; S.wordHints += p.hints; }
+    if (p.kind === 'design') { S.owned[p.id] = true; APP.draft.d = p.id; }
+    closeSheet(); save(); render(); SND.coin(); toast('Thank you! (test purchase, no money charged)');
+  },
+  freeCoins() { closeSheet(); watchVideo('+50 coins', () => { S.coins += 50; save(); render(); SND.coin(); toast('+50 coins'); }); },
+  restore() { toast(S.noAds ? 'Remove Ads is already active.' : 'Test version: nothing to restore.'); },
+  toggleSet(d) {
+    S.set[d.k] = !S.set[d.k]; applySettings(); save(); render();
+    if (d.k === 'remind' && S.set.remind && !NATIVE) toast('Reminders work in the Android app.');
+  },
+  setTheme(d) { S.set.theme = d.t; applySettings(); save(); render(); },
+  resetNow() { S = freshSave(); save(); closeSheet(); APP.play = null; startOnboarding(); },
+  rateYes() { closeSheet(); toast(NATIVE ? 'Thank you!' : 'Thanks! In the app this opens the Google Play rating.'); },
+  videoClose() { const loading = APP.sheet && APP.sheet.params && APP.sheet.params.loading; vidReq++; clearInterval(vidTimer); vidDone = null; closeSheet(); if (!loading) toast('Closed early: no reward this time.'); },
+  adClose() { closeSheet(); const n = adNext; adNext = null; if (n) n(); },
+  recvStart() { startPlay(APP.recv, 'recv'); },
+  showWord() {
+    const pl = APP.play; if (!pl || pl.done) return;
+    const open = pl.spec.p.words.map((w, i) => i).filter(i => !pl.found.has(i));
+    if (open.length) foundWord(open[Math.floor(Math.random() * open.length)], true);
+  },
+  filmYes() { APP.filmWanted = true; closeSheet(); toast('Test version: filming comes in the full page.'); },
+  filmNo() { closeSheet(); },
+  sendBack() { const m = APP.recv.msg; APP.draft = { m: '', n: S.name, d: m.d, r: m.id, rname: m.n }; go('send'); },
+  startApp() { clearHash(); APP.recv = null; if (!S.solvedCount && !S.inprog['kitchen-0']) startOnboarding(); else if (opened('home')) go('home'); else startPlay(chapterSpec(0, 0), 'chapter'); },
+  jokeDone() { ACT.startApp(); },
+  blockSender() { const f = APP.recv && APP.recv.msg.f; if (f && S.blocked.indexOf(f) < 0) S.blocked.push(f); save(); closeSheet(); go('rBlocked'); },
+  unblock() { const f = APP.recv && APP.recv.msg.f; S.blocked = S.blocked.filter(x => x !== f); save(); go('rOpen'); },
+  reportSend(d) { const m = APP.recv && APP.recv.msg; if (m) S.reports.push({ id: m.id, f: m.f, r: d.r, at: Date.now() }); save(); closeSheet(); toast('Thanks for telling us. We will check it.'); },
+  shareDaily() { shareText(dailyShareText(), APP_URL + '#psstj-d-' + dailyIndex(todayKey())).then(how => { if (how === 'copied') toast('Copied. Paste it in a chat!'); else if (how === 'manual') openSheet('info', { title: 'Share your result', text: dailyShareText() }); }); }
+};
+
+document.addEventListener('click', e => {
+  const veil = e.target.closest('[data-veil]');
+  if (veil && e.target === veil && APP.sheet && !STICKY[APP.sheet.name]) { closeSheet(); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = ACT[el.dataset.act]; if (!f) return;
+  e.preventDefault(); audio(); f(el.dataset, el);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.input; if (!k) return;
+  if (k === 'msg') {
+    APP.draft.m = e.target.value;
+    const chk = checkMessage(APP.draft.m), n = chk.letters.length, bad = APP.draft.m.trim() && !chk.ok;
+    const cnt = document.getElementById('cnt'), bar = document.getElementById('cntbar'), tip = document.getElementById('tip');
+    if (cnt) { cnt.textContent = n + ' of 40 letters'; cnt.style.color = n > 40 ? 'var(--danger)' : 'var(--brand-ink)'; }
+    if (bar) { bar.style.width = Math.min(100, Math.round(n / 40 * 100)) + '%'; bar.style.background = n > 40 ? 'var(--danger)' : 'var(--brand)'; }
+    if (tip) { tip.textContent = bad ? chk.why : 'Spaces and punctuation are free'; tip.style.color = bad ? 'var(--danger)' : 'var(--ink2)'; }
+  }
+  if (k === 'from') APP.draft.n = e.target.value;
+  if (k === 'vol') { S.spots.vol = Number(e.target.value); if (amb) amb.gain.gain.value = 0.12 * (S.spots.vol / 100); save(); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault();
+  if (f.dataset.form === 'name') {
+    const v = f.querySelector('input').value, c = checkName(v);
+    if (!c.ok) { document.getElementById('nmerr').textContent = c.why; return; }
+    S.name = c.name; APP.draft.n = c.name; save(); closeSheet(); render(); if (c.name) toast('Nice to meet you, ' + c.name + '!');
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && APP.sheet && !STICKY[APP.sheet.name]) closeSheet(); });
+
+function applySettings() {
+  const root = document.documentElement;
+  applyScale();
+  const vt = root.getAttribute('data-theme');
+  const phoneDark = vt ? vt === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-dark', S.set.theme === 'dark' || (S.set.theme === 'phone' && phoneDark) ? '1' : '0');
+}
+let resizeT = 0, lastSize = '';
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    const size = window.innerWidth + 'x' + window.innerHeight; if (size === lastSize) return; lastSize = size;
+    applyScale();
+    if (APP.screen === 'play' || APP.screen === 'rReveal') render();
+  }, 120);
+});
+setInterval(() => {
+  const pl = APP.play;
+  if (APP.screen === 'play' && pl && !pl.done && pl.mode !== 'recv' && !pl.status && Date.now() - pl.lastFind > 90000) setStatus('Stuck? A Letter hint or the punchline video can help.');
+}, 10000);
+
+function openLink(h) {
+  if (h.indexOf('psst-') === 0) {
+    const m = decodeMsg(h);
+    if (!m) { openSheet('info', { title: 'This link looks broken', text: 'Ask your friend to send it again.' }); return false; }
+    APP.recv = messageSpec(m);
+    if (!APP.recv.p) return false;
+    go(S.blocked.indexOf(m.f) >= 0 ? 'rBlocked' : 'rOpen');
+    return true;
+  }
+  if (h.indexOf('psstj-') === 0) {
+    const rest = h.slice(6);
+    let spec = null;
+    const dm = /^d-(\d+)$/.exec(rest), cm = /^([a-z]+)-(\d+)$/.exec(rest);
+    if (dm && DAILY[Number(dm[1])]) { const idx = Number(dm[1]), j = DAILY[idx], letters = lettersOf(j[1]); spec = { id: 'joke-d' + idx, kind: 'joke', joke: j.slice(0, 4), letters: letters, p: buildPuzzle(letters, POOLS[j[4]].filter(w => letters.indexOf(w) < 0), { seed: hashStr('daily:' + idx + ':v1'), kmin: 4, kmax: 7, bmax: 2 }), mystery: false, title: 'A joke for you', subtitle: '' }; }
+    else if (cm) { const chi = CHAPTERS.findIndex(c => c.id === cm[1]), i = Number(cm[2]); if (chi >= 0 && i < 12) { spec = chapterSpec(chi, i); spec.kind = 'joke'; spec.id = 'joke-' + spec.id; } }
+    if (spec && spec.p) { startPlay(spec, 'joke'); return true; }
+  }
+  return false;
+}
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h.indexOf('psst') === 0) openLink(h); });
+if (PLUG.App) PLUG.App.addListener('backButton', () => {
+  if (APP.sheet) { if (!STICKY[APP.sheet.name]) closeSheet(); return; }
+  if (APP.screen === 'home' || !opened('home')) { PLUG.App.exitApp(); return; }
+  if (APP.screen === 'play') { ACT.leavePlay(); return; }
+  go('home');
+});
+
+/* ---------- boot ---------- */
+if (/[?&]psst-test\b/.test(location.search)) window.PSST = { go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, APP: APP, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
+applySettings();
+(function boot() {
+  const h = (location.hash || '').slice(1);
+  if (h && openLink(h)) { /* opened a message or joke link */ }
+  else if (FIRST_OPEN) startOnboarding();
+  else if (!opened('home')) startPlay(chapterSpec(0, 0), 'chapter');
+  else go('home');
+  if (NATIVE) admobInit();
+  if (PLUG.PsstNative) PLUG.PsstNative.getFontScale().then(r => {
+    const f = Number(r && r.fontScale);
+    if (f > 0 && Math.abs(f - FONT_SCALE) > 0.01) { FONT_SCALE = f; applyScale(); render(); }
+  }).catch(() => { /* older app shell */ });
+  cloudInit(() => { applySettings(); if (APP.screen === 'home') render(); toast('Progress loaded from your account'); });
+})();
+
+})();
+</script>
+</body>
+</html>
