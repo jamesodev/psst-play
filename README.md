@@ -1,7 +1,5 @@
-# Psst!
+# Psst! on the web
 
-The web version of Psst!, the word search where the leftover letters spell the punchline, and where you can hide a secret message for a friend.
-
-Play: https://jamesodev.github.io/psst-play/
-
-This repository only holds the finished page. It is built from the private psst-app project.
+The public website of Psst!: shared secret messages and jokes open here, and the first 6 chapters are free to play.
+Made by `python3 build.py https://jamesodev.github.io/psst-play/ --site` in the psst-app repository; copy everything in its `site/` folder here.
+Also here: the privacy policy (`privacy.html`), the terms of use (`terms.html`), the link preview picture (`preview.png`) and the icon (`icon.png`).
