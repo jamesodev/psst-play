@@ -2268,7 +2268,7 @@ SCREENS.play = () => {
       (half && pl.iknow === 'none' ? '<button class="hb" data-act="sheet" data-s="iknow" aria-label="I know it: pick the punchline"><span class="hi" style="background:#7B5FE6;color:#fff">' + icon('sparkle', 24) + '</span><span class="lb">I know it!</span></button>' : '') + '</div>';
   }
   return '<div class="screen play ' + mode + (recv ? ' no-tabs' : ' edge') + '" style="background:' + pageBg + '">' + top +
-    '<div class="tiles pchips' + (p.words.length >= 9 ? ' many' : '') + '">' + chips + '</div>' +
+    (pl.done && !recv ? '' : '<div class="tiles pchips' + (p.words.length >= 9 ? ' many' : '') + '">' + chips + '</div>') +   // solved: the list makes room for the punchline
     '<div class="parea" id="parea"><div class="board" id="board"><div class="grid" id="grid">' + cells + caps + '<div id="selcap" class="cap sel" style="display:none"></div>' + letters + '</div></div></div>' +
     status + foot + '</div>';
 };
@@ -2279,7 +2279,11 @@ function fitBoard() {
   if (!area || !board || !grid || !APP.play) return;
   const r = boardRatios(APP.play.spec.p.n), pad = parseFloat(getComputedStyle(board).paddingLeft) || 0;
   const forCell = c => Math.ceil(c * UIK / r.cell + 2 * pad);
+  const pl = APP.play;
   let side = Math.floor(Math.min(area.clientWidth, area.clientHeight));
+  // Solved: the punchline panel comes in, and the grid keeps the size it had while playing (smaller only if the screen
+  // really has no room). It used to shrink here.
+  if (pl.done && pl.side) side = Math.min(pl.side, side);
   if (side < forCell(20) && window.innerWidth > window.innerHeight) {
     side = Math.min(area.clientWidth, forCell(34), window.innerHeight - 24);   // a phone held sideways: the page scrolls, the board still fits the screen
     area.parentNode.classList.add('scroll'); area.style.flex = 'none'; area.style.height = side + 'px';
@@ -2292,6 +2296,15 @@ function fitBoard() {
   const inner = side - 2 * pad;
   grid.style.width = grid.style.height = inner + 'px';
   grid.style.fontSize = (inner * r.cell * 0.56).toFixed(1) + 'px';
+  if (!pl.done) pl.side = side;
+  // When the grid moves (the word list makes room for the punchline), it glides to its new place instead of jumping.
+  const top = board.getBoundingClientRect().top, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (pl.boardTop != null && Math.abs(pl.boardTop - top) > 2 && !still && !area.parentNode.classList.contains('scroll')) {
+    board.style.transition = 'none'; board.style.transform = 'translateY(' + Math.round(pl.boardTop - top) + 'px)';
+    board.getBoundingClientRect();
+    board.style.transition = 'transform .42s cubic-bezier(.2,.8,.2,1)'; board.style.transform = '';
+  }
+  pl.boardTop = top;
 }
 function hb(ic, label, price, act, kind, free) {
   return '<button class="hb" data-act="' + act + '" data-k="' + kind + '" aria-label="' + label + ' hint, ' + (free ? 'free' : price + ' coins') + '"><span class="hi">' + icon(ic, 24) + '<span class="price' + (free ? ' free' : '') + '">' + (free ? 'FREE' : coin(11) + price) + '</span></span><span class="lb">' + label + '</span></button>';
