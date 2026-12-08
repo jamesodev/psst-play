@@ -254,6 +254,13 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
 .pchips.many .wchip{height:1.75rem;padding:0 0.5625rem;font-size:.84rem;letter-spacing:0.0375rem;border-width:0.0938rem}
 .play.short .pchips.many .wchip{height:1.5625rem;padding:0 0.4375rem;font-size:.78rem;letter-spacing:0.025rem}
 .play.tiny .pchips.many .wchip{height:1.4375rem;padding:0 0.375rem;font-size:.74rem;letter-spacing:0.0187rem;border-width:0.0625rem}
+/* chapter screen: the name of each level above its row of 4 puzzles */
+.lvhead{display:flex;align-items:center;gap:0.375rem;margin:0.375rem 0.125rem -0.125rem;font-size:.74rem;font-weight:700;letter-spacing:0.025rem;color:var(--ink2)}
+.lvhead b{color:var(--ink);font-weight:800;letter-spacing:0.05rem}
+.lvhead:first-child{margin-top:0}
+.lvdot{width:0.625rem;height:0.625rem;border-radius:62.4375rem;flex:none}
+.lvtag{display:inline-flex;align-items:center;gap:0.3125rem;color:var(--ink2);letter-spacing:0.05rem}
+.lvtag .lvdot{width:0.5rem;height:0.5rem}
 
 </style>
 </head>
@@ -465,28 +472,31 @@ function contentPuzzle(chapterId, joke, pool) {
   return buildPuzzle(line, poolFor(line, pool), { n: joke.n, seed: hashStr(chapterId + ':' + line + ':' + (joke.seed || 'v1')), kmin: 4, kmax: 7, bmax: 2 });
 }
 
-/* ---------- Version 3: chapter grids that get harder, chapter by chapter ----------
-   Every chapter has a level. The level decides which ways words may run, how big the grid grows, how many words hide
-   in it, and how often words cross each other (crossing words share letters, so they are harder to spot).
-   Inside a chapter the grids also grow a little from the first puzzle to the last, with a few easier ones between.
+/* ---------- Version 3: grids that get harder inside every chapter ----------
+   Every chapter climbs the same 5 levels, 4 puzzles each: puzzles 1-4 Easy, 5-8 Medium, 9-12 Hard, 13-16 Expert and
+   17-20 Master. A level decides which ways words may run, how big the grid grows, how many words hide in it, and how
+   often words cross each other (crossing words share letters, so they are harder to spot). Inside a level the 2nd
+   and 4th puzzles are a size bigger. Every theme starts easy, and every chapter ends with Master puzzles.
    Words: each chapter shuffles its word list once into a "deck". Each puzzle takes its words from the place in the deck
    where the puzzle before it stopped, so a word comes back only after the whole list has been used.
    tools/plan_grids.js picks every puzzle's size, seed and deck place, checks them, and writes them to src/grids.js. */
-const LEVELS = [
+const LEVELS = [   // from: the first puzzle of the level, in every chapter
   { name: 'Easy', from: 1, dirs: ['R', 'D'], nBase: 6, minCells: 14, maxCells: 28, kmin: 4, kmax: 7, cross: 0 },
-  { name: 'Medium', from: 11, dirs: ['R', 'D', 'DR'], nBase: 7, minCells: 18, maxCells: 40, kmin: 5, kmax: 9, cross: 0.25 },
-  { name: 'Hard', from: 26, dirs: ['R', 'D', 'DR', 'UR', 'L'], nBase: 7, minCells: 24, maxCells: 50, kmin: 6, kmax: 11, cross: 0.45 },
-  { name: 'Expert', from: 46, dirs: ['R', 'D', 'DR', 'UR', 'L', 'U'], nBase: 8, minCells: 30, maxCells: 60, kmin: 7, kmax: 12, cross: 0.6 },
-  { name: 'Master', from: 71, dirs: HARD, nBase: 9, minCells: 38, maxCells: 70, kmin: 8, kmax: 14, cross: 0.75 }
+  { name: 'Medium', from: 5, dirs: ['R', 'D', 'DR'], nBase: 7, minCells: 18, maxCells: 40, kmin: 5, kmax: 9, cross: 0.25 },
+  { name: 'Hard', from: 9, dirs: ['R', 'D', 'DR', 'UR', 'L'], nBase: 7, minCells: 24, maxCells: 50, kmin: 6, kmax: 11, cross: 0.45 },
+  { name: 'Expert', from: 13, dirs: ['R', 'D', 'DR', 'UR', 'L', 'U'], nBase: 8, minCells: 30, maxCells: 60, kmin: 7, kmax: 12, cross: 0.6 },
+  { name: 'Master', from: 17, dirs: HARD, nBase: 9, minCells: 38, maxCells: 70, kmin: 8, kmax: 14, cross: 0.75 }
 ];
-const STEP = [0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1];   // a chapter of 20: easy start, harder later, breathers
+const PER_LEVEL = 4;
+const STEP = [0, 1, 0, 1];   // inside a level: the 2nd and 4th puzzles are a size bigger (the 3rd is the mystery puzzle)
 const N_MAX = 10;
-function levelIndex(chi) { let k = 0; LEVELS.forEach((l, i) => { if (chi + 1 >= l.from) k = i; }); return k; }
+/* The level of puzzle i (0-19) of any chapter. */
+function levelOf(i) { return Math.max(0, Math.min(LEVELS.length - 1, Math.floor(i / PER_LEVEL))); }
 /* Everything a puzzle's grid needs from its place in the book. The very first puzzle of the game is the gentlest. */
 function levelFor(chi, i) {
-  const lv = LEVELS[levelIndex(chi)];
+  const lv = LEVELS[levelOf(i)];
   if (chi === 0 && i === 0) return Object.assign({}, lv, { kmin: 4, kmax: 4, bmax: 0, step: 0 });
-  return Object.assign({}, lv, { bmax: 2, step: STEP[i % STEP.length] });
+  return Object.assign({}, lv, { bmax: 2, step: STEP[i % PER_LEVEL] });
 }
 /* Grid size for a punchline of L letters: the level's size for this puzzle, grown until the words have room, shrunk
    when they would need too much. */
@@ -599,7 +609,7 @@ function cellsOf(n, p) {
 }
 
 if (typeof module !== 'undefined') module.exports = { GEN_VERSION, DIRS, EASY, MID, HARD, MSG_DIRS, mulberry32, hashStr, shuffleWith, lettersOf, sizeFor, dirsFor, placements, lines8, countIn, generate, buildPuzzle, poolFor, contentPuzzle, cellsOf,
-  GRID_BLOCK, rudeInside, LEVELS, STEP, N_MAX, levelIndex, levelFor, planSize, allowedWord, deckOf, candidatesFor, generatePlanned, readPlan, planCheck, writePlan, chapterGrid };
+  GRID_BLOCK, rudeInside, LEVELS, PER_LEVEL, STEP, N_MAX, levelOf, levelFor, planSize, allowedWord, deckOf, candidatesFor, generatePlanned, readPlan, planCheck, writePlan, chapterGrid };
 
 /* Psst! starter content: 6 chapters x 12 jokes, word lists, message designs (the daily jokes are in daily.js).
    Each joke: [setup, punchline, wrong answer 1, wrong answer 2]. Sample jokes for testing. */
@@ -978,106 +988,106 @@ if (typeof module !== 'undefined') module.exports = MORE_WORDS;
 /* The planned grid of every chapter puzzle: made by tools/plan_grids.js, do not edit by hand.
    Per chapter, one plan per puzzle in order: "size.seed.deck place.check" in base 36 (chapterGrid in gen.js). */
 const GRIDS = {
- kitchen: '6.1.0.n3 6.1.7.mf 6.1.j.1d 6.1.p.v1 6.1.12.5 6.1.1f.74 6.1.1n.um 6.1.1w.dn 7.1.21.eg 6.f.26.ta 7.56.0.j6 7.2.6.a1 6.9t.i.6 6.o.10.ab 6.1.19.f3 6.1.1d.ap 7.1.1l.3n 7.2.1t.8k 7.1.29.51 7.1.2i.a2',
- garden: '6.1.0.c9 6.1.21.eg 6.1.2g.yg 6.1.h.av 6.1.1a.1g 6.m.1s.5f 6.54.20.qz 6.37.27.2a 7.1.2g.40 7.3.2o.8e 6.4y.0.ev 7.4.7.oe 6.1.g.rh 6.l.m.tj 6.2.s.hy 7.1.z.zs 6.36.14.9o 7.32.1i.6n 6.3s.1q.ql 6.a.1z.n6',
- ocean: '6.1.0.z1 6.2.t.zr 6.1.1a.q0 6.1.1z.1k 6.d.2e.we 6.1.0.2z 6.q.6.is 6.1.b.8n 6.1.k.h3 6.1.o.l2 7.1.t.8e 7.2.z.8 6.8.17.u4 6.1.1i.fh 6.3.1s.bl 7.1p.1y.95 6.1.26.49 6.6.2e.te 6.1.2i.jx 7.32.6.fp',
- music: '6.1.0.tv 6.1.l.31 6.1.v.tu 6.1.14.4s 6.1.1e.g5 6.1.1s.c 6.1.21.yz 6.2.26.kw 6.1.2b.xj 6.2.2g.1j 7.1.2l.xj 7.3.2r.q2 6.1.2.3m 6.1.9.1k 6.2.d.55 7.1.l.wv 6.1.q.bw 7.a6.12.1u 6.6c.1a.bt 6.1z.1p.k2',
- travel: '6.1.0.jf 6.1.s.71 6.1.15.hv 6.1.1d.ku 6.1.1n.8r 6.1.1w.xm 6.1.28.ay 6.2.2k.xk 6.2.0.om 7.2m.5.1x 7.1.b.bx 7.2.g.jr 6.14.k.pd 6.27.s.cs 6.18.11.6k 6.3.2d.f8 6.9f.2i.y0 7.51.2q.fl 7.2m.9.qc 7.2.e.49',
- winter: '6.1.0.8i 6.1.2b.40 6.a5.2j.6z 6.1.b.76 6.1.l.nx 6.1.u.sc 6.3.18.zl 6.1.1g.2q 6.1.1l.iu 6.1.1x.eq 7.k.27.1k 8.1.2e.yd 6.1.2k.n3 6.17.3.ug 6.3.a.oq 6.1.h.pm 7.1.l.it 7.2.v.o 7.2.z.7y 7.2r.16.3s',
- pets: '6.1.0.s2 6.1.6.ow 6.1.c.gg 7.1.m.a8 6.1.u.n 7.1.15.ex 6.2.1a.52 6.2.1h.gh 7.1.1s.kz 7.1.1x.tp 7.1.22.gr 7.1.29.6r 6.1.2f.y 6.1.2k.13 6.1.2q.i4 6.1.2w.fw 7.1.35.ca 6.2.2.tf 7.1.6.dj 7.2a.c.ge',
- space: '6.1.0.kr 6.1.a.ce 6.1.s.o3 6.1.14.b2 6.1.1j.56 7.1.1t.ic 6.1.1y.qy 6.1.22.d7 6.1.28.1y 6.1.2w.am 6.18.0.76 6.2.b.oq 6.5p.k.qr 6.5.2l.3m 6.1e.2t.4a 6.2v.2y.zr 6.o.8.pp 6.3.j.6e 6.5.s.bn 7.3.y.ty',
- farm: '6.4.0.a 6.1.z.ud 6.1.15.5x 7.1.1e.dz 6.1.1k.zf 6.1.1q.z5 6.2.1w.vk 6.1.24.8l 6.1.2l.il 6.1.2r.vk 6.1.2x.84 6.1.34.6d 6.7.3c.v2 6.2.9.pc 6.1.d.z3 6.1.o.uu 6.2f.t.q9 6.5x.1b.78 6.x.1p.ef 6.1q.1v.a8',
- bugs: '6.1.0.d5 6.1.6.m5 6.1.2a.97 6.1.2o.7v 6.3.2t.g9 6.5q.4.at 7.1.h.ej 6.1.o.zx 6.1.v.lz 6.1.11.mp 6.1.19.9k 6.1.1h.ys 6.2.1u.oi 6.2.20.93 6.1.2a.p1 6.3.2f.7v 6.1.2l.90 6.38.2t.71 6.54.e.n0 7.h.c.yt',
- dinos: '7.2.0.3f 7.3.8.46 6.1.o.vw 7.1.17.bw 6.1.1e.g0 7.1.22.di 7.2.28.lb 7.1.2k.ic 8.1.2t.zn 7.2.31.7t 8.4.1.8w 7.9.7.ry 7.13.g.gn 6.2c.p.mt 7.1b.11.v4 7.8.1n.i8 7.5.1x.c0 7.7.25.ks 7.a.2e.n5 8.2.2p.29',
- jungle: '6.1.0.9z 7.1.1n.mh 7.1.22.at 8.1.2e.54 7.2.2n.tu 7.1.2y.nh 7.2.36.98 7.1.d.n 7.1.m.tu 7.1.u.bt 7.t.1j.px 7.3.1v.w2 7.6.23.y7 7.2.2c.cm 6.d.2r.9u 7.3.0.53 6.o.8.lw 6.2.15.yr 7.3.1g.5h 8.2.1p.pr',
- fruitveg: '7.1.0.w 6.1.q.zx 7.1.19.n 7.1.1r.hb 7.1.23.ql 7.1.2w.uf 6.9.35.vf 6.3.d.91 7.5.p.4b 7.7.x.nq 7.6.14.pz 6.4z.1h.zu 7.9.2e.qb 7.2.2o.bq 6.7c.2x.jz 7.1t.b.un 7.w.m.c6 7.q.v.1w 7.6z.12.86 8.6.21.dv',
- sweets: '7.1.0.q1 7.1.a.ec 7.1.q.1y 7.1.1j.qu 7.1.1q.s5 7.1.21.zj 7.1.2a.f5 6.1.2m.j1 7.2.31.fa 6.41.0.9e 7.3.2y.yi 7.24.34.re 7.9.1d.rs 7.u.1p.30 7.1k.1z.bg 7.2.2r.4m 7.2.2z.3e 7.ax.35.1f 7.2.9.f7 8.1.m.4x',
- monsters: '7.1.0.qt 7.1.g.2m 7.1.t.no 7.1.1d.xz 6.1.1l.47 8.1.1z.iw 7.3.2c.uq 7.1.2q.ac 8.c.30.2k 7.3.9.4 7.3o.f.2n 7.2.q.v0 7.2.15.lf 8.4.1c.of 7.e.1k.7p 8.2.1r.8 7.e.1y.7h 7.x.28.am 7.2x.2g.vv 8.g.1b.b9',
- weather: '6.2.0.5q 7.2.c.fe 7.1.q.3l 8.1.12.6i 7.1.1b.bt 7.1.1o.jc 7.1.1v.ee 7.1.2g.st 7.1.2r.yq 7.b4.30.4i 7.1.n.a1 7.32.z.2m 7.f.1m.b0 7.w.1u.jz 7.2.26.jr 7.7n.2f.6l 6.2v.2r.ao 6.3b.2x.sr 7.e.f.gm 7.3.m.jj',
- sports: '6.1.0.4s 7.1.6.pg 7.1.k.z0 7.1.12.pj 7.1.19.ab 8.1.23.km 7.1.2d.fo 6.2.2k.i4 8.7.3a.fo 7.9.5.wt 7.j.b.yp 7.1.t.rq 7.1x.z.6x 7.g.18.en 6.6.1h.lj 7.1.1o.op 7.8.1z.xd 7.3z.2b.jx 6.u.2l.cg 8.1.2t.9h',
- robots: '6.1.0.6j 7.1.e.83 7.1.r.hn 7.1.11.ws 7.2.1e.dn 7.1.1z.6 7.1.26.y 7.1.2e.y2 7.1.2m.l5 7.2.2w.14 7.1.34.t4 7.4.3b.ob 6.3a.0.nx 7.6.d.ev 7.54.n.cr 7.2.y.qe 7.y.13.k7 6.7.1a.84 7.3.1n.fb 8.5.1u.dq',
- birds: '6.1.0.kj 7.1.8.22 6.1.1x.m0 8.1.2m.gs 6.33.32.oh 8.1.w.dm 7.1.15.8x 6.2.1f.74 7.r.1u.by 7.9.25.ov 8.1.2f.2d 7.1o.2l.h7 7.2.2w.sz 6.3.35.mr 6.3.3f.2k 7.6.b.ll 7.42.l.p4 7.1u.1e.70 7.k.1p.4b 7.3.22.lq',
- safari: '6.1.0.gy 7.2.b.hy 7.1.r.60 7.1.10.yt 7.1.18.pm 7.1.1j.n9 7.1.1r.u 7.2.1z.mw 7.1.2c.fj 7.2.2k.z7 7.3.0.1 7.23.9.oc 7.a.j.j8 8.5f.r.fu 6.6.1x.9 8.42.28.uf 7.3.2p.2n 7.a.2z.ap 6.6t.37.kv 7.6m.9.xn',
- breakfast: '6.1.0.oo 7.1.e.y2 7.1.s.2v 7.1.1s.lb 7.1.20.3t 8.1.2g.1t 7.1.2n.fj 7.1.2x.e2 7.1.37.o 7.4.5.f0 7.b.b.dw 7.3j.o.7q 7.6.z.fg 7.1.17.d8 7.1.1c.tz 7.2.1n.9c 7.8.1u.ho 7.2k.23.ny 6.t.2e.sy 8.5.2u.oc',
- pizza: '7.1.0.p1 7.1.1a.76 7.1.1k.cd 8.1.2k.hu 7.5i.2w.r6 7.3.1.be 7.9.b.5n 7.1.k.o2 8.1.t.0 7.1.14.r 7.o.1a.9w 8.8k.1j.2c 7.1.1t.ac 7.1.25.62 7.14.2e.4s 7.2.2t.s5 7.1.32.dh 7.f.8.l0 7.2.g.66 7.n.r.u4',
- school: '7.1.0.zo 7.1.v.6o 7.1.2k.9e 7.1.2z.ru 7.3i.37.s7 7.1.f.tv 7.u.m.c5 7.44.s.ff 8.1.15.en 7.1.1i.de 7.1.1p.my 7.5.1x.ix 7.51.28.ih 7.4.2i.qj 7.4.2u.vs 7.q.32.7o 7.b.a.pn 6.68.l.1x 7.3a.1d.fu 8.2.1l.re',
- science: '6.1.0.37 7.1.16.9f 7.1.1p.6j 7.1.24.wt 7.1.2f.nw 7.1.2o.8v 7.1.30.ye 6.3.38.kf 8.3.7.gl 7.1.e.tk 6.a.m.zx 8.4k.z.9w 7.17.1d.z7 7.9g.1k.mc 7.3.1w.db 7.5.23.uv 7.x.2b.9y 7.1n.2j.m8 7.9.2u.op 7.2.32.s9',
- pirates: '6.1.0.8u 6.2.e.rw 7.1.1j.yl 7.1.1x.w7 7.1.24.p1 7.1.2n.5f 7.2.2z.2 6.u.38.77 7.4.d.py 7.9e.k.is 8.1.10.ri 7.7.18.ab 7.q.1h.53 6.20.1r.b2 6.9j.22.4o 7.87.2l.e8 7.1g.2z.1r 7.3.3e.6t 6.5m.8.2y 7.h.v.dr',
- camping: '7.1.0.xp 7.1.3w.y4 7.j.43.oy 8.2.b.z2 7.1.l.bh 8.1.10.tc 7.1.1l.8o 7.1.1v.ji 8.1.2a.80 7.1.2i.b7 7.1.2p.8c 8.3.34.t9 7.2.3h.h9 8.y.3r.br 7.q.41.4f 7.4s.4.ce 7.1s.x.4p 7.4y.1b.g4 7.41.1r.me 8.4.25.9u',
- beach: '7.2.0.ps 7.1.1n.n4 7.1.1z.jn 8.1.2i.ix 7.1.2t.ae 8.3m.35.6q 8.7g.3.hz 7.8.e.b3 8.3h.1e.xd 8.65.1r.9p 8.u.27.a3 7.9p.2h.5l 7.15.32.z3 8.4.s.ni 8.6.12.cl 8.3.1c.kw 7.3.1o.k9 8.49.1w.8k 7.4.27.19 8.n.2g.iu',
- doctors: '7.3.0.72 7.1.g.z4 7.1.s.wz 8.1.21.q8 7.2.2c.bz 8.r.2z.xy 7.3.3.ja 8.b.c.ht 8.2.n.gk 7.6.x.rl 7.1.13.2g 8.5v.1t.59 7.6z.28.gb 8.18.2r.1j 7.1.2z.bl 8.1x.h.gl 7.s.t.j0 7.1.1d.md 8.f.1q.4i 8.2.22.5f',
- forest: '7.1.0.qi 7.1.o.t3 7.1.11.dw 8.1.2y.ea 7.3.37.dc 8.1.3g.7s 7.1.4.al 7.2.c.6q 8.13.l.kn 7.5q.v.v4 7.3.16.99 8.1.1h.k0 7.1.1w.mc 7.1.29.xf 7.2.2j.yk 7.5r.2u.2a 7.e.34.vk 8.3h.3f.ly 7.2n.7.yj 8.9m.k.r9',
- polar: '7.1.0.rk 7.1.b.at 7.1.k.oi 8.1.1i.om 7.1.1r.76 8.1.27.8w 7.1.2h.pw 8.1.2p.k5 8.a.33.an 7.1.8.h0 8.72.f.c 8.1.v.db 7.2a.1b.ie 8.1x.22.pr 8.14.2g.31 7.7.2v.bv 7.r.33.y9 7.3x.8.w4 7.1y.i.4r 8.h.t.lx',
- snacks: '7.1.0.3a 7.2.2q.mv 7.2.36.zx 8.2.a.o9 7.1.19.mn 8.1.1i.vf 8.1.1w.np 7.1.2b.o 8.2w.2n.xm 7.3.31.mc 8.8j.0.zq 8.1.p.ip 7.1.y.ny 8.6.16.8s 8.k.1e.eg 8.8.1o.oj 7.1.27.8o 7.q.2i.lb 8.3s.30.18 8.57.1.9c',
- lunch: '7.1.0.hy 7.1.b.kt 7.1.n.s2 8.1.2i.1i 7.1.2z.rs 8.3.38.lf 7.1.2.ce 7.z.a.ke 8.1.z.e8 7.1.1x.s9 8.2.28.6g 8.8.2h.sb 7.2h.2r.p4 7.55.y.2e 7.2.19.w2 7.1c.1i.u4 7.1.1r.w1 7.39.22.g2 7.y.2f.2n 8.4b.2q.td',
- castles: '7.1.0.ip 7.1.d.sg 7.1.o.kr 8.1.1a.um 7.1.1m.sc 8.2.1v.k 7.1.23.jf 7.1.29.hs 8.1.2j.t0 7.6z.2s.vy 7.c.36.j2 7.4.b.xx 7.40.k.j2 8.1.s.n0 8.o.13.1d 7.15.1d.ji 7.3.1l.hg 7.l.1s.wu 7.ai.22.j5 8.1.2g.vb',
- dragons: '7.1.0.s 7.1.l.t3 7.1.21.oy 8.1.2d.l0 7.1.2p.ho 8.r.2w.3x 7.45.0.xv 8.5.9.tn 8.5.1p.l2 7.g.20.78 8.2.28.2a 8.8.2j.54 7.3.2r.3s 8.5.2y.1r 8.2x.5.ol 7.5k.f.fn 7.1.y.2w 7.x.1a.gz 7.o.1j.3 8.5.1z.tw',
- fairytales: '7.1.0.g2 7.1.2v.yg 7.3h.37.h5 8.10.b.dh 7.1.k.xi 8.1.s.f1 7.2.17.32 7.3.2g.ae 8.1.34.tz 7.1.5.4r 8.9b.b.kc 8.14.o.qr 7.ah.12.ec 8.1.1o.x0 8.9y.2b.4y 8.2c.2m.xs 7.w.2w.vk 8.1z.37.wh 8.a3.a.cf 8.9.m.7o',
- art: '7.2.0.71 7.1.e.gg 7.4.p.qv 8.1.18.ax 7.2.1m.98 8.1.1u.bd 7.b.24.gr 7.1.2j.ha 8.6.33.bs 7.4.5.6f 7.77.b.ea 7.q.n.f2 7.3.11.kl 8.2.18.36 7.av.1g.ef 8.21.29.xy 7.7d.2h.g4 8.k.2y.o2 7.6.4.8x 8.k.c.6n',
- math: '7.1.0.2s 7.1.1l.tx 7.1.1w.u2 8.1.29.s7 7.1.2h.3w 8.1.2s.hd 7.1.32.j1 7.1z.3a.9u 8.w.a.zw 8.1.i.7m 7.p.s.n8 8.2.11.y6 7.1.18.9i 8.3h.1h.gz 7.8e.1r.7c 8.2.25.tg 7.c.2e.es 8.2.2r.qd 8.8.31.xw 8.8.0.pj',
- cars: '7.2.0.e 7.1.m.lk 7.2.t.b8 8.1.19.3z 7.1.1s.2i 8.1.1z.7f 7.1.2h.s5 8.1.2t.2k 7.7.34.h 7.6.1.4a 8.7.b.rj 7.ah.h.pt 7.55.16.1h 7.6.1j.4i 7.9p.1u.jm 7.q.24.gw 7.3.2d.39 7.31.2m.4 8.3.31.7v 7.3r.3b.a2',
- reptiles: '7.1.0.ap 7.2.2d.ti 7.1.2o.s9 8.6.35.o9 7.86.2.na 7.1x.e.ch 7.1.p.hf 7.1.y.pq 8.5.1f.lr 7.2.1t.ae 7.48.26.c5 8.1z.2k.va 7.i.2x.6x 7.c.34.wb 7.3o.1.l9 8.44.f.ri 7.45.1d.qt 7.ay.23.bm 7.9n.22.ox 8.1.2x.mi',
- burgers: '7.1.0.8p 7.1.c.it 7.1.m.fh 8.1.13.nz 7.1.1f.6z 8.2.1n.8z 7.1.24.ov 8.1.2f.18 7.7.31.ze 7.c.a.49 7.3h.g.dn 7.j.z.s5 7.7.16.vp 8.1.1d.jq 8.3a.1m.hi 8.1q.1x.xj 7.w.2a.93 7.4.2p.ky 8.86.2y.p9 7.7.7.fe',
- cats: '7.1.0.8y 7.1.o.tp 7.1.13.wl 8.1.1n.ww 7.1.1y.n4 8.1.2c.gy 7.2.2l.59 7.1.2s.co 8.3o.3e.3x 7.d.a.um 7.7z.i.9g 7.3i.x.u8 7.c.1c.lc 7.3p.1k.90 7.49.1t.op 7.2c.25.vm 7.s.2j.pl 7.1.2r.py 7.7f.2z.py 8.5k.3a.vp',
- wizards: '7.1.0.8o 7.1.8.r2 7.1.k.a9 8.1.t.zt 7.1.17.gb 8.1.1p.8u 8.1.1w.ba 8.1.24.1p 8.1.2g.8u 8.1.2r.b7 8.2.32.mx 8.1r.7.xm 7.2u.j.td 8.1p.15.ru 7.3.1i.r4 7.7f.1r.hn 7.36.1z.om 8.7i.28.h5 7.1s.2n.kb 8.e.2x.a0',
- bugs2: '7.1.0.hh 7.1.a.by 7.2.x.rv 8.1.1g.gr 7.1.1u.ll 8.1.2n.gj 7.87.2z.c3 8.10.8.kl 7.4.m.vj 7.3.u.uu 7.q.14.1b 7.2.1g.gp 7.6y.1o.ww 8.6.24.a4 7.1.2f.h1 8.14.2p.8z 7.1.32.c3 7.a.6.e4 8.2h.l.rx 8.7.v.th',
- farm2: '7.1.0.2j 7.2.c.so 7.1.k.4o 8.1.v.dl 7.1.1b.k5 8.1.1u.fn 7.1.26.oc 7.1.2f.6o 8.3.32.8n 7.4.0.cd 7.1e.8.w3 7.1j.r.w6 7.2.17.66 8.1z.1f.cy 7.39.1s.u8 8.2.24.dc 7.10.2p.me 7.a4.2y.wp 7.32.3c.30 8.2.8.n4',
- instruments: '7.2.0.cm 7.1.o.us 7.1.z.pj 8.2.1f.kc 7.1.1p.h1 8.1.2a.dn 7.1.2k.6f 7.1.2w.4p 7.2w.36.jn 7.t.b.g2 7.3.m.90 8.4b.17.hj 7.a.1n.8x 7.u.1y.cs 7.6.28.cc 7.8.2h.55 7.24.2t.6w 7.39.39.2e 7.35.14.mi 8.c.1k.1i',
- dance: '8.1.0.5x 8.1.n.x9 8.1.11.xb 9.1.1u.yf 8.4.27.e0 9.1.2v.j0 8.6u.39.90 8.48.8.7k 8.2.m.zj 8.p.z.b7 9.q.1e.oc 8.u.1o.bj 8.2v.1y.ms 8.z.2l.xt 8.v.2u.ef 8.2x.38.h4 8.6.4.41 8.14.g.eg 9.2d.x.lf 9.4.1i.yc',
- books: '8.1.0.lf 8.1.g.3o 8.1.t.tu 9.1.1a.u2 8.6.1p.qp 9.86.2u.1x 8.66.1.eo 8.ao.18.n 9.7.1m.v0 8.16.1x.6k 8.7.28.am 8.3v.2o.1k 8.3h.2y.zo 9.13.k.gj 8.5n.t.df 9.e.18.hy 8.l.1u.cy 8.d.28.r0 8.4.2k.6n 8.5p.2t.74',
- clothes: '8.5.0.q9 8.1.n.cd 8.2.12.pu 9.1.1r.mo 8.1.23.l5 9.1.2n.ms 8.2.32.wo 8.44.0.vi 9.1x.c.uq 8.1q.n.kx 9.9.z.bx 8.4d.18.qs 8.1o.1h.n 8.ap.1r.a9 8.k.23.42 8.2.2k.ke 8.55.2y.pe 8.9j.2.lr 8.58.f.rx 8.1.v.wu',
- restaurant: '8.1.0.c4 8.1.q.gq 8.1.1a.ez 9.2.1y.ln 8.1.2g.gv 9.1.2x.3p 8.a.3d.2w 8.74.1.uw 9.1o.d.v1 8.a.p.13 9.86.10.4a 9.5.1l.kv 8.13.1x.y4 9.c.2d.v0 9.13.2o.56 9.15.3a.i4 8.5e.0.3n 9.2x.b.jq 9.s.l.dd 9.h.x.fy',
- dogs: '8.h.0.oc 8.1.s.dp 8.1.1z.ew 9.1.2d.37 8.a.2t.8s 9.2p.n.x8 8.1.17.84 8.1.1g.9k 8.15.1t.dx 8.2.25.f5 8.2n.2f.mo 8.2.2r.5b 8.3.32.53 8.5q.b.k2 8.2x.t.j3 8.84.16.j1 8.28.1h.tg 8.3a.1t.vq 8.18.26.1m 9.q.2h.12',
- cheese: '8.1.0.u3 8.1.e.rs 8.1.2c.qf 8.2.2u.ji 8.y.36.fk 9.3s.a.u4 8.1.x.1a 8.1.15.86 8.1.1j.ux 8.1.1u.r9 8.u.23.r8 9.3y.2e.dp 8.9f.2p.m1 9.5k.31.pt 8.1x.4.1i 8.8q.d.dp 8.1o.t.pl 8.i.12.ng 9.5.1d.i9 8.s.1q.xv',
- cowboys: '8.1.0.uf 8.1.i.34 8.1.10.i1 8.1.1k.v7 8.2.22.y9 8.1.2e.v3 8.1.2z.1n 8.2k.36.sf 8.21.y.gd 8.39.1j.wf 9.2u.1u.d2 8.32.2d.v4 8.27.2t.qk 8.3v.0.7 8.9y.b.r8 8.4.p.bu 8.2n.11.3v 8.2x.1c.i 8.1.1l.jq 9.1.1w.56',
- teachers: '8.7.0.74 8.1.h.ea 8.1.1a.yf 9.1.2c.n2 8.7.2o.ux 8.27.2y.js 8.5f.2.ab 8.91.d.hk 9.4p.10.sc 8.39.1b.38 8.s.1j.fw 9.e.1t.sd 8.22.24.1e 8.6.2f.q9 8.7.2s.5y 8.62.31.yp 8.10.y.d5 8.54.18.x9 9.3y.1l.5w 9.28.1w.zy',
- videogames: '8.1.0.5s 8.2.9.ag 8.2.1a.ys 8.1.1u.86 8.1.24.9 9.1.2j.i5 8.1.2w.eq 8.1.39.qe 9.2d.0.vn 8.j.c.mq 9.1.p.5y 9.1s.15.6h 8.7v.1g.ba 8.6e.22.ko 8.84.2h.et 9.6y.2u.4r 8.5.38.hn 8.n.3j.up 8.j.a.rw 8.2.o.mp',
- toys: '8.1.0.dg 8.1.d.ks 8.1.m.2l 8.1.11.fw 8.1.1f.u5 8.1.1w.h5 8.1.2c.3e 8.1.2m.q5 9.9.31.4i 8.5.2.l3 8.29.b.73 8.q.1b.he 8.8q.1t.s4 8.1p.28.m8 8.6q.2j.rj 8.e.2z.8i 8.5s.38.j3 8.4h.8.xk 8.8b.x.t4 8.5j.1s.kg',
- space2: '8.1.0.4 8.1.r.lj 8.1.15.ob 8.1.1l.yc 8.1.1t.64 9.1.2b.w7 8.2.2p.6 8.1m.2.1b 9.a.i.rl 8.5.s.e5 8.1e.11.us 9.1s.1g.ce 8.4e.1p.9g 9.14.24.69 9.1a.2l.8u 9.n.2v.zt 8.3.6.v 8.c.f.uo 9.2.q.i8 8.6.10.4r',
- words: '8.1.0.y6 8.2.1t.um 8.1.2h.n2 9.q.2z.4e 8.q.d.ux 8.1h.n.v6 8.1.z.91 8.i.17.85 8.9k.1l.va 8.6.24.68 8.4p.2e.x2 8.6o.2x.v7 8.2m.0.tu 8.6k.9.kq 8.a.r.2v 8.o.10.ec 8.28.1e.mb 8.74.1q.p8 8.o.23.4r 9.4.2d.wi',
- history: '8.2.0.am 8.1.q.zf 8.1.23.bs 8.1.2j.78 8.2.33.5a 9.q.0.o0 8.1.9.l1 8.1x.k.m6 9.1.19.sz 8.2.1k.es 9.3j.1z.gn 8.1s.29.aj 8.1g.2j.31 8.2g.2s.uu 8.13.32.q9 8.5h.3c.q 8.6.c.x0 8.1x.o.qb 8.b.y.rx 9.1x.18.rl',
- time: '8.1.0.oq 8.1.y.dw 8.1.1f.t4 9.1.1u.m0 8.a.2a.mi 8.z.35.7a 8.2.b.n3 8.5.k.xs 8.g.x.pk 8.1s.17.lr 8.2h.1p.9w 9.3y.24.l0 8.1e.2f.i7 9.u.2s.9k 8.2x.32.3n 8.1p.5.pv 8.5.g.ca 8.72.q.t4 8.6k.12.yw 9.u.1k.dk',
- phones: '8.6.0.jp 8.1.g.np 8.1.r.b7 8.1.19.2z 8.1.1h.ni 8.1.1v.hd 8.1.26.tn 8.2.2h.b0 9.2.2z.l2 8.3v.0.s 8.ah.a.85 9.q.q.2s 8.7g.12.na 9.4.1t.z0 8.41.25.m8 8.9m.2g.25 8.q.34.m2 8.1g.0.93 9.4u.a.58 8.s.m.kl',
- body: '8.1.0.1r 8.1.h.o 8.2.u.xp 9.1.1c.op 8.1.1r.m7 9.3.24.tq 8.1.2i.6s 8.1.2y.f0 9.28.3b.dw 8.2c.5.zn 8.16.e.gd 9.9j.s.t0 8.4h.18.5l 8.9w.1n.is 8.2.1x.nf 8.6e.28.c5 8.37.2j.1a 8.2.2w.pn 8.2m.38.54 8.b.2.yh',
- circus: '8.2.0.cb 8.1.p.f5 8.1.2h.rh 9.16.32.rz 8.12.3.nx 9.q.f.bg 8.8q.q.x3 8.55.13.w0 9.2.1h.8r 8.1.1s.5i 9.3.1z.oc 9.3.2f.q3 8.3.2p.92 9.u.2z.x4 9.37.0.c8 9.3y.d.lt 8.9y.o.em 8.55.10.q1 8.g.1d.32 9.86.2e.rn',
- money: '8.8.0.2l 8.4.p.55 8.1.2m.1a 9.6e.2z.b1 8.6.9.11 9.5n.j.sz 8.2.v.8n 8.s.14.nf 8.2.1g.by 8.1.1q.n1 8.2.24.gs 9.9y.2i.gn 8.z.2u.kw 8.57.33.6o 8.60.d.3c 8.2g.q.hm 8.2d.13.gi 8.1s.1b.rb 8.30.1o.9g 8.1s.22.qj',
- jobs: '8.1.0.ss 8.1.p.hf 8.2.1j.j9 9.1.1u.4s 8.1.25.o3 9.3.2h.qj 8.6d.2v.my 8.9a.i.ae 9.x.y.i9 8.2.19.tj 9.8.1h.a9 8.h.1q.4r 8.28.21.2a 8.1j.2b.5p 8.e.2m.yf 8.9a.2x.3r 8.13.c.fb 8.1.k.ll 8.5.u.p4 8.1a.14.gs',
- riddles1: '8.1.0.yp 8.1.q.6s 8.5.14.8z 8.9.1o.7t 8.1.26.1y 8.1.2t.v9 8.6.3d.w0 8.1w.8.z2 8.7d.j.vy 8.39.1m.8i 8.2w.2s.pp 8.b3.37.jb 8.9i.22.ua 8.1o.2i.wb 8.49.1m.79 8.8v.1w.ak 8.7i.26.ms 8.1.2h.d 8.4h.2s.o2 8.3e.37.z3',
- riddles2: '8.1.0.zi 8.1.1g.d1 8.1.34.s1 9.18.0.lv 8.9y.e.np 8.4.q.d1 8.5.z.r0 8.3f.1c.qr 8.2.1s.u7 8.5.25.ve 8.3v.2v.ry 8.4s.3o.rs 8.4p.l.9i 8.4u.w.po 8.6e.18.zr 8.9r.3j.cl 8.b.d.b8 8.a6.o.xc 8.a1.z.63 8.8k.1t.j7',
- bears: '8.1.0.4w 8.1.o.hj 8.2.1k.w4 9.1.1y.bh 8.2.2d.ly 9.2n.i.rm 8.6.t.r3 8.2h.12.lj 9.1s.1g.rs 8.5.1s.2n 9.q.20.p3 9.6m.2b.bb 8.q.2o.37 9.n.2z.k6 8.2n.4.q1 9.a9.g.xq 8.2.y.j5 8.6e.1a.9q 8.5s.1q.jg 9.1s.23.28',
- fishing: '8.1.0.ag 8.1.q.57 8.1.1j.b5 9.1.1y.7y 8.1.2e.2h 9.9.2u.j1 8.29.37.g0 8.1p.2.yw 9.9f.d.zw 8.5.t.h5 8.4u.13.hm 8.1s.1e.b1 8.6f.1r.ex 8.7t.27.h0 8.l.2i.hv 8.39.2t.mr 8.3d.36.kb 8.1p.2.ng 8.i.b.fg 9.4.m.ak',
- rescue: '8.1.0.yw 8.1.e.u 8.1.1f.c4 9.2.1s.vf 8.1.26.xn 9.1.2l.b9 8.2.2w.vy 8.9y.36.k5 9.c.d.pk 8.2w.q.s4 8.n.10.vt 9.2d.1d.hz 8.1x.1o.oe 8.4h.1w.t8 8.2m.2h.h3 9.u.2u.pl 8.8.34.bw 8.3f.d.va 8.s.q.rv 9.c.13.d',
- builders: '8.1.0.nq 8.1.c.ku 8.1.s.2s 9.1.1e.ga 8.2.1q.s4 9.42.33.y5 8.a.7.9h 8.22.m.9j 9.6e.13.cp 8.9f.1g.6y 8.8m.21.l0 9.1.2b.9t 8.3y.2t.8r 9.e.37.6f 8.4h.6.bm 8.4e.k.31 8.2.u.ru 8.al.15.pg 8.7f.1g.1l 9.6e.1s.wz',
- rocks: '9.2.0.rg 8.2.j.4o 8.1.15.wk 9.1.1i.va 9.1.1v.1k 9.1.2l.op 9.1.35.h1 8.16.3k.1a 8.2m.2.ti 9.2i.g.vk 9.56.10.nb 8.7b.1f.79 9.7n.1s.xj 8.40.2g.p9 8.3v.2t.tp 9.16.37.po 8.2y.3l.6p 9.a2.1.d6 9.an.w.sm 9.t.1g.ut',
- nightanimals: '9.2.0.vv 9.1.r.lb 9.3.1e.sf 9.1.1z.n0 8.1.2i.2c 9.86.36.ei 9.1.8.rd 9.5k.l.6a 9.s.10.xd 9.ai.1c.g7 9.4g.1r.sl a.8.25.26 8.40.2k.j0 9.d.2x.p3 8.1w.38.bd 9.19.9.1y 9.s.n.t3 8.8l.1v.im 8.an.2d.c4 9.4q.2w.u7',
- olympics: '8.1.0.31 8.3.k.2h 9.1.17.x5 9.1.1k.in 9.1.21.x 9.1.2q.qv 9.2k.33.xf 9.18.0.oo 9.b4.g.mh 9.t.10.7h 9.2x.1c.t2 9.2k.1n.gk 8.2q.1y.o5 9.f.2e.a4 9.a5.2t.vx 9.86.38.3c 9.4h.6.gm 9.2v.i.h8 9.2x.12.c8 9.2k.1e.5b',
- christmas: '8.1.0.pv 8.1.j.2k 8.2.1c.gy 9.1.1r.cr 9.1.2h.hw 9.1.2u.l8 9.86.3d.bj 9.2o.8.7t 9.1n.l.1k 9.10.16.ru 9.i.24.fm 8.17.2g.yo 8.57.2q.vi 8.q.3a.jx 9.25.6.b9 9.h.u.80 9.1y.19.ar 9.2x.1p.46 9.d.25.er 9.6.2h.of',
- halloween: '8.2.0.dd 9.1.15.vh 9.e.1q.3o 9.1.29.ys 8.g.2k.39 8.32.31.gs 8.2i.7.70 9.r.l.vy 8.2i.x.hm 9.1h.19.iu 9.9v.1p.gr 9.13.25.7p 9.13.2j.af 8.22.2v.li 8.14.0.rl 9.3.i.n5 9.6k.w.ki 9.f.1c.fl 9.q.1p.ce 9.9a.27.1v',
- birthdays: '8.1.0.8p 9.1.m.zq 9.1.15.87 a.2.1x.j7 9.1.2h.a2 9.1.30.ag 9.4.3d.7z 8.9l.3t.ys 9.2x.k.cf 9.9n.w.lj a.q.19.l1 8.1z.1l.u6 9.77.1y.21 8.1h.2f.8b 9.2h.2u.dk 9.a.36.bj 8.3s.3i.cg 9.u.f.gu 9.5.u.9m 9.5k.18.jg',
- easter: '9.1m.0.2u 8.1.m.na 9.2.y.vc 9.1.1k.pu 9.2.1w.ul 9.3.28.p0 9.1.2n.r6 8.4.30.v4 9.s.3f.43 9.8.c.s4 9.6z.m.aa 9.1k.10.nf 9.5h.1g.9d 8.u.1s.p3 8.3s.2m.tl 9.66.2y.bu 8.23.3c.cc 9.i.b.f1 9.52.n.2d 9.5k.1b.qw',
- riddles3: '8.2.0.o2 8.1g.3b.18 8.6s.40.9z 9.1p.f.od 8.13.s.cg 9.1.15.jq 8.4.1i.97 9.5k.30.rj 8.2p.3d.j0 8.1o.3r.z3 8.7y.43.t3 8.86.2y.br 8.72.3c.q1 9.37.12.aq 9.a7.1h.5b 9.2.1y.k6 8.g.2g.re 8.5h.2t.46 8.21.38.ou 8.9w.41.gm',
- home: '9.1.0.p5 9.1.l.fj 9.2.v.r2 9.2.1n.ya 8.1.21.dq 9.1.2o.ge 9.q.3c.kv 9.a7.4.pe 9.c.f.in 9.2j.q.2f 9.2x.10.li 9.6.1b.vw 9.1h.1n.mn 9.w.2f.5q 9.4c.2s.jq 9.2.37.cv 9.9o.0.ss 9.aa.d.bd 9.7y.q.k8 9.a4.1a.tk',
- bedtime: '9.1.0.wg 9.2.h.77 9.2m.19.so 9.1.1r.7z 9.1.2c.zi 9.8.32.d2 9.5w.0.53 9.3v.f.84 9.1p.16.8s 9.s.1k.t3 8.9v.1u.wk 9.4h.2u.ox 9.2m.37.n0 9.2.c.kp 8.35.o.hl 9.5j.13.zo 9.1g.1g.sw 9.42.1s.be 9.c.2a.wq 9.1y.2l.3b',
- bath: '8.2.0.4y 9.3.j.dk 8.1.1q.1f 9.2.22.ky 9.1.2h.sb 9.4.30.xe 9.1v.3c.vu 9.2m.c.ue 9.5j.r.pg 9.1.14.k1 8.1i.1j.jh 9.2k.1t.ab 8.8t.24.6x 9.2i.2h.al 8.2k.2z.3d 9.6.0.1b 9.q.e.iq 8.3d.q.d3 9.86.1g.kl 9.q.1q.e6',
- detectives: '9.1.0.uh 8.1.i.yt 8.7u.2w.xp 9.aa.f.nr 8.82.v.hd 9.1.1i.tp 9.1.1u.vk 8.7.28.mq 9.3.1b.g1 9.86.1m.e8 9.4u.21.6u 9.s.2l.bg 9.1c.2y.94 9.5.2.s3 9.4e.c.gq 9.u.u.6d 9.2.13.ku 9.5k.1e.fu 9.an.1y.se 9.15.2a.g1',
- mice: '9.2.0.dj 8.1.v.1t 9.3.1d.ko 9.1.1w.7i 8.1.2b.7u 9.1.35.t 9.3s.3p.xc 9.4u.c.43 9.2.t.wv 9.6a.18.tt 8.5.1j.uh 9.5k.1w.om 9.42.29.ow 9.9.2s.1r 9.3v.35.ft 8.3t.3g.9c 8.35.5.2g 9.ax.h.no 8.j.1b.kc 9.3.1m.zu',
- trains: '8.2.0.aa 8.1.12.w0 9.1.1i.te 9.1.28.jr 8.4.2s.es 9.3.3c.xs 9.2.8.hn 8.86.i.4n 9.u.u.rh 9.2.16.sh 9.3s.1i.r2 9.l.1y.j7 8.n.2a.p7 9.q.2n.wy 9.h.2x.id 9.9r.38.go 9.f.3.p5 9.7n.e.5y 9.q.q.98 a.2k.13.hd',
- family: '8.1.0.g0 9.2.2z.v8 9.23.3g.yy 9.a.7.zx 9.2m.i.te 9.5k.w.ho 9.1.16.hg 8.n.1f.e8 9.9f.2x.2h 9.z.39.jm a.13.3n.h3 9.g.c.yj 8.q.n.gw 9.q.10.c4 9.2m.1a.98 9.p.1p.fy 9.1x.22.re 9.1.2c.xa 9.3h.2t.p5 9.24.37.jt',
- zoo: '8.1.0.m2 9.1.12.gl 9.2.1s.bg 9.3v.3l.ci 9.2n.6.jt 9.2.m.56 9.13.10.nd 8.91.1i.rb 9.3h.2g.ml 9.1.2r.rf 9.2c.33.ko a.9.3g.8i 9.2b.4.m6 9.1.l.sa 8.aw.v.pi 9.32.1c.e4 8.57.26.m9 9.2t.2h.p5 9.1g.2v.5y 9.q.38.2o',
- monsters2: '8.1.0.yc 9.1.e.7i 9.1.w.an 9.2.1l.r3 8.1.23.o4 9.1.3b.30 9.2.3u.vl 9.5k.0.ph 9.5k.c.vt 9.51.p.yk a.5k.z.78 8.18.1d.3w 9.1a.1o.47 8.5.22.5a 8.8g.2e.aq 8.2.2q.lm 9.80.32.rk 8.1y.3o.f2 8.11.3z.f6 9.o.0.i1',
- riddles4: '8.h.0.qp 8.2.n.8w 8.2.1f.mf 9.1.20.qi 8.1.2z.6e 8.2.40.27 8.1p.0.r 9.5n.f.kk 8.91.1b.8q 8.1e.1u.ih 9.2.27.ep 9.36.2m.dn 8.3c.3s.is 9.3h.46.ir 8.1n.4.ez 8.5a.j.hs 8.86.15.a5 8.7y.1n.2x 8.1p.1z.cp 9.y.37.jm',
- sports2: '8.1.0.pr 9.1.1k.9d 9.5.23.rb 9.1.3w.6y 9.5.4c.uu 9.2.0.5x 9.3b.a.5v 8.4n.m.r5 9.1.y.me 9.7y.1c.xg 8.2.1o.dm 9.24.21.av 9.1.2t.uz 8.4.39.rq 8.5k.3p.46 8.am.42.o9 8.57.4g.ws 9.5j.0.q3 9.2s.c.yj 9.9g.s.c1',
- weather2: '8.1.0.n 8.1.10.l6 9.1.2b.rc a.1.2p.9i 9.1.39.nu 9.2.3r.tb 9.54.48.n6 9.82.i.rj 8.8v.x.rl 8.14.1f.pc 9.7.1s.sx 9.51.2a.vg 9.2.2z.3u 9.2o.3c.7g 8.13.3o.b5 9.1n.3y.qy 8.7d.m.20 9.w.1b.l1 9.3.1r.pj 9.55.27.cx',
- doctors2: '8.1.0.9n 9.2.1x.lk 9.1.2j.js 9.2.35.6q 9.1.3l.qj 9.1.46.m3 9.aa.0.k7 8.53.c.iu 9.1.n.85 9.5.11.uf 9.1o.1c.dq 9.4t.1o.j6 9.32.2b.yb 9.5s.2m.6r 9.2k.30.j6 a.1f.3g.vn 9.u.3v.gy 9.7w.46.cy 9.13.0.du 9.1.9.7m',
- birds2: '8.1.0.6s 8.1.k.dc 8.1.17.2k 9.1.1y.7m 9.2.2i.qf 9.2.3h.fr 9.1.3z.38 9.j.4c.23 9.u.a.m5 9.q.l.1g 9.2p.x.vb 9.1p.1c.nm 8.15.1s.wl 9.6.2h.g0 8.5o.2v.jb 8.60.3e.xg 9.6i.3w.5p 8.86.49.xk 9.2i.9.t2 9.7h.m.i7',
- oceananimals: '9.2.0.v6 9.1.p.e7 9.2.2h.c 9.f.2y.3v 8.7j.0.54 9.2x.h.4m 9.20.s.qp 8.4f.16.g a.1.1j.dh 9.1.1x.eh 8.86.29.q8 9.6.2n.x6 9.4t.2y.zl 9.r.g.b 9.1o.16.3x 9.4q.1i.cf 9.7.1v.41 9.k.28.s 9.2.2r.i2 9.4.36.r8',
- jungle2: '9.2.0.4u 9.2.r.6 9.z.1c.br 9.1.22.f3 9.1.34.c6 9.1.3h.h7 9.9f.42.3u 9.22.q.qq 9.5k.19.5e 9.3g.1r.ug a.p.22.b6 8.5l.2e.qg 8.9w.2y.ok 9.o.3w.xf 8.2w.0.z9 8.6q.c.w3 9.7q.o.uw 9.23.14.ih 8.15.1k.r9 9.1k.1z.u2',
- foodfun: '9.2.0.4d 9.2.j.i5 9.1.19.yx 9.1.2c.rr 9.7.35.vx 9.10.3k.k0 9.86.e.o7 9.86.w.84 9.2.1a.z7 9.5.1n.co 9.8s.21.8 8.s.2e.yy 9.2h.2p.2o 8.4h.31.3l 9.24.3e.ti 8.7w.3.ok 9.w.f.6n 8.53.t.oe 9.3x.15.o8 9.2p.1m.t8',
- silly: '8.2.0.s4 9.z.1n.t 9.f.23.zu 9.1.2n.2f 9.1.36.44 9.2.3l.1i 9.5k.8.1s 9.2x.k.h3 9.1.10.ab 9.o.1e.m9 a.v.1p.ov 8.18.25.ck 9.8.2i.5w 8.8.2x.er 9.4p.38.lx 8.43.3m.dj 8.2.t.qy 9.5o.17.nb 8.1t.1m.mh 9.5k.20.u9',
- pets2: '9.7.0.r4 8.3.m.bt 8.1.1e.ys 9.1.3m.yi 8.5.44.s3 9.q.4l.fr 9.s.9.h9 8.4g.k.v4 9.3v.x.1a 9.23.1d.r7 9.5k.1t.kz a.1.26.uh 9.1.2s.wg 9.4.39.y1 8.86.3k.6 9.4r.3w.3k 8.m.4i.fq 9.1d.7.sp 9.13.j.mp 9.5n.11.ss',
- riddles5: '8.2.0.de 8.2.m.yh 8.2.1m.z4 9.1.27.q5 8.1.2t.px 9.2.36.3p 9.3.3m.se 9.2h.42.oe 8.9i.5.ca 8.2t.k.lk 8.u.z.gx 8.u.1b.d4 9.3y.26.jm 8.86.2r.yn 9.7d.3h.cn 8.i.40.ns 8.50.4.oy 8.8l.h.qa 9.2k.1s.uc 9.2o.27.xe',
- animalriddles: '8.2.0.92 8.1.m.q3 8.a.15.mr 9.z.2d.lh 8.c.2v.pb 9.2.3b.yd 9.2c.3r.wv 8.9o.d.9z 8.8.p.mu 8.66.13.7u 8.26.1s.ut 8.b3.2c.oi 8.3u.2v.nz 8.4h.k.me 8.4m.1o.r8 8.1o.24.w1 8.2k.2h.nz 9.21.2y.9b 8.2o.3f.bh 9.ah.3t.sh',
- riddles6: '9.ah.0.ij 9.1.h.2x 8.1.14.sj 9.1.2r.om 9.6.37.3p 9.2.3n.g4 9.2n.8.2e 8.72.l.or 9.4e.10.ho 9.7.1a.2 a.3s.1l.ah 9.1.22.m 9.3o.2e.8y 9.z.2t.gm 9.2.37.l0 9.4e.3l.pn 9.2j.5.j2 9.51.j.ce 9.60.y.xj 9.v.19.n2'
+ kitchen: '6.1.0.n3 6.1.7.mf 6.1.j.1d 6.1.p.v1 7.1.12.5 7.1.1b.74 7.1.1l.um 7.1.1t.dn 7.1.2f.eg 8.1.2m.ta 8.2p.0.j6 8.1.a.a1 8.11.h.6 8.9w.y.ab 8.s.1a.f3 8.4.1j.ap 9.5.1u.3n 9.q.27.8k 9.1g.2k.51 9.5n.0.a2',
+ garden: '6.1.0.c9 6.1.21.eg 6.1.2g.yg 6.1.h.av 7.1.1a.1g 7.1.1j.5f 7.f.1v.qz 7.3.27.2a 7.1f.2f.40 8.2k.2o.8e 7.1.7.ev 8.8.g.oe 8.1.r.rh 8.9y.15.tj 8.3q.1i.hy 9.1x.1w.zs 8.1t.28.9o 9.u.2l.6n 8.53.5.ql 8.86.13.n6',
+ ocean: '6.1.0.z1 6.2.t.zr 6.1.1a.q0 6.1.1z.1k 7.h.2e.we 7.1.2.2z 7.1.a.is 7.4.l.8n 7.6e.s.h3 8.12.11.l2 8.1.1m.8e 8.4.1u.8 8.7m.22.u4 8.1s.2d.fh 8.72.2.bl 9.1s.i.95 9.b3.x.49 9.9o.1i.te 9.5o.28.jx 9.s.2.fp',
+ music: '6.1.0.tv 6.1.l.31 6.1.v.tu 6.1.14.4s 7.1.1e.g5 7.1.1t.c 7.1.21.yz 7.2.2f.kw 7.b.2n.xj 8.1.8.1j 7.1.i.xj 8.5.o.q2 8.j.w.3m 8.5s.1d.1k 8.2h.1q.55 9.28.27.wv 8.8s.2m.bw 9.5n.9.1u 8.7h.l.bt 8.2.11.k2',
+ travel: '6.1.0.jf 6.1.s.71 6.1.15.hv 6.1.1d.ku 7.1.1n.8r 7.1.20.xm 7.3.2c.ay 7.1.g.xk 7.b.n.om 8.10.10.1x 7.2.1b.bx 8.n.1l.jr 8.91.1w.pd 8.n.29.cs 8.3a.2l.6k 8.1.7.f8 8.38.f.y0 9.1.q.fl 9.6s.14.qc 9.2x.1i.49',
+ winter: '6.1.0.8i 6.1.2b.40 6.a5.2j.6z 6.1.b.76 7.1.l.nx 7.2.17.sc 7.1.1i.zl 7.1w.22.2q 7.1y.2a.iu 8.a.2i.eq 7.1.3.1k 8.2.a.yd 8.6e.h.n3 8.1.v.ug 8.4z.15.oq 8.1.1i.pm 9.13.1t.it a.s.26.o 9.5k.2n.7y 9.1s.a.3s',
+ pets: '6.1.0.s2 6.1.6.ow 6.1.c.gg 7.1.m.a8 7.1.u.n 8.1.1d.ex 7.1.1n.52 6.1.1t.gh 7.3.25.kz 8.2.2b.tp 7.1.2j.gr 8.1.2s.6r 8.2.38.y 8.4x.a.13 8.22.k.i4 8.18.v.fw 9.4p.14.ca 9.1g.1j.tf 9.u.20.dj 9.4g.2i.ge',
+ space: '6.1.0.kr 6.1.a.ce 6.1.s.o3 6.1.14.b2 7.1.1j.56 7.1.1t.ic 7.2.21.qy 7.1.28.d7 7.1.2m.1y 8.7.3.am 7.2o.c.76 8.2x.m.oq 8.6e.y.qr 8.an.1a.3m 8.15.1k.4a 8.1x.1t.zr 9.5c.23.pp 9.5r.2l.6e 8.5k.2z.bn 9.23.8.ty',
+ farm: '6.4.0.a 6.1.z.ud 6.1.15.5x 7.1.1e.dz 7.1.1k.zf 7.1.1s.z5 7.1.24.vk 7.2.2m.8l 7.1.2x.il 7.8v.38.vk 7.m.6.84 8.4.f.6d 8.57.x.v2 8.1x.1c.pc 8.9f.1n.z3 8.q.20.uu 8.3u.2c.q9 8.z.2p.78 8.a.32.ef 9.6a.3.a8',
+ bugs: '6.1.0.d5 6.1.6.m5 6.1.2a.97 6.1.2o.7v 7.6w.2t.g9 7.2.d.at 7.1.n.ej 7.1.x.zx 7.2.1h.lz 7.c.1s.mp 7.b.29.9k 7.1.2g.ys 8.a5.2p.oi 8.4e.5.93 8.1g.j.p1 8.3h.w.7v 9.3.18.90 9.y.1r.71 8.72.27.n0 9.q.2o.yt',
+ dinos: '6.1.0.3f 6.1.d.46 6.1.o.vw 6.1.22.bw 6.1.2d.g0 7.1.2y.di 7.7.35.lb 7.93.8.ic 8.c.m.zn 8.3.z.7t 8.1.1b.8w 8.4.1m.ry 8.10.1y.gn 8.1q.2b.mt 8.1p.2p.v4 8.1z.36.i8 9.49.a.c0 9.2n.12.ks 8.24.1l.n5 9.q.20.29',
+ jungle: '6.1.0.9z 6.1.7.mh 6.2.e.at 7.1.v.54 7.1.10.tu 7.1.1d.nh 7.4.1o.98 7.1.22.n 7.1.2e.tu 8.1.2p.bt 7.1.2z.px 7.1n.39.w2 8.5h.b.y7 8.2w.m.cm 8.s.18.9u 8.u.1k.53 8.8g.1x.lw 8.39.2c.yr 9.4e.2q.5h 9.1x.35.pr',
+ fruitveg: '6.1.0.w 6.1.p.zx 6.1.1a.n 6.1.1y.hb 7.1.23.ql 7.1.2w.uf 6.m.35.vf 6.4.d.91 7.l.l.4b 7.1.v.nq 7.2s.12.pz 7.1g.1b.zu 8.1s.1n.qb 8.6c.1z.bq 8.56.2b.jz 8.4.2r.un 8.3u.32.c6 9.12.9.1w 8.27.m.86 a.2.z.dv',
+ sweets: '6.1.0.q1 6.1.a.ec 6.1.v.1y 7.1.1t.qu 7.1.20.s5 7.2.33.zj 7.4.2.f5 6.4b.9.j1 7.3s.q.fa 7.a.z.9e 7.1.19.yi 8.36.1j.re 8.4.1w.rs 8.n.25.30 8.7.2f.bg 8.u.2v.4m 9.e.35.3e 8.9w.d.1f 8.1g.q.f7 a.2.12.4x',
+ monsters: '6.1.0.qt 6.1.i.2m 6.1.y.no 6.1.1i.xz 6.1.1o.47 8.1.1y.iw 7.1.28.uq 7.1.2g.ac 7.2v.2z.2k 8.34.9.4 7.5z.m.2n 8.4v.u.v0 8.5.14.lf 9.5k.1c.of 8.g.1n.7p 9.2n.1w.8 9.8.2a.7h 9.2.2r.am 9.a5.36.vv a.2.f.b9',
+ weather: '6.1.0.5q 6.1.2g.fe 6.1.2r.3l 7.6r.35.6i 7.1.8.bt 7.1.l.jc 7.2.r.ee 7.1.1j.st 7.2.1s.yq 7.h.27.4i 7.n.32.a1 7.5.c.2m 8.7.12.b0 8.1.1h.jz 8.1p.1s.jr 8.1p.24.6l 8.3j.2d.ao 8.2x.2y.sr 9.ah.13.gm 9.2u.1l.jj',
+ sports: '6.2.0.4s 6.1.6.pg 6.1.m.z0 7.1.12.pj 7.1.1d.ab 8.1.1o.km 7.1.1x.fo 6.1.26.i4 8.2.2j.fo 8.1.2r.wt 7.1.32.yp 8.56.3b.rq 8.6x.8.6x 8.6.h.en 8.6c.s.lj 9.3.1b.op 9.4f.1n.xd 9.3c.24.jx 8.3y.2k.cg 9.3p.30.9h',
+ robots: '6.1.0.6j 6.1.w.83 6.1.1e.hn 7.1.1p.ws 7.2.1v.dn 7.1.2p.6 7.1.2u.y 7.1.32.y2 7.1.h.l5 8.62.p.14 7.1.13.t4 8.k.1c.ob 8.23.1n.nx 9.3.25.ev 8.4u.2h.cr 8.2x.2s.qe 9.h.33.k7 8.8r.0.84 8.17.b.fb 9.9f.n.dq',
+ birds: '6.1.0.kj 6.1.t.22 6.1.10.m0 7.2.1f.gs 6.1.1l.oh 8.1.1v.dm 7.1.2j.8x 6.2.2s.74 7.g.35.by 7.1.e.ov 8.2.s.2d 8.1j.z.h7 8.2k.1b.sz 8.2x.1l.mr 8.9f.2e.2k 8.26.2s.ll 9.h.33.p4 9.s.1.70 9.82.r.4b 9.u.19.lq',
+ safari: '6.1.0.gy 6.1.d.hy 6.1.j.60 7.1.r.yt 7.1.11.pm 7.1.1c.n9 7.1.1j.u 7.1.1q.mw 7.1.21.fj 8.1.2a.z7 7.2.2j.1 8.1.2x.oc 8.b.37.j8 9.5.8.fu 8.5n.q.9 9.1x.15.uf 9.2.1f.2n 9.g.1v.ap 8.6d.2c.kv 9.2.2m.xn',
+ breakfast: '6.1.0.oo 6.3.1o.y2 6.1.22.2v 6.1.2b.lb 7.1.2o.3t 8.b.37.1t 7.1.4.fj 7.i.a.e2 7.1.k.o 8.2.s.f0 7.6.20.dw 8.3.2j.7q 8.1.2r.fg 8.3y.32.d8 8.28.1.tz 8.7y.b.9c 9.1j.1j.ho 8.l.1z.ny 8.4x.2c.sy 9.5k.2x.oc',
+ pizza: '6.1.0.p1 6.1.c.76 6.1.k.cd 7.1.u.hu 7.1.z.r6 7.1.1h.be 7.1.1q.5n 7.1.29.o2 7.1.2n.0 8.26.2u.r 7.a.1.9w 8.j.b.2c 8.n.k.ac 9.b.w.62 8.3e.17.4s 8.1t.1h.s5 9.q.1y.dh 9.3l.28.l0 9.7m.2l.66 9.2k.34.u4',
+ school: '6.1.0.zo 6.2.9.6o 6.1.f.9e 6.1.n.ru 7.1.z.s7 7.1.1j.tv 7.1.1u.c5 7.1.21.ff 7.4.2g.en 8.2.37.de 7.5.9.my 7.7.g.ix 8.31.s.ih 8.8h.1e.qj 8.7d.1r.vs 8.1d.23.7o 9.13.2d.pn 8.2h.2q.1x 9.4c.32.fu 9.2x.8.re',
+ science: '6.1.0.37 6.1.u.9f 6.1.16.6j 7.1.1e.wt 7.2.1o.nw 7.1.1y.8v 7.1.26.ye 6.1.2m.kf 8.1.2v.gl 8.2.36.tk 7.4x.1.zx 8.3.n.9w 8.47.t.z7 8.4.18.mc 8.22.1i.db 9.5k.1u.uv 9.b.25.9y 9.4h.2g.m8 9.2e.2s.op 9.m.36.s9',
+ pirates: '6.1.0.8u 6.1.j.rw 6.2.s.yl 7.1.w.w7 7.1.13.p1 7.1.1c.5f 7.1.1m.2 6.1.1s.77 7.1.33.py 7.6e.39.is 8.4.9.ri 7.4i.g.ab 8.5.r.53 8.5k.12.b2 8.6e.1i.4o 8.1.23.e8 9.5.2g.1r 8.2m.2z.6t 8.43.3c.2y 9.g.c.dr',
+ camping: '6.1.0.xp 6.1.7.y4 6.1.m.oy 6.1.17.z2 7.1.1i.bh 7.1.1y.tc 7.1.28.8o 7.1.2h.ji 7.1.2w.80 8.2.34.b7 7.3.3f.8c 8.5.3t.t9 8.58.42.h9 8.6c.f.br 8.5.u.4f 8.7b.15.ce 8.3g.1h.4p 8.q.1y.g4 9.23.2a.me 9.n.2q.9u',
+ beach: '6.1.0.ps 6.1.10.n4 6.1.18.jn 6.1.1u.ix 7.1.22.ae 7.1.2f.6q 7.2.2p.hz 6.6.30.b3 7.4n.0.xd 8.2f.8.9p 7.3.f.a3 7.9w.x.5l 8.3j.1a.z3 8.1t.1o.ni 8.3v.1z.cl 8.9w.2a.kw 9.14.2n.k9 9.11.34.8k 8.4j.8.19 9.1p.p.iu',
+ doctors: '6.1.0.72 6.1.9.z4 6.1.2f.wz 6.2.2x.q8 7.2.i.bz 7.1.1o.xy 7.1.21.ja 7.r.2u.ht 7.4g.31.gk 8.1c.z.rl 7.2.19.2g 8.x.1h.59 8.p.1p.gb 9.55.26.1j 8.5j.2r.bl 8.1x.r.gl 9.1o.13.j0 8.35.1f.md 9.23.1p.4i a.86.24.5f',
+ forest: '6.1.0.qi 6.1.a.t3 6.1.o.dw 6.1.w.ea 7.1.14.dc 8.2.1g.7s 7.1.1p.al 7.2.1x.6q 7.1.28.kn 7.1.2t.v4 7.1.33.99 8.b.3i.k0 8.1g.9.mc 8.28.m.xf 8.5.13.yk 8.a1.1e.2a 9.9w.1r.vk 9.5k.2d.ly 8.25.2u.yj 9.4h.3c.r9',
+ polar: '6.1.0.rk 6.1.6.at 6.1.l.oi 6.1.2g.om 7.2.2k.76 8.1.2r.8w 7.q.32.pw 7.y.c.k5 7.1.j.an 8.1.q.h0 7.1.z.c 8.1.1b.db 8.1.1n.ie 8.3v.23.pr 8.1s.2d.31 8.1x.2o.bv 9.2g.30.y9 8.4e.a.w4 8.n.1a.4r 9.i.1m.lx',
+ snacks: '6.1.0.3a 6.2.19.mv 6.1.20.zx 6.1.2b.o9 6.2.2j.mn 8.7.36.vf 7.4.7.np 7.1.g.o 7.1.s.xm 8.1.11.mc 8.1.19.zq 8.1.1i.ip 8.7.1w.ny 9.2.29.8s 8.4k.2l.eg 9.2.2u.oj 9.6t.35.8o 8.2x.d.lb 9.2.n.18 9.b.z.9c',
+ lunch: '6.2.0.hy 6.1.a.kt 6.1.n.s2 6.1.1a.1i 7.1.1x.rs 7.1.25.lf 7.1.2b.ce 7.2.2i.ke 7.1.2z.e8 8.1.37.s9 8.1.3f.6g 8.t.6.sb 8.3v.e.p4 8.27.p.2e 8.7s.z.w2 8.f.1i.u4 8.71.1w.w1 8.8.28.g2 8.q.2l.2n 9.5j.2z.td',
+ castles: '6.1.0.ip 6.1.7.sg 6.1.q.kr 6.2.1v.um 7.1.28.sc 7.1.2h.k 7.1.2p.jf 7.y.2z.hs 8.1.g.t0 7.a.o.vy 7.1.x.j2 7.1.1c.xx 8.u.1n.j2 8.c.1w.n0 8.4e.25.1d 8.2i.2m.ji 9.1e.d.hg 8.9t.s.wu 9.8b.22.j5 9.s.2j.vb',
+ dragons: '6.1.0.s 6.1.6.t3 6.1.l.oy 6.1.q.l0 7.1.y.ho 7.1.18.3x 7.1.1f.xv 7.1.1m.tn 7.2.1w.l2 8.1.23.78 7.1.2g.2a 8.1.2t.54 8.n.34.3s 9.2.c.1r 8.54.o.ol 8.1q.16.fn 8.3u.1h.2w 9.1s.1t.gz 8.29.2f.3 9.z.2r.tw',
+ fairytales: '6.2.0.g2 6.1.1e.yg 6.1.1k.h5 7.1.1x.dh 7.1.24.xi 7.2.2e.f1 7.1.2p.32 7.4.2w.ae 7.r.37.tz 8.1.7.4r 7.1.g.kc 8.1.q.qr 8.17.z.ec 9.2x.1a.x0 8.h.1l.4y 9.6n.1v.xs 8.3v.26.vk 9.2c.2p.wh 9.q.33.cf 9.1k.8.7o',
+ art: '6.1.0.71 6.1.a.gg 6.1.k.qv 6.1.y.ax 7.2.14.98 7.1.1j.bd 7.1.1s.gr 7.1.20.ha 7.2.2i.bs 8.c.2z.6f 7.4.1.ea 7.2r.9.f2 8.u.j.kl 9.1t.v.36 8.2o.17.ef 8.5m.1j.xy 9.r.1x.g4 9.2k.29.o2 9.3r.2p.8x 9.7y.31.6n',
+ math: '6.1.0.2s 6.1.c.tx 6.1.m.u2 7.1.v.s7 7.1.12.3w 7.1.1j.hd 7.1.1y.j1 7.1.29.9u 7.1.30.zw 8.1.3a.7m 7.8i.9.n8 8.9.k.y6 8.1o.r.9i 9.3.14.gz 8.2j.1g.7c 8.1p.1u.tg 9.3h.24.es 9.1s.2i.qd 9.5.2w.xw 9.6m.0.pj',
+ cars: '6.1.0.e 6.1.m.lk 6.1.r.b8 6.1.x.3z 7.2.11.2i 8.2.1e.7f 7.1.1y.s5 7.1.27.2k 7.1.2h.h 8.1.30.4a 8.1.0.rj 7.7.7.pt 8.7w.g.1h 8.9n.v.4i 8.34.1a.jm 8.1g.1v.gw 9.s.2c.39 8.23.2w.4 9.a.3a.7v 9.6.6.a2',
+ reptiles: '6.1.0.ap 6.1.l.ti 6.1.13.s9 6.1.1n.o9 6.1.1v.na 7.1.26.ch 7.1.2s.hf 6.a.35.pq 7.7d.u.lr 7.2.1a.ae 7.3k.1k.c5 8.1a.2j.va 8.3v.2s.6x 8.4g.31.wb 8.8i.3.l9 8.86.i.ri 9.9n.t.qt 8.2.1b.bm 8.1a.1t.ox 9.3s.25.mi',
+ burgers: '6.1.0.8p 6.1.h.it 6.1.q.fh 6.1.1b.nz 7.1.1i.6z 7.1.1q.8z 7.1.1z.ov 7.1.2a.18 7.1.2p.ze 8.1c.2y.49 7.44.3.dn 7.2o.f.s5 8.22.n.vp 8.3.y.jq 8.1x.18.hi 8.u.1h.xj 9.11.1r.93 8.40.29.ky 9.a.2k.p9 8.az.2y.fe',
+ cats: '6.1.0.8y 6.1.9.tp 6.1.f.wl 7.1.n.ww 7.2.13.n4 8.1.1m.gy 7.1.1u.59 7.1.20.co 7.2.2q.3x 7.1.2x.um 7.1.35.9g 7.1l.0.u8 8.41.11.lc 8.7i.1g.90 8.5n.1s.op 8.h.28.vm 8.18.2i.pl 9.7d.2v.py 8.2n.39.py 9.6c.b.vp',
+ wizards: '6.1.0.8o 6.1.9.r2 6.1.s.a9 7.1.17.zt 7.1.1i.gb 8.3.2v.8u 7.c.2.ba 7.4.a.1p 7.19.i.8u 8.1.q.b7 8.1.x.mx 8.2.15.xm 8.94.1e.td 8.1.1s.ru 8.2.22.r4 8.5.2f.hn 8.1o.2t.om 9.9r.35.h5 8.6u.n.kb 9.a5.11.a0',
+ bugs2: '6.1.0.hh 6.1.a.by 6.1.i.rv 6.1.u.gr 7.1.11.ll 7.1.1u.gj 7.2.26.c3 7.w.33.kl 7.1.h.vj 7.17.p.uu 7.8z.w.1b 7.23.1l.gp 8.7.23.ww 8.a.2h.a4 8.4l.2r.h1 8.3.32.8z 8.7v.7.c3 8.aa.o.e4 9.8u.z.rx 9.25.1e.th',
+ farm2: '6.1.0.2j 6.1.d.so 6.2.p.4o 7.1.v.dl 7.1.12.k5 7.1.1o.fn 7.1.1w.oc 6.1.25.6o 7.1.1i.8n 8.9w.1p.cd 7.4g.22.w3 7.2.2q.w6 8.2.33.66 8.2y.3d.cy 8.1a.7.u8 8.91.j.dc 8.a.10.me 8.9a.1d.wp 8.78.2f.30 9.u.2r.n4',
+ instruments: '6.1.0.cm 6.1.u.us 6.1.12.pj 7.1.1d.kc 7.1.1i.h1 7.1.20.dn 7.1.2c.6f 7.3.2k.4p 7.50.32.jn 7.3a.o.g2 7.c.10.90 8.h.1c.hj 8.54.1m.8x 8.2h.1x.cs 8.ac.29.cc 8.39.2z.55 8.5.e.6w 8.6a.q.2e 9.a4.16.mi 9.q.1i.1i',
+ dance: '6.1.0.5x 6.1.9.x9 6.1.k.xb 7.1.13.yf 7.1.1d.e0 7.1.1u.j0 7.1.27.90 6.1.2m.7k 7.1.2s.zj 7.1.33.b7 8.1.3a.oc 7.p.3i.bj 8.j.8.ms 8.3x.y.xt 8.4u.1b.ef 8.4h.1o.h4 8.7d.21.41 9.q.2f.eg 9.u.2r.lf 9.5.33.yc',
+ books: '6.1.0.lf 6.2.c.3o 6.1.l.tu 7.1.u.u2 6.1.11.qp 7.1.22.1x 7.1.2a.eo 7.2.2p.n 8.1.2y.v0 8.c.1.6k 7.1r.b.am 8.3.1h.1k 8.m.1p.zo 9.9q.1z.gj 8.1x.2i.df 9.6e.2w.hy 9.13.2.cy 8.2.i.r0 9.51.t.6n 9.49.16.74',
+ clothes: '6.1.0.q9 6.1.q.cd 6.1.z.pu 7.1.2n.mo 7.1.2v.l5 7.1.38.ms 7.1.3.wo 7.1.8.vi 7.3.i.uq 8.1z.2g.kx 8.43.2u.bx 7.7.31.qs 8.2.38.n 8.ap.a.a9 8.91.l.42 8.5.y.ke 8.1n.17.pe 8.1c.1g.lr 8.af.2f.rx 9.q.2r.wu',
+ restaurant: '6.1.0.c4 6.1.f.gq 6.1.q.ez 7.1.y.ln 7.2.1a.gv 8.1.1j.3p 7.1.1s.2w 7.1.1z.uw 7.2.2n.v1 8.1.2z.13 7.2.37.4a 8.1.3g.kv 8.j.0.y4 9.11.a.v0 8.1x.o.56 9.3h.15.i4 9.q.1g.3n 9.5n.1r.jq 9.a7.22.dd 9.q.2e.fy',
+ dogs: '6.1.0.oc 6.1.c.dp 6.1.s.ew 7.1.13.37 6.1.1b.8s 7.1.1r.x8 7.1.25.84 7.1.2a.9k 7.1.2p.dx 8.7.30.f5 7.s.7.mo 8.21.f.5b 8.r.u.53 8.5s.15.k2 8.4d.1k.j3 8.57.1y.j1 8.2w.2k.tg 9.2v.2z.vq 8.2.a.1m 9.13.s.12',
+ cheese: '6.1.0.u3 6.1.n.rs 6.1.14.qf 6.1.1a.ji 7.1.1h.fk 8.1.1x.u4 7.5.2c.1a 7.1.2u.86 7.6.32.ux 8.2.6.r9 7.2.e.r8 8.d.l.dp 8.ao.w.m1 9.4.18.pt 8.2x.1j.1i 8.4.1u.dp 9.y.27.pl 9.5k.2s.ng 9.5k.5.i9 9.51.i.xv',
+ cowboys: '6.1.0.uf 6.1.12.34 6.2.2q.i1 6.1.2x.v7 7.6m.38.y9 7.4.4.v3 7.1.a.1n 7.6.2g.sf 7.d.2u.gd 8.an.32.wf 8.1.l.d2 7.2f.x.v4 8.7u.15.qk 8.2.1f.7 8.5.1t.r8 8.2.2a.bu 9.2.2k.3v 9.7o.2w.i 9.13.3a.jq 9.5n.f.56',
+ teachers: '6.1.0.74 6.1.1e.ea 6.1.1l.yf 7.1.1u.n2 7.1.2b.ux 7.b.35.js 7.n.9.ab 7.6.e.hk 7.4.l.sc 8.1.x.38 7.1s.19.fw 8.y.1j.sd 8.h.1p.1e 8.2o.25.q9 8.27.2y.5y 8.4.4.yp 9.4u.f.d5 8.s.v.x9 9.47.18.5w 9.5.1k.zy',
+ videogames: '6.1.0.5s 6.1.b.ag 6.1.j.ys 6.1.u.86 7.1.10.9 8.1.1n.i5 7.1.24.eq 7.1.29.qe 7.2.2i.vn 8.1.2w.mq 7.4.35.5y 8.1.3d.6h 8.1.3l.ba 8.86.8.ko 8.s.h.et 9.27.t.4r 9.13.14.hn 9.1v.1i.up 8.1y.1y.rw 9.5k.28.mp',
+ toys: '6.1.0.dg 6.1.n.ks 6.1.y.2l 6.1.18.fw 7.1.1h.u5 7.1.1t.h5 7.1.23.3e 7.1.2m.q5 8.1.2y.4i 8.4.2.l3 7.3.b.73 8.2d.1g.he 8.1i.1q.s4 8.f.37.m8 8.2k.8.rj 8.6.l.8i 9.13.w.j3 9.1e.19.xk 8.aa.25.t4 9.n.2g.kg',
+ space2: '6.1.0.4 6.1.y.lj 6.1.14.ob 6.o.1p.yc 7.6.2q.64 7.c.h.w7 7.i.o.6 7.4i.w.1b 7.b4.1c.rl 8.7.2n.e5 7.a.2w.us 8.2.b.ce 8.6.i.9g 9.1y.v.69 8.t.1a.8u 9.3.1l.zt 9.2.1w.v 8.6.26.uo 9.t.2l.i8 9.1x.2v.4r',
+ words: '6.1.0.y6 6.1.13.um 6.3.31.n2 7.3x.0.4e 7.1.a.ux 7.2.o.v6 7.3m.12.91 6.14.19.85 7.12.1i.va 7.1.1u.68 7.1.24.x2 7.10.2d.v7 8.6.2n.tu 8.1c.2z.kq 8.1n.n.2v 8.1x.y.ec 9.5f.1d.mb 8.1e.1q.p8 9.19.24.4r 9.7d.2j.wi',
+ history: '6.1.0.am 6.1.g.zf 6.1.o.bs 6.1.w.78 7.1.15.5a 8.1.22.o0 7.1.2b.l1 7.1.2h.m6 7.11.0.sz 8.2.d.es 8.g.n.gn 7.21.v.aj 8.2.1p.31 8.7i.20.uu 8.6t.29.q9 8.3v.2n.q 9.3n.2x.x0 9.s.3a.qb 9.a4.7.rx 9.b.1n.rl',
+ time: '6.1.0.oq 6.1.8.dw 6.1.p.t4 7.1.x.m0 6.2.19.mi 7.1.1w.7a 7.1.22.n3 7.1.2c.xs 7.1j.3b.pk 8.1.e.lr 7.l.n.9w 8.3.u.l0 8.2o.13.i7 9.2.1c.9k 8.1d.1p.3n 8.t.22.pv 9.r.2b.ca 9.7.31.t4 9.x.1.yw a.n.f.dk',
+ phones: '6.1.0.jp 6.1.9.np 6.1.k.b7 6.1.r.2z 7.1.y.ni 7.1.1k.hd 7.1.1v.tn 7.2.25.b0 7.1.2m.l2 8.2.2x.s 7.r.39.85 8.1.4.2s 8.52.c.na 9.8.l.z0 8.8.x.m8 8.8.18.25 9.23.1i.m2 9.9w.1t.93 9.i.2k.58 9.3c.2w.kl',
+ body: '6.1.0.1r 6.1.g.o 6.1.r.xp 7.2.1d.op 7.1.1o.m7 7.1.22.tq 7.1.28.6s 7.3.2h.f0 7.1.2s.dw 8.1.31.zn 7.q.3a.gd 8.21.1.t0 8.2d.c.5l 8.9v.m.is 8.1.1b.nf 8.8a.1k.c5 9.7f.21.1a 9.1p.2g.pn 8.5n.2u.54 9.6a.37.yh',
+ circus: '6.1.0.cb 6.1.6.f5 6.1.s.rh 7.1.14.rz 7.1.1g.nx 8.1.1y.bg 7.1.28.x3 6.1.2h.w0 7.w.2r.8r 8.8.38.5i 7.9y.3.oc 8.3.b.q3 8.9k.k.92 9.21.12.x4 8.2.1f.c8 9.u.1p.lt 9.1t.26.em 8.5b.2k.q1 9.5x.2y.32 9.2.2.rn',
+ money: '6.1.0.2l 6.1.p.55 6.1.1i.1a 7.1.1q.b1 7.1.21.11 7.1.2d.sz 7.1.2j.8n 7.1n.2t.nf 7.3.v.by 8.6.12.n1 7.o.1c.gs 8.n.1m.gn 8.28.1v.kw 8.1l.2a.6o 8.2x.2k.3c 8.n.2x.hm 9.4q.9.gi 9.3.m.rb 9.7b.10.9g 9.u.1d.qj',
+ jobs: '6.1.0.ss 6.1.9.hf 6.1.l.j9 7.1.16.4s 7.1.1g.o3 7.1.20.qj 7.1.27.my 6.5.2m.ae 7.4t.x.i9 8.6z.13.tj 8.b.1e.a9 8.n.1m.4r 8.3q.1w.2a 8.8y.2f.5p 8.3.2u.yf 8.2.5.3r 9.1z.g.fb 8.16.s.ll 9.4.13.p4 9.9.1e.gs',
+ riddles1: '6.1.0.yp 6.1.q.6s 6.1.z.8z 6.1.18.7t 7.1.1o.1y 7.1.2a.v9 7.1.2k.w0 6.1.2v.z2 7.7a.26.vy 7.3p.3b.8i 7.1q.k.pp 7.33.u.jb 8.4h.14.ua 8.22.1m.wb 8.78.21.79 8.b.2j.ak 8.4k.2u.ms 8.2x.36.d 8.7l.l.o2 9.96.y.z3',
+ riddles2: '6.1.0.zi 6.1.1i.d1 6.1.25.s1 7.1.34.lv 6.1.3d.np 7.6.0.d1 6.5.6.r0 7.2.f.qr 7.4.u.u7 7.2.15.ve 7.b4.1g.ry 7.38.1v.rs 8.r.28.9i 8.1.2j.po 8.3q.33.zr 8.5.3o.cl 9.18.4.b8 8.1m.i.xc 8.9w.1f.63 8.8b.31.j7',
+ bears: '6.1.0.4w 6.1.8.hj 6.1.j.w4 7.1.q.bh 6.1.x.ly 8.1.1b.rm 7.1.1k.r3 7.1.1u.lj 7.a.2c.rs 8.1.2w.2n 8.3.38.p3 8.7.7.bb 8.2d.g.37 9.5n.2n.k6 8.as.30.q1 9.9.2.xq 9.3l.g.j5 9.1k.18.9q 8.28.1t.jg 9.k.26.28',
+ fishing: '6.1.0.ag 6.1.h.57 6.2.v.b5 7.2.10.7y 7.1.15.2h 7.1.1j.j1 7.1.1t.g0 6.1.1z.yw 7.1.2s.zw 8.2.32.h5 7.h.39.hm 8.9.6.b1 8.46.e.ex 8.x.w.h0 8.1t.17.hv 8.13.1j.mr 9.4q.1v.kb 9.q.2d.ng 9.1f.2r.fg a.1x.35.ak',
+ rescue: '6.1.0.yw 6.1.8.u 6.1.j.c4 7.1.t.vf 7.1.1b.xn 7.1.1i.b9 7.1.1q.vy 7.1.1z.k5 7.4.2h.pk 8.1.2w.s4 7.2f.36.vt 8.1.p.hz 8.6e.10.oe 8.1s.1d.t8 8.r.1m.h3 9.5s.1v.pl 9.16.28.bw 8.9b.2m.va 9.51.35.rv 9.21.e.d',
+ builders: '6.1.0.nq 6.1.8.ku 6.1.h.2s 7.1.s.ga 6.1.y.s4 7.1.29.y5 7.1.2l.9h 7.1.2y.9j 8.1x.3a.cp 8.c.6.6y 7.1.g.l0 8.2.o.9t 8.27.x.8r 9.2.19.6f 8.h.1v.bm 8.j.25.31 8.26.2g.ru 8.39.2r.pg 9.86.35.1l 9.8.7.wz',
+ rocks: '6.2.0.rg 6.1.7.4o 6.1.j.wk 6.1.u.va 7.1.15.1k 7.1.1m.op 7.1.1y.h1 6.1.26.1a 7.1.2q.ti 8.1.3d.vk 7.3.3p.nb 7.56.4.79 8.28.f.xj 8.n.o.p9 8.3y.11.tp 8.9y.1d.po 8.8j.1q.6p 9.1g.2j.d6 9.72.2z.sm 9.q.3c.ut',
+ nightanimals: '6.1.0.vv 6.1.h.lb 6.1.r.sf 7.1.15.n0 7.1.1b.2c 7.1.1z.ei 7.1.26.rd 7.1.2b.6a 7.1.2s.xd 8.1.30.g7 7.j.36.sl 8.2t.d.26 8.9y.q.j0 9.3i.12.p3 8.3v.1p.bd 9.2h.24.1y 9.13.2h.t3 8.ax.2r.im 8.67.37.c4 9.h.c.u7',
+ olympics: '6.1.0.31 6.1.c.2h 6.1.n.x5 7.1.y.in 7.1.14.x 7.2.1d.qv 7.1.1p.xf 7.1.1w.oo 7.1.29.mh 8.1.2j.7h 7.1.2w.t2 8.6.35.gk 8.7n.0.o5 8.9.c.a4 8.4m.m.vx 9.u.x.3c 9.5j.18.gm 9.5l.1l.h8 9.r.1z.c8 9.5k.2c.5b',
+ christmas: '6.1.0.pv 6.1.b.2k 6.1.v.gy 7.1.16.cr 7.1.1d.hw 7.1.1o.l8 7.1.21.bj 7.1.2c.7t 7.1.2t.1k 7.b.34.ru 7.7l.0.fm 7.7.7.yo 8.1.m.vi 8.57.y.jx 8.2x.1a.b9 8.9d.1k.80 9.4h.1y.ar 9.ac.2d.46 9.1.2q.er 9.86.34.of',
+ halloween: '6.1.0.dd 6.1.j.vh 6.1.x.3o 7.1.15.ys 6.1.19.39 7.1.1j.gs 7.1.1u.70 7.1.29.vy 7.1.2h.hm 7.1.2q.iu 7.8.34.gr 7.1.1.7p 8.28.g.af 8.4j.q.li 8.as.14.rl 8.j.1f.n5 9.79.1s.ki 9.4q.27.fl 9.9q.2m.ce 9.f.30.1v',
+ birthdays: '6.1.0.8p 6.1.c.zq 6.1.h.87 7.1.t.j7 7.1.15.a2 7.1.1f.ag 7.1.1k.7z 6.1.1t.ys 7.1.29.cf 8.1.31.lj 8.1.3p.l1 7.4.3x.u6 8.a5.9.21 8.8e.z.8b 8.13.1c.dk 8.b.1r.bj 9.74.22.cg 9.2.2n.gu 9.5.30.9m 9.5.3e.jg',
+ easter: '6.1.0.2u 6.1.8.na 6.1.t.vc 6.1.1b.pu 7.1.1f.ul 7.1.1u.p0 7.1.1z.r6 7.1.2c.v4 7.1.2y.43 8.1.35.s4 7.39.3e.aa 8.4.b.nf 8.1x.l.9d 8.m.z.p3 8.9y.19.tl 8.2x.1o.bu 8.m.26.cc 9.s.2j.f1 9.9.3g.2d 9.q.g.qw',
+ riddles3: '6.1.0.o2 6.1.f.18 6.1.1w.9z 6.3.25.od 7.1.3a.cg 8.1.3k.jq 6.2.3s.97 7.3.3y.rj 7.7.2.j0 7.9u.b.z3 7.1.o.t3 7.1.10.br 8.7t.1f.q1 8.o.1s.aq 8.1.2e.5b 8.j.2q.k6 8.2.36.re 8.1d.3j.46 8.52.3z.ou 8.6y.b.gm',
+ home: '6.1.0.p5 6.1.i.fj 6.1.10.r2 7.1.17.ya 7.1.1c.dq 8.1.1p.ge 7.1.20.kv 7.1.2a.pe 7.1.2n.in 8.1.2x.2f 7.5.39.li 8.4.3g.vw 8.5.7.mn 8.1.f.5q 8.16.o.jq 9.c.y.cv 9.5n.1b.ss 9.u.1o.bd 9.1o.21.k8 9.7w.2d.tk',
+ bedtime: '6.1.0.wg 6.1.c.77 6.1.t.so 7.1.13.7z 7.1.17.zi 7.1.1h.d2 7.1.1y.53 7.2.27.84 7.2.2y.8s 8.1.37.t3 7.5a.3e.wk 8.10.n.ox 8.a.w.n0 8.52.15.kp 8.2.1g.hl 9.u.1s.zo 9.72.24.sw 9.4p.2h.be 9.k.2t.wq 9.l.34.3b',
+ bath: '6.1.0.4y 6.1.e.dk 6.1.v.1f 7.1.19.ky 7.1.1l.sb 7.1.22.xe 7.1.2e.vu 7.2.2l.ue 7.4.2u.pg 8.3.3c.k1 7.1u.6.jh 8.2.i.ab 8.2o.s.6x 9.28.15.al 8.85.1f.3d 9.2n.1s.1b 9.47.27.iq 8.2m.2h.d3 9.6.2t.kl 9.u.34.e6',
+ detectives: '6.1.0.uh 6.1.6.yt 6.1.f.xp 7.1.22.nr 7.1.2j.hd 8.4q.33.tp 7.17.7.vk 6.97.e.mq 8.1.s.g1 8.1.17.e8 7.9.1e.6u 8.1.1l.bg 8.4h.1u.94 9.1x.25.s3 8.1x.2f.gq 9.5k.2p.6d 9.7.2z.ku 9.86.2.fu 9.33.e.se 9.86.12.g1',
+ mice: '6.1.0.dj 6.1.7.1t 6.1.e.ko 7.1.13.7i 7.1.19.7u 7.1.1o.t 7.1.1w.xc 7.1.22.43 7.1.2g.wv 8.1.2m.tt 7.1.2z.uh 8.1.3f.om 8.1x.3o.ow 9.4h.8.1r 8.2.l.ft 8.4h.x.9c 8.5z.1b.2g 9.q.1u.no 8.2k.2a.kc 9.8p.2o.zu',
+ trains: '6.1.0.aa 6.1.z.w0 6.1.1b.te 6.1.1h.jr 7.2.2s.es 8.1.35.xs 7.y.3d.hn 7.az.w.4n 7.1.1m.rh 8.1.2a.sh 7.h.2k.r2 8.1j.2q.j7 8.l.2x.p7 9.2.3b.wy 8.22.5.id 9.5.e.go 9.5k.p.p5 9.1g.11.5y 9.86.1k.98 a.1.1v.hd',
+ family: '6.1.0.g0 6.1.a.v8 6.2.s.yy 6.1.15.zx 7.1.1w.te 8.1.2i.ho 7.1.2t.hg 6.3.3f.e8 7.14.0.2h 8.1.n.jm 8.f.u.h3 8.t.13.yj 8.3q.1c.gw 9.j.1l.c4 8.1s.1x.98 9.5.28.fy 9.2k.2h.re 9.5q.2q.xa 9.4v.34.p5 9.15.3k.jt',
+ zoo: '6.1.0.m2 6.1.e.gl 6.1.q.bg 7.2.z.ci 7.1.19.jt 7.2.1k.56 7.1.1s.nd 6.1.20.rb 8.1.2n.ml 8.1.2z.rf 7.1.3a.ko 8.58.3l.8i 8.f.9.m6 9.13.n.sa 8.7k.w.pi 8.6e.1d.e4 8.1e.1p.m9 9.3.22.p5 9.5u.2j.5y 9.3m.2y.2o',
+ monsters2: '6.1.0.yc 6.1.k.7i 6.1.o.an 7.1.x.r3 7.1.13.o4 7.1.1s.30 7.1.23.vl 7.1.2d.ph 7.1.2k.vt 8.2.2s.yk 8.1.33.78 7.1.3b.3w 8.1.3u.47 8.8p.45.5a 8.70.e.aq 8.q.1k.lm 9.52.1w.rk 8.y.2r.f2 9.q.33.f6 9.q.3o.i1',
+ riddles4: '6.1.0.qp 6.1.1e.8w 6.1.1m.mf 7.1.1t.qi 7.1.21.6e 6.1.2q.27 7.1.35.r 7.1.3s.kk 7.1x.4c.8q 7.1.9.ih 7.1.j.ep 7.2.x.dn 7.2x.15.is 9.5k.1n.ir 8.49.20.ez 8.5s.2o.hs 8.8i.2z.a5 9.4h.40.2x 8.80.0.cp 9.2x.g.jm',
+ sports2: '6.1.0.pr 6.1.c.9d 6.1.k.rb 7.1.u.6y 7.1.11.uu 7.1.1e.5x 7.1.1l.5v 6.1.1t.r5 7.8d.4k.me 8.1.2i.xg 7.1.2v.dm 8.1.3a.av 8.1.3k.uz 8.4.3s.rq 8.1v.4i.46 8.59.a.o9 8.5k.m.ws 9.ah.w.q3 9.3u.19.yj 9.1d.1q.c1',
+ weather2: '6.1.0.n 6.1.8.l6 6.1.q.rc 7.1.10.9i 7.1.1b.nu 8.2.1l.tb 7.1.1t.n6 7.1.20.rj 7.1.2b.rl 7.1.2s.pc 7.1.30.sx 8.1.3a.vg 8.4.3z.3u 8.1f.0.7g 8.5.9.b5 8.2d.m.qy 8.1c.y.20 9.4.1a.l1 9.5k.1q.pj 9.55.27.cx',
+ doctors2: '6.1.0.9n 6.1.11.lk 6.2.1f.js 7.1.1k.6q 7.1.20.qj 7.1.2a.m3 7.2.2k.k7 7.1.2r.iu 7.1.36.85 8.1.3g.uf 7.1.3x.dq 8.1.45.j6 8.7.4f.yb 9.1.7.6r 8.1.h.j6 9.4.z.vn 9.q.18.gy 9.r.1l.cy 9.13.1x.du 9.q.29.7m',
+ birds2: '6.1.0.6s 6.1.1b.dc 6.1.1j.2k 6.1.3d.7m 7.1.3l.qf 7.1.3z.fr 7.4b.4b.38 7.4.6.23 7.78.f.m5 8.1.q.1g 7.5.x.vb 8.4w.19.nm 8.j.1n.wl 9.1.21.g0 8.9.2f.jb 8.28.2x.xg 9.94.3b.5p 8.1t.3o.xk 9.2.3z.t2 9.23.4a.i7',
+ oceananimals: '6.2.0.v6 6.1.4.e7 6.1.l.c 7.1.w.3v 6.1.18.54 8.1.2e.4m 7.1.2p.qp 7.12.2y.g 8.1.3a.dh 8.8.5.eh 7.19.h.q8 8.an.u.x6 8.6e.15.zl 8.1.1h.b 8.1.1q.3x 8.1z.25.cf 9.5.2g.41 9.2.2u.s 9.7y.38.i2 9.3h.a.r8',
+ jungle2: '6.1.0.4u 6.1.r.6 6.1.13.br 7.1.1h.f3 7.2.1q.c6 7.1.21.h7 7.1.2h.3u 7.1.2n.qq 8.1.2y.5e 8.1.39.ug 8.1.3l.b6 7.1.3y.qg 8.a6.48.ok 8.1.e.xf 8.5u.10.z9 8.4t.1c.w3 9.80.1p.uw 9.46.2d.ih 8.75.2t.r9 9.27.3i.u2',
+ foodfun: '6.1.0.4d 6.1.6.i5 6.1.h.yx 7.1.11.rr 7.1.1b.vx 7.3.2l.k0 7.1.2u.o7 7.3.35.84 7.6j.3j.z7 7.s.u.co 7.3o.18.8 7.1d.1q.yy 8.7.20.2o 8.3m.2b.3l 8.9y.2m.ti 8.6.30.ok 9.an.3e.6n 8.3k.1.oe 9.a2.g.o8 9.1j.10.t8',
+ silly: '6.1.0.s4 6.1.t.t 6.1.17.zu 6.1.1r.2f 7.2.1v.44 7.1.25.1i 7.1.2b.1s 7.1.2l.h3 7.d.31.ab 8.2.3p.m9 8.1.9.ov 7.6.g.ck 8.1s.o.5w 8.u.13.er 8.49.1q.lx 8.57.21.dj 8.6z.2y.qy 9.93.3j.nb 8.4t.9.mh 9.4e.n.u9',
+ pets2: '6.1.0.r4 6.1.b.bt 6.2.m.ys 6.1.w.yi 7.1.15.s3 8.1.1x.fr 7.1.24.h9 7.1.2g.v4 7.1.2u.1a 8.1.31.r7 7.1.3a.kz 8.1.3j.uh 8.1.3x.wg 9.o.4c.y1 8.57.8.6 8.6.j.3k 8.9q.t.fq 9.q.18.sp 9.2x.1n.mp 9.3f.21.ss',
+ riddles5: '6.1.0.de 6.1.5.yh 6.4.d.z4 6.1.p.q5 7.1.u.px 7.1.19.3p 7.1.1i.se 7.1.1u.oe 7.1.27.ca 7.2.32.lk 7.2.3s.gx 7.3.46.d4 8.1.2.jm 7.9s.c.yn 8.13.2q.cn 8.4q.30.ns 8.41.3h.oy 8.40.42.qa 9.4p.2.uc 9.6.t.xe',
+ animalriddles: '6.1.0.92 6.1.b.q3 6.1.q.mr 7.1.11.lh 6.1.1a.pb 7.1.20.yd 7.1.2g.wv 7.1.2t.9z 7.1.36.mu 7.1e.3k.7u 7.57.0.ut 7.1.b.oi 7.1j.k.nz 8.52.14.me 8.a.1f.r8 8.4.1p.w1 9.57.21.nz 8.6.2d.9b 8.35.2r.bh 9.3u.39.sh',
+ riddles6: '6.1.0.ij 6.1.f.2x 6.1.o.sj 6.1.11.om 7.1.1e.3p 7.1.1p.g4 7.5.1w.2e 6.1.2r.or 7.1.31.ho 8.1.3c.2 8.4.3k.ah 8.7.3q.m 8.1g.7.8y 9.s.h.gm 8.13.u.l0 9.r.13.pn 9.15.1c.j2 9.j.1p.ce 9.1.25.xj 9.1g.2o.n2'
 };
 if (typeof module !== 'undefined') module.exports = GRIDS;
 
@@ -1435,8 +1445,8 @@ function greeting() { const h = new Date().getHours(); return h >= 5 && h < 12 ?
 
 /* ---------- the joke book: 100 chapters of 20 jokes ----------
    The 6 starter chapters (content.js) get their 8 extra jokes; the 94 chapters of the joke batches follow (chapters.js).
-   Grids: version 3 (chapterGrid in gen.js). Every chapter has a level that makes its grids harder, and each puzzle's grid is
-   planned in src/grids.js; the words come from the chapter's list plus the extra words in src/words.js. */
+   Grids: version 3 (chapterGrid in gen.js). Every chapter climbs 5 levels, from Easy (puzzles 1-4) to Master (17-20), and
+   each puzzle's grid is planned in src/grids.js; the words come from the chapter's list plus the extra words in src/words.js. */
 (function mergeBook() {
   if (typeof BOOK === 'undefined' || CHAPTERS.length > 6) return;
   CHAPTERS.forEach(ch => { if (BOOK.extra[ch.id]) ch.jokes = ch.jokes.concat(BOOK.extra[ch.id]); });
@@ -1460,10 +1470,10 @@ function puzzleSize(chi, i) {
   const plan = readPlan(gridPlan(chi, i)); if (plan) return plan.n;
   const j = CHAPTERS[chi].jokes[i]; return planSize(chi, i, Array.isArray(j) ? lettersOf(j[1]).length : 15);
 }
-const levelName = chi => LEVELS[levelIndex(chi)].name;
-/* The first time a player reaches a harder level, a note shows what is new: the ways words can run now. */
-function maybeLevelUp(chi) {
-  const k = levelIndex(chi);
+const levelName = i => LEVELS[levelOf(i)].name;
+/* The first time a player reaches a harder level (puzzle 5, 9, 13 or 17 of a chapter), a note shows the new ways words run. */
+function maybeLevelUp(i) {
+  const k = levelOf(i);
   if (k < 1 || (S.flags.level || 0) >= k) return;
   S.flags.level = k; save();
   setTimeout(() => { if (APP.screen === 'play' && !APP.sheet) openSheet('levelUp', { k: k }); }, 450);
@@ -1473,7 +1483,7 @@ function maybeLevelUp(chi) {
 function chapterSpec(chi, i, joke) {
   const ch = CHAPTERS[chi], j = joke || ch.jokes[i], letters = lettersOf(j[1]);
   const p = chapterGrid(chi, i, ch.id, chapterWords(ch.id), j, gridPlan(chi, i));
-  return { id: ch.id + '-' + i, kind: 'chapter', chi: chi, i: i, joke: j, letters: letters, p: p, mystery: isMystery(i), level: levelIndex(chi), title: ch.name, subtitle: 'Puzzle ' + (i + 1) + ' of ' + ch.jokes.length };
+  return { id: ch.id + '-' + i, kind: 'chapter', chi: chi, i: i, joke: j, letters: letters, p: p, mystery: isMystery(i), level: levelOf(i), title: ch.name, subtitle: 'Puzzle ' + (i + 1) + ' of ' + ch.jokes.length };
 }
 function dailyPuzzle(idx, j) {
   const letters = lettersOf(j[1]);
@@ -1949,15 +1959,16 @@ SCREENS.chapter = p => {
   const starRow = k => star(13, k >= 1 ? '#FFB800' : '#DDD6EE') + star(13, k >= 2 ? '#FFB800' : '#DDD6EE') + star(13, k >= 3 ? '#FFB800' : '#DDD6EE');
   let tiles = '';
   for (let i = 0; i < len; i++) {
+    if (i % PER_LEVEL === 0) tiles += levelHead(levelOf(i));   // one row per level: Easy, Medium, Hard, Expert, Master
     const id = ch.id + '-' + i, rec = S.solved[id], open = chapterOpen(chi, i), size = puzzleSize(chi, i);
-    const myst = isMystery(i) ? '<span class="myst" aria-hidden="true">?</span>' : '', lab = 'Puzzle ' + (i + 1) + (isMystery(i) ? ', mystery' : '');
+    const myst = isMystery(i) ? '<span class="myst" aria-hidden="true">?</span>' : '', lab = 'Puzzle ' + (i + 1) + ', ' + levelName(i) + (isMystery(i) ? ', mystery' : '');
     if (rec) tiles += '<button class="card ptile" data-act="playChapter" data-chi="' + chi + '" data-i="' + i + '" aria-label="' + lab + ', solved, play again">' + myst + '<span class="disp pnum">' + (i + 1) + '</span><span class="row" style="gap:0.0625rem">' + starRow(rec.stars) + '</span></button>';
     else if (open) tiles += '<button class="ptile next" data-act="playChapter" data-chi="' + chi + '" data-i="' + i + '" aria-label="' + lab + ', play">' + myst + '<span class="disp pnum">' + (i + 1) + '</span><span class="row" style="gap:0.1875rem;font-weight:800;font-size:.8rem">' + playTri(12, '#231A47') + 'Play</span></button>';
     else tiles += '<div class="ptile locked" aria-label="' + lab + ', locked">' + myst + '<span class="disp pnum">' + (i + 1) + '</span><span class="small" style="font-size:.7rem">' + size + '×' + size + '</span></div>';
   }
   return '<div class="screen no-tabs edge"><div style="padding:calc(0.75rem + var(--sat)) 1rem 1.125rem;background:' + ch.tint + ';border-radius:0 0 1.75rem 1.75rem;color:#231A47">' +
     '<div class="row" style="justify-content:space-between">' + backBtn('chapters', 'Back to chapters') + coinsPill() + '</div>' +
-    '<div class="row" style="margin-top:0.875rem;gap:0.875rem"><div style="width:3.5rem;height:3.5rem;flex:none;border-radius:1.125rem;background:#fff;color:' + ch.ink + ';display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 32) + '</div><div class="grow"><div class="small" style="color:' + ch.ink + ';letter-spacing:0.0375rem">CHAPTER ' + (chi + 1) + ' OF ' + CHAPTERS.length + ' · ' + levelName(chi).toUpperCase() + '</div><div class="h1" style="font-size:1.6rem;margin-top:0.125rem">' + esc(ch.name) + '</div></div></div>' +
+    '<div class="row" style="margin-top:0.875rem;gap:0.875rem"><div style="width:3.5rem;height:3.5rem;flex:none;border-radius:1.125rem;background:#fff;color:' + ch.ink + ';display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 32) + '</div><div class="grow"><div class="small" style="color:' + ch.ink + ';letter-spacing:0.0375rem">CHAPTER ' + (chi + 1) + ' OF ' + CHAPTERS.length + '</div><div class="h1" style="font-size:1.6rem;margin-top:0.125rem">' + esc(ch.name) + '</div></div></div>' +
     '<div class="row" style="margin-top:0.625rem;gap:0.375rem;font-weight:800;font-size:.9rem;color:' + ch.ink + '">' + n + ' of ' + len + ' solved · ' + star(14) + chapterStars(chi) + ' stars</div>' +
     '<div class="row" style="margin-top:0.75rem"><div class="bar grow" style="height:0.625rem;background:#fff"><i style="width:' + Math.round(n / len * 100) + '%;background:' + ch.color + '"></i></div><span class="pill" style="height:1.75rem;flex:none;background:#fff;color:#8A5A00">' + icon('gift', 16) + '100 + badge</span></div></div>' +
     '<div class="ptiles">' + tiles + '</div>' +
@@ -2092,12 +2103,17 @@ SCREENS.settings = () => {
 
 /* ---------- sheets ---------- */
 SHEETS.howto = () => '<div class="h1" style="font-size:1.75rem">How to play</div><div style="margin-top:1rem;display:flex;flex-direction:column;gap:1rem">' +
-  howRow('<div style="position:relative;width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:0.5625rem;right:0.5625rem;top:1rem;height:1.5rem;border-radius:62.4375rem;background:#FFC2B3;border:0.125rem solid #E8735A"></div><div class="disp" style="position:relative;font-size:1rem;letter-spacing:0.3125rem;padding-left:0.3125rem;color:#231A47">MUG</div></div>', 'Find the words', 'Drag across a word, or tap its first and last letter. Later chapters hide words diagonally and backwards, too.') +
+  howRow('<div style="position:relative;width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:0.5625rem;right:0.5625rem;top:1rem;height:1.5rem;border-radius:62.4375rem;background:#FFC2B3;border:0.125rem solid #E8735A"></div><div class="disp" style="position:relative;font-size:1rem;letter-spacing:0.3125rem;padding-left:0.3125rem;color:#231A47">MUG</div></div>', 'Find the words', 'Drag across a word, or tap its first and last letter. Every chapter gets harder as you go: later puzzles hide words diagonally and backwards.') +
   howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center;gap:0.25rem"><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">H</div><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">A</div></div>', 'The leftover letters spell the punchline', 'After the last word, they light up in order.') +
   howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('smile', 28) + '</div>', 'Nothing can be failed', 'No timer, no lives. A wrong line costs nothing.') +
   '</div><button class="btn" style="margin-top:1.5rem" data-act="closeSheet">Let\'s play</button>';
+/* Every chapter climbs 5 levels, one row of 4 puzzles each. The chapter screen names each row; a level's color is only
+   a helper next to its name. */
+const LEVEL_WAYS = ['across and down', '+ diagonal', '+ backwards', '+ upwards', 'every way'];
+const LEVEL_COLOR = ['#1E8A5C', '#2F7DE1', '#E07B12', '#D64545', '#6B3FD9'];
+const levelHead = k => '<div class="lvhead" style="grid-column:1/-1"><span class="lvdot" style="background:' + LEVEL_COLOR[k] + '"></span><b>' + LEVELS[k].name.toUpperCase() + '</b><span>· ' + LEVEL_WAYS[k] + '</span></div>';
 /* A new level: what is new, and a compass of the 8 ways a word can run (the new ones lit up). */
-const LEVEL_NEWS = ['', 'From now on, words can also run diagonally.', 'From now on, words can also run backwards, and diagonally up.', 'Words can also run upwards now, in bigger grids with more words.', 'Words can run every way now, and they cross more often. Good luck!'];
+const LEVEL_NEWS = ['', 'From puzzle 5 of every chapter, words can also run diagonally.', 'From puzzle 9 of every chapter, words can also run backwards, and diagonally up.', 'From puzzle 13 of every chapter, words can also run upwards, in bigger grids.', 'The last 4 puzzles of every chapter: words run every way and cross more often. Good luck!'];
 SHEETS.levelUp = p => {
   const k = Math.max(1, Math.min(LEVELS.length - 1, Number(p.k) || 1)), lv = LEVELS[k], before = LEVELS[k - 1].dirs;
   const ROT = { R: 0, DR: 45, D: 90, DL: 135, L: 180, UL: 225, U: 270, UR: 315 };
@@ -2172,7 +2188,7 @@ function startPlay(spec, mode) {
   };
   if (mode === 'chapter') { S.lastChapter = CHAPTERS[spec.chi].id; save(); preloadInterstitial(); }
   go('play');
-  if (mode === 'chapter') maybeLevelUp(spec.chi);
+  if (mode === 'chapter') maybeLevelUp(spec.i);
 }
 function persistPlay() {
   const pl = APP.play; if (!pl || pl.done || (pl.mode !== 'chapter' && pl.mode !== 'daily')) return;
@@ -2235,7 +2251,7 @@ SCREENS.play = () => {
       '<div class="row ptop"><button class="iconbtn glass" style="' + (dark ? '' : 'background:rgba(35,26,71,.12);color:#231A47') + '" data-act="leavePlay" aria-label="Back">' + icon('back', 22) + '</button>' +
       '<div class="grow" style="color:' + ink + '"><div class="ptitle">' + esc(joke ? 'A joke for you' : sp.title) + '</div><div class="psub">' + esc(joke ? 'Find the words to get the punchline' : sp.subtitle + (sp.mystery ? ' · Mystery' : '') + (pl.replay ? ' · Replay' : '')) + '</div></div>' +
       (joke ? '' : '<div class="coins">' + coin(22) + fmt(S.coins) + '</div>') + '</div></div>' +
-      '<div class="pjoke"><div class="lab">THE JOKE</div><div class="disp q">' + esc(sp.joke[0]) + '</div></div>';
+      '<div class="pjoke"><div class="lab row" style="justify-content:space-between">THE JOKE' + (sp.kind === 'chapter' ? '<span class="lvtag"><span class="lvdot" style="background:' + LEVEL_COLOR[sp.level] + '"></span>' + LEVELS[sp.level].name.toUpperCase() + '</span>' : '') + '</div><div class="disp q">' + esc(sp.joke[0]) + '</div></div>';
   }
   const status = recv || pl.done ? '' : '<div id="status" class="pstatus" style="color:' + statusColor + '">' + esc(pl.status || (pl.video ? 'Punchline: ' + sp.joke[1] : pl.found.size + ' of ' + p.words.length + ' words found')) + '</div>';
   let foot = '';
