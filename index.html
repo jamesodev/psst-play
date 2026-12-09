@@ -261,6 +261,10 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
 .lvdot{width:0.625rem;height:0.625rem;border-radius:62.4375rem;flex:none}
 .lvtag{display:inline-flex;align-items:center;gap:0.3125rem;color:var(--ink2);letter-spacing:0.05rem}
 .lvtag .lvdot{width:0.5rem;height:0.5rem}
+/* website on Android: open the shared message or joke in the app */
+.appbar{display:flex;align-items:center;gap:0.625rem;padding:0.5625rem 0.625rem 0.5625rem 0.875rem;border-radius:1rem;background:#231A47;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;text-align:left;box-shadow:0 0.1875rem 0 rgba(0,0,0,.22)}
+.appbar .go{margin-left:auto;flex:none;background:#FFC93C;color:#231A47;border-radius:62.4375rem;padding:0.4375rem 0.8125rem;font-weight:800;box-shadow:0 0.125rem 0 #E2A611}
+.apppill{flex:none;display:inline-flex;align-items:center;height:2.25rem;padding:0 0.875rem;border-radius:62.4375rem;background:#FFC93C;color:#231A47;font-weight:800;font-size:.86rem;text-decoration:none;white-space:nowrap;box-shadow:0 0.1875rem 0 #E2A611}
 
 </style>
 </head>
@@ -1206,6 +1210,7 @@ Object.assign(ICONS, {
 
 /* Psst! core: save, dates, coins and levels, goals, streak, puzzle specs, messages, platform. */
 const APP_URL = 'https://jamesodev.github.io/psst-play/';  // where shared links open: the game's website (set by build.py)
+const APP_PACKAGE = 'com.psstgame.app';   // the Android app (android/app/build.gradle)
 const BUILD = 'local';  // the GitHub build number in the Android app
 const KIND = 'site';    // 'app' (the Android app), 'site' (the public website) or 'test' (the test page): set by build.py
 /* The public website is a free taste: the first 6 chapters and anything a friend shares. The rest is in the app,
@@ -1663,6 +1668,17 @@ async function readBackup(code) {
 const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
 const PLUG = CAP ? (CAP.Plugins || {}) : {};
 const NATIVE = !!CAP;
+/* The website on an Android phone. A shared link can open here even when the friend has the app (Android had not
+   checked the link yet, or a chat app opened it in its own browser). One tap on the "Open in app" link then opens the
+   app with the same message or joke. The link names the app, so it works without Android's link check; an Android
+   "intent" link can't carry a #, so the code goes in ?k= (codeFromUrl reads both). Without the app, the phone comes
+   back to this page with the code. */
+const ANDROID_WEB = !NATIVE && /Android/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+function appIntent(code) {
+  const page = APP_URL.replace(/[#?].*$/, '');
+  return 'intent://' + page.replace(/^https?:\/\//, '') + '?k=' + encodeURIComponent(code) + '#Intent;scheme=https;package=' + APP_PACKAGE +
+    ';S.browser_fallback_url=' + encodeURIComponent(page + '#' + code) + ';end';
+}
 async function shareText(text, url) {
   if (PLUG.Share) { try { await PLUG.Share.share({ title: 'Psst!', text: text, url: url, dialogTitle: 'Send with' }); return 'shared'; } catch (e) { return 'cancel'; } }
   try { await navigator.clipboard.writeText(text + ' ' + url); return 'copied'; } catch (e) { return 'manual'; }
@@ -2250,7 +2266,7 @@ SCREENS.play = () => {
       (mode === 'tiny' ? '' : scene(spot.id, 'xMaxYMin') + '<div class="scrim" style="background:linear-gradient(90deg,' + fade(spot.bg, 0.94) + ' 0%,' + fade(spot.bg, 0.8) + ' 45%,' + fade(spot.bg, 0) + ' 100%)"></div>') +
       '<div class="row ptop"><button class="iconbtn glass" style="' + (dark ? '' : 'background:rgba(35,26,71,.12);color:#231A47') + '" data-act="leavePlay" aria-label="Back">' + icon('back', 22) + '</button>' +
       '<div class="grow" style="color:' + ink + '"><div class="ptitle">' + esc(joke ? 'A joke for you' : sp.title) + '</div><div class="psub">' + esc(joke ? 'Find the words to get the punchline' : sp.subtitle + (sp.mystery ? ' · Mystery' : '') + (pl.replay ? ' · Replay' : '')) + '</div></div>' +
-      (joke ? '' : '<div class="coins">' + coin(22) + fmt(S.coins) + '</div>') + '</div></div>' +
+      (joke ? appLinkPill() : '<div class="coins">' + coin(22) + fmt(S.coins) + '</div>') + '</div></div>' +
       '<div class="pjoke"><div class="lab row" style="justify-content:space-between">THE JOKE' + (sp.kind === 'chapter' ? '<span class="lvtag"><span class="lvdot" style="background:' + LEVEL_COLOR[sp.level] + '"></span>' + LEVELS[sp.level].name.toUpperCase() + '</span>' : '') + '</div><div class="disp q">' + esc(sp.joke[0]) + '</div></div>';
   }
   const status = recv || pl.done ? '' : '<div id="status" class="pstatus" style="color:' + statusColor + '">' + esc(pl.status || (pl.video ? 'Punchline: ' + sp.joke[1] : pl.found.size + ' of ' + p.words.length + ' words found')) + '</div>';
@@ -2511,11 +2527,14 @@ SCREENS.result = () => {
 };
 
 /* ---------- a friend's message: open, reveal, after ---------- */
+const appLinkBar = () => ANDROID_WEB && linkCode ? '<a class="appbar" href="' + esc(appIntent(linkCode)) + '">' + icon('phone', 18) + '<span>Got the Psst! app?</span><span class="go">Open in app</span></a>' : '';
+const appLinkPill = () => ANDROID_WEB && linkCode ? '<a class="apppill" href="' + esc(appIntent(linkCode)) + '">Open in app</a>' : '';
 SCREENS.rOpen = () => {
   const sp = APP.recv, x = sp.design, who = sp.msg.n || 'Someone';
   return '<div class="screen no-tabs" style="background:' + x.bg + ';color:#231A47;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(1.125rem + var(--sat)) 1.5rem calc(7.5rem + var(--sab))">' +
     '<div class="disp" style="height:2.125rem;padding:0 0.875rem;border-radius:62.4375rem;background:#FFC93C;box-shadow:0 0.1875rem 0 #E2A611;display:flex;align-items:center;font-size:1.125rem;font-weight:700">Psst!</div>' +
-    '<div class="popin" style="position:relative;margin-top:2.125rem;width:15.625rem;height:11.875rem"><svg width="250" height="190" viewBox="0 0 250 190" aria-hidden="true" style="position:absolute;left:0;top:0;width:15.625rem;height:11.875rem"><rect x="10" y="40" width="230" height="140" rx="18" fill="rgba(0,0,0,.08)"/><rect x="10" y="32" width="230" height="140" rx="18" fill="#FFFFFF"/><path d="M14 44 L125 118 L236 44" fill="none" stroke="' + x.tile + '" stroke-width="5" stroke-linejoin="round"/></svg><div aria-hidden="true" class="disp" style="position:absolute;left:5.5625rem;top:5.125rem;width:4.5rem;height:4.5rem;border-radius:62.4375rem;background:' + x.accent + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.125rem;font-weight:700;transform:rotate(-10deg)">Psst!</div></div>' +
+    (appLinkBar() ? '<div style="margin-top:1rem;width:100%;max-width:22.5rem">' + appLinkBar() + '</div>' : '') +
+    '<div class="popin" style="position:relative;margin-top:' + (appLinkBar() ? 22 : 34) + 'px;width:15.625rem;height:11.875rem"><svg width="250" height="190" viewBox="0 0 250 190" aria-hidden="true" style="position:absolute;left:0;top:0;width:15.625rem;height:11.875rem"><rect x="10" y="40" width="230" height="140" rx="18" fill="rgba(0,0,0,.08)"/><rect x="10" y="32" width="230" height="140" rx="18" fill="#FFFFFF"/><path d="M14 44 L125 118 L236 44" fill="none" stroke="' + x.tile + '" stroke-width="5" stroke-linejoin="round"/></svg><div aria-hidden="true" class="disp" style="position:absolute;left:5.5625rem;top:5.125rem;width:4.5rem;height:4.5rem;border-radius:62.4375rem;background:' + x.accent + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.125rem;font-weight:700;transform:rotate(-10deg)">Psst!</div></div>' +
     '<div class="h1" style="margin-top:1.75rem;font-size:2rem">' + esc(who) + ' hid a secret message for you</div>' +
     '<div style="margin-top:0.75rem;font-size:1.05rem;font-weight:700;line-height:1.4;color:' + x.ink + '">Find the ' + sp.p.words.length + ' words and the leftover letters will spell it.</div>' +
     '<button class="btn purple" style="margin-top:1.75rem;max-width:22.5rem" data-act="recvStart">Start</button>' +
@@ -2727,11 +2746,18 @@ async function toggleRemind() {
 
 /* ---------- shared links tapped while the app is installed (Android App Links) ---------- */
 let lastAppUrl = '';
+let linkCode = '';   // the code of the message or joke link that is open (for the website's "Open in app" link)
+/* A shared link's code: after # (every shared link), or in ?k= (the website's "Open in app" link, see appIntent). */
+function codeFromUrl(u) {
+  u = String(u || ''); const i = u.indexOf('#'); let h = i >= 0 ? u.slice(i + 1) : '';
+  if (h.indexOf('psst') !== 0) { const m = /[?&]k=([^&#]+)/.exec(u); try { h = m ? decodeURIComponent(m[1]) : ''; } catch (e) { h = ''; } }
+  return h.indexOf('psst') === 0 ? h : '';
+}
 function openAppUrl(url) {
   url = String(url || ''); if (!url || url === lastAppUrl) return false;
   lastAppUrl = url;
-  const i = url.indexOf('#'), h = i >= 0 ? url.slice(i + 1) : '';
-  if (h.indexOf('psst') !== 0) return false;
+  const h = codeFromUrl(url);
+  if (!h) return false;
   closeSheet(); return openLink(h);
 }
 
@@ -2981,6 +3007,7 @@ setInterval(() => {
 }, 10000);
 
 function openLink(h) {
+  linkCode = h;
   if (h.indexOf('psst-') === 0) {
     const m = decodeMsg(h);
     if (!m) { openSheet('info', { title: 'This link looks broken', text: 'Ask your friend to send it again.' }); return false; }
@@ -3028,9 +3055,9 @@ if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { go: go,
   try {
     applySettings();
     const start = async () => {
-      let h = (location.hash || '').slice(1);
+      let h = codeFromUrl(location.href);
       if (!h && PLUG.App && PLUG.App.getLaunchUrl) {   // the app was opened by tapping a shared link
-        try { const r = await withTimeout(PLUG.App.getLaunchUrl(), 800), u = (r && r.url) || '', i = u.indexOf('#'); if (i >= 0) { h = u.slice(i + 1); lastAppUrl = u; } } catch (e) { /* no link */ }
+        try { const r = await withTimeout(PLUG.App.getLaunchUrl(), 800), u = (r && r.url) || '', c = codeFromUrl(u); if (c) { h = c; lastAppUrl = u; } } catch (e) { /* no link */ }
       }
       if (h && openLink(h)) { /* opened a message or joke link */ }
       else if (FIRST_OPEN) startOnboarding();
