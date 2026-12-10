@@ -224,7 +224,7 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
 /* joke book badges */
 .badge{width:4rem;flex:none;display:flex;flex-direction:column;align-items:center;gap:0.375rem}
 .bdg{width:3.375rem;height:3.375rem;flex:none;border-radius:62.4375rem;display:flex;align-items:center;justify-content:center;border:0.1562rem dashed var(--line);color:var(--ink2)}
-.badge.won .bdg{border:0}
+.hscroll.badges{gap:0.75rem;padding-top:0.5rem;padding-bottom:0.5rem}
 .blab{font-size:.68rem;font-weight:800;line-height:1.2;text-align:center;color:var(--ink2)}
 .badge.won .blab{color:var(--ink)}
 /* settings: a segmented control */
@@ -271,6 +271,14 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
 .hb.unlock .hi{animation:hbpop .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes hbpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.hb.unlock .hi{animation:none}}
+/* the video loading card (watchVideo): darker cover, a small centered card, nothing to tap */
+.veil.wait{background:rgba(23,18,52,.72)}
+.veil.wait .sheet{max-width:18.75rem}
+/* chapter complete (SCREENS.chapterDone): a short burst of confetti */
+.confetti{position:absolute;left:0;right:0;top:0;height:26.25rem;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-1.5rem;border-radius:0.125rem;opacity:0;animation-name:confet;animation-timing-function:cubic-bezier(.3,.6,.6,1);animation-fill-mode:forwards}
+@keyframes confet{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(25rem) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
 
 </style>
 </head>
@@ -1516,6 +1524,12 @@ const freeDone = () => CHAPTERS.every((c, k) => inApp(k) || chapterDone(k));   /
 function chapterSolvedCount(chi) { const ch = CHAPTERS[chi]; let n = 0; for (let i = 0; i < ch.jokes.length; i++) if (S.solved[ch.id + '-' + i]) n++; return n; }
 function chapterStars(chi) { const ch = CHAPTERS[chi]; let n = 0; for (let i = 0; i < ch.jokes.length; i++) { const s = S.solved[ch.id + '-' + i]; if (s) n += s.stars; } return n; }
 const chapterDone = chi => chapterSolvedCount(chi) === chLen(chi);
+/* After finishing chapter chi: the next chapter along (wrapping round) that still has jokes to find, and its first
+   unsolved puzzle; null when the whole book is done. */
+function nextChapterAfter(chi) {
+  for (let d = 1; d < CHAPTERS.length; d++) { const k = (chi + d) % CHAPTERS.length; for (let i = 0; i < chLen(k); i++) if (!S.solved[CHAPTERS[k].id + '-' + i]) return { chi: k, i: i }; }
+  return null;
+}
 function nextChapterPuzzle() {
   const order = [CHAPTERS.findIndex(c => c.id === S.lastChapter)].concat(CHAPTERS.map((c, k) => k)).filter(k => k >= 0);
   for (const chi of order) for (let i = 0; i < chLen(chi); i++) { const id = CHAPTERS[chi].id + '-' + i; if (!S.solved[id] && chapterOpen(chi, i)) return { chi: chi, i: i }; }
@@ -1756,21 +1770,25 @@ let rewardedAt = 0, interAt = 0, interLoading = false;
 /* true: reward earned. false: closed early. null: no video could load (no reward then, in the app).
    'gone': the player closed the "loading" sheet before the video was ready. Then it is NEVER shown: it stays loaded
    for the next time they ask for a video. (Before, it played a few seconds later, in the middle of a puzzle.) */
-async function nativeRewarded(stillWanted) {
-  const wanted = () => !stillWanted || stillWanted();
-  await admobInit(); if (!admobReady) return wanted() ? null : 'gone';
-  for (let tries = 0; tries < 2; tries++) {
-    if (!fresh(rewardedAt)) {
-      try { await withTimeout(PLUG.AdMob.prepareRewardVideoAd({ adId: ADMOB_IDS.rewarded, isTesting: !ADS_REAL }), 12000); rewardedAt = Date.now(); }
-      catch (e) { return wanted() ? null : 'gone'; }
-    }
-    if (!wanted()) return 'gone';
-    rewardedAt = 0;
-    try { const r = await PLUG.AdMob.showRewardVideoAd(); return !!r; }
-    catch (e) { if (e && e.code === 'REWARDED_AD_CANCELLED') return false; }   // else it was too old: load a new one, once
-  }
-  return null;
+/* One video loads at a time, and one that finishes after the player stopped waiting is kept (rewardedAt) for next time. */
+let rewardedLoading = null;
+function loadRewarded() {
+  if (!rewardedLoading) rewardedLoading = PLUG.AdMob.prepareRewardVideoAd({ adId: ADMOB_IDS.rewarded, isTesting: !ADS_REAL })
+    .then(() => { rewardedAt = Date.now(); rewardedLoading = null; }, e => { rewardedLoading = null; throw e; });
+  return rewardedLoading;
 }
+async function nativeRewarded(stillWanted, until, onShow) {
+  // until: the time the player stops waiting (the loading card closes then); a video ready later stays loaded for next time.
+  const wanted = () => !stillWanted || stillWanted(), end = until || Date.now() + 20000, left = () => Math.max(1, end - Date.now());
+  try { await withTimeout(admobInit(), left()); } catch (e) { /* too slow */ }
+  if (!admobReady) return wanted() ? null : 'gone';
+  for (let tries = 0; tries < 2; tries++) {
+    if (!fresh(rewardedAt)) { try { await withTimeout(loadRewarded(), Math.min(12000, left())); } catch (e) { return wanted() ? null : 'gone'; } }
+    if (!wanted()) return 'gone';
+    if (Date.now() > end) return null;   // ready too late: the player was told there is no video
+    rewardedAt = 0; if (onShow) onShow();
+    try { const r = await PLUG.AdMob.showRewardVideoAd(); return !!r; } catch (e) { if (e && e.code === 'REWARDED_AD_CANCELLED') return false; } }
+  return null; }
 /* Full-screen ads load quietly in the background and show only if one is already there at the moment the player
    taps Next: the game never waits for an ad, and an ad can't pop up later in the middle of a puzzle. */
 function preloadInterstitial() {
@@ -2005,17 +2023,18 @@ SCREENS.book = p => {
   if (f === 'fav') list = list.filter(b => b.fav);
   else if (f === 'daily') list = list.filter(b => b.id.indexOf('daily-') === 0);
   else if (f !== 'all') list = list.filter(b => b.id.indexOf(f + '-') === 0);
+  // newest first: the badge just won and the chapter being played now come first, even after many chapters
+  const last = {}; S.book.forEach(b => { const c = b.id.split('-')[0]; if (!(last[c] >= b.at)) last[c] = b.at; });
   const won = [], next = [];
-  CHAPTERS.forEach((ch, k) => { const n = chapterSolvedCount(k); if (n === chLen(k)) won.push(badge(true, ch.icon, ch.short, ch)); else if (n) next.push({ n: n / chLen(k), b: badge(false, ch.icon, ch.short, ch) }); });
-  next.sort((a, b) => b.n - a.n);
-  const streakBadge = badge(S.daily.best >= 7, 'flame', '7-day streak', { color: '#FF7A2F', tint: '#FFEBDD', ink: '#B54708' });
-  const badges = won.concat(streakBadge.won ? [streakBadge] : []).concat(next.slice(0, 4).map(x => x.b)).concat(streakBadge.won ? [] : [streakBadge]);
-  const have = {}; S.book.forEach(b => { have[b.id.split('-')[0]] = 1; });
-  const chips = [['all', 'All'], ['fav', 'Favorites'], ['daily', 'Daily']].concat(CHAPTERS.filter(c => have[c.id]).map(c => [c.id, c.short]));
+  CHAPTERS.forEach((ch, k) => { const n = chapterSolvedCount(k); if (n === chLen(k)) won.push({ at: last[ch.id] || 0, k: k, b: badge(true, ch.icon, ch.short, ch) }); else if (n) next.push({ n: n / chLen(k), b: badge(false, ch.icon, ch.short, ch) }); });
+  won.sort((a, b) => b.at - a.at || a.k - b.k); next.sort((a, b) => b.n - a.n);
+  const streakBadge = badge(S.daily.best >= 7, 'fire', '7-day streak', { color: '#FF7A2F', tint: '#FFEBDD', ink: '#B54708' });
+  const badges = won.map(x => x.b).concat(streakBadge.won ? [streakBadge] : []).concat(next.slice(0, 4).map(x => x.b)).concat(streakBadge.won ? [] : [streakBadge]);
+  const chips = [['all', 'All'], ['fav', 'Favorites'], ['daily', 'Daily']].concat(CHAPTERS.filter(c => last[c.id]).sort((a, b) => last[b.id] - last[a.id]).map(c => [c.id, c.short]));
   const shown = Math.max(40, Number(p.more) || 0), more = list.length - shown;
   return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Joke book</div><div class="sub">' + S.book.length + (S.book.length === 1 ? ' joke' : ' jokes') + ' collected</div></div>' + coinsPill() + '</div>' +
-    '<div class="sec" style="margin-top:1rem">BADGES · ' + won.length + ' OF ' + CHAPTERS.length + ' CHAPTERS</div><div class="hscroll" style="gap:0.75rem">' + badges.map(b => b.html).join('') + '</div>' +
-    '<div class="hscroll" style="margin-top:0.875rem">' + chips.map(c => '<button class="chip fchip' + (f === c[0] ? ' on' : '') + '" data-act="bookFilter" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + esc(c[1]) + '</button>').join('') + '</div>' +
+    '<div class="sec" style="margin-top:1rem">BADGES · ' + won.length + ' OF ' + CHAPTERS.length + ' CHAPTERS</div><div class="hscroll badges" data-keepx="badges">' + badges.map(b => b.html).join('') + '</div>' +
+    '<div class="hscroll" data-keepx="chips" style="margin-top:0.625rem">' + chips.map(c => '<button class="chip fchip' + (f === c[0] ? ' on' : '') + '" data-act="bookFilter" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + esc(c[1]) + '</button>').join('') + '</div>' +
     '<div style="margin:0.875rem 1rem 0;display:flex;flex-direction:column;gap:0.75rem">' + (list.length ? list.slice(0, shown).map(b => {
       const chId = b.id.split('-')[0], ch = CHAPTERS.find(c => c.id === chId);
       const tag = ch ? '<span class="pill" style="background:' + ch.tint + ';color:' + ch.ink + '">' + icon(ch.icon, 13) + esc(ch.short) + '</span>' : '<span class="pill" style="background:var(--brand-soft);color:var(--brand-ink)">' + icon('calendar', 13) + 'Daily</span>';
@@ -2024,7 +2043,7 @@ SCREENS.book = p => {
     }).join('') + (more > 0 ? '<button class="btn mid ghost" data-act="bookMore" data-n="' + (shown + 40) + '">Show ' + Math.min(40, more) + ' more</button>' : '') : '<div class="card" style="padding:1.375rem;text-align:center"><div class="h2">' + (f === 'all' ? 'Your first joke lands here' : 'Nothing here yet') + '</div><div class="small" style="margin-top:0.375rem">' + (f === 'fav' ? 'Tap the heart on a joke to keep it here.' : 'Every joke you finish or reveal is saved, setup and punchline.') + '</div></div>') + '</div></div>';
 };
 function badge(won, ic, label, c) {
-  return { won: won, html: '<div class="badge' + (won ? ' won' : '') + '"><span class="bdg" style="' + (won ? 'background:' + c.tint + ';color:' + c.ink + ';box-shadow:0 0 0 0.1875rem var(--card),0 0 0 0.3438rem ' + c.color : '') + '">' + icon(ic, 25) + '</span><span class="blab">' + esc(label) + '</span></div>' };
+  return { won: won, html: '<div class="badge' + (won ? ' won' : '') + '"><span class="bdg" style="' + (won ? 'background:' + c.tint + ';color:' + c.ink + ';border:0.1875rem solid ' + c.color + ';box-shadow:inset 0 0 0 0.1875rem var(--card)' : '') + '">' + icon(ic, 25) + '</span><span class="blab">' + esc(label) + '</span></div>' };
 }
 function timeAgo(t) { const k = todayKey(new Date(t)), d = dayNum(todayKey()) - dayNum(k); return d === 0 ? 'Today' : d === 1 ? 'Yesterday' : shortDate(k); }
 
@@ -2201,7 +2220,10 @@ SHEETS.links = p => {
 SHEETS.info = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.title) + '</div><div class="sub" style="margin-top:0.625rem;line-height:1.5">' + esc(p.text) + '</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">OK</button>';
 SHEETS.buy = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.name) + '</div><div class="sub" style="margin-top:0.5rem">$' + esc(p.price) + '</div><div class="small" style="margin-top:0.875rem;padding:0.625rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink);line-height:1.4">Test purchase: no money is charged. In the real app, Google Play asks you to confirm here.</div><button class="btn mid" style="margin-top:1.125rem" data-act="buyConfirm">Buy for $' + esc(p.price) + ' (test)</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
 SHEETS.poor = p => '<div class="h1" style="font-size:1.55rem">Not enough coins</div><div class="sub" style="margin-top:0.5rem">This hint costs ' + p.cost + ' coins. You have ' + fmt(S.coins) + '.</div>' + (VIDEOS ? (freeVideosLeft() ? '<button class="btn mid" style="margin-top:1.125rem" data-act="freeCoins">' + icon('video', 20) + 'Watch a video: +50 coins</button>' : '<div class="small" style="margin-top:0.875rem">No more free-coin videos today. Puzzles and daily goals give coins too.</div>') + '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="go" data-to="shop">Go to the shop</button>' : '<div class="small" style="margin-top:0.75rem;line-height:1.4">Each word you find gives 5 coins, and a solved puzzle gives up to 35.</div>') + '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
-SHEETS.video = p => '<div style="text-align:center"><div class="small" style="letter-spacing:0.0625rem">' + (p.loading ? 'LOADING VIDEO' : 'TEST VIDEO') + '</div><div id="vidring" class="disp' + (p.loading ? ' spin' : '') + '" style="margin:1.125rem auto 0;width:7.5rem;height:7.5rem;border-radius:62.4375rem;border:0.5rem solid var(--brand-soft);border-top-color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:2.4rem">' + (p.loading ? '' : '5') + '</div>' +
+SHEETS.video = p => p.loading ? '<div style="text-align:center;padding:0.375rem 0.25rem 0.25rem" role="status" aria-live="polite"><div class="small" style="letter-spacing:0.0625rem">LOADING VIDEO</div>' +
+    '<div class="spin" style="margin:1rem auto 0;width:4.75rem;height:4.75rem;border-radius:62.4375rem;border:0.4375rem solid var(--brand-soft);border-top-color:var(--brand)"></div>' +
+    '<div class="h2" style="margin-top:1rem">' + esc(p.reward || 'Reward') + '</div><div class="small" style="margin-top:0.375rem;line-height:1.4">One moment, the video is on its way.</div></div>' :
+  '<div style="text-align:center"><div class="small" style="letter-spacing:0.0625rem">' + (p.loading ? 'LOADING VIDEO' : 'TEST VIDEO') + '</div><div id="vidring" class="disp' + (p.loading ? ' spin' : '') + '" style="margin:1.125rem auto 0;width:7.5rem;height:7.5rem;border-radius:62.4375rem;border:0.5rem solid var(--brand-soft);border-top-color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:2.4rem">' + (p.loading ? '' : '5') + '</div>' +
   '<div class="h2" style="margin-top:1rem">' + esc(p.reward || 'Reward') + '</div><div class="small" style="margin-top:0.375rem;line-height:1.4">' + (p.loading ? 'One moment, the video is on its way.' : 'Test page: in the app, a short video ad plays here. Closing early gives nothing.') + '</div></div><button class="link" style="margin-top:0.75rem" data-act="videoClose">Close</button>';
 SHEETS.ad = () => '<div style="text-align:center"><div class="small" style="letter-spacing:0.0625rem">TEST AD</div><div class="h1" style="margin-top:0.625rem;font-size:1.6rem">A full-screen ad shows here</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Only between chapter puzzles, at least 4 minutes apart, never two puzzles in a row. Remove Ads ends them.</div><div id="adcount" class="disp" style="margin-top:1rem;font-size:2rem">3</div></div><button id="adclose" class="btn mid" style="margin-top:0.875rem" data-act="adClose" disabled>Close ad</button>';
 SHEETS.report = () => '<div class="h1" style="font-size:1.6rem">Report this message</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">What is wrong with it? ' + (SUPPORT_EMAIL ? 'We block the sender on this ' + (NATIVE ? 'phone' : 'device') + ', and your email app opens so the report reaches the Psst! team.' : 'We block the sender on this ' + (NATIVE ? 'phone' : 'device') + ' and keep a note of it.') + '</div><div style="margin-top:0.875rem;display:flex;flex-direction:column;gap:0.5rem">' + ['Rude', 'Harassing', 'Adult', 'Spam', 'Something else'].map(r => '<button class="btn mid ghost" data-act="reportSend" data-r="' + r + '">' + r + '</button>').join('') + '</div><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
@@ -2491,7 +2513,7 @@ function finishPuzzle(via) {
   pl.done = true; pl.tapStart = -1;
   if (pl.mode === 'chapter' || pl.mode === 'daily') {
     const stars = pl.hints === 0 ? 3 : pl.hints === 1 ? 2 : 1, first = !S.solved[sp.id];
-    let fin = 0, extra = 0, daily = 0;
+    let fin = 0, extra = 0, daily = 0, chapter = false;
     if (first) {
       fin = 20 + 5 * stars;
       if (via === 'iknow') extra = 10 + 5 * (sp.p.words.length - pl.found.size);
@@ -2500,11 +2522,11 @@ function finishPuzzle(via) {
       S.solvedCount += 1;
       goalBump('solve'); if (pl.hints === 0) goalBump('nohint'); if (via === 'iknow') goalBump('iknow');
       if (sp.kind === 'daily') { const r = finishDailyStreak(sp.key); daily = r.reward; S.coins += daily; APP.lastDailyReward = daily; goalBump('daily'); planReminders(); if (r.gift) toast('Day 7 gift: a free Word hint!'); }
-      if (sp.kind === 'chapter' && chapterDone(sp.chi)) { S.coins += 100; toast(CHAPTERS[sp.chi].name + ' complete! +100 coins and a badge'); }
+      if (sp.kind === 'chapter' && chapterDone(sp.chi)) { S.coins += CHAPTER_GIFT; chapter = true; }   // the celebration: SCREENS.chapterDone
     }
     addToBook(sp);
     delete S.inprog[sp.id];
-    pl.result = { stars: stars, fin: fin, extra: extra, daily: daily, words: pl.coinsWords, bonus: pl.coinsBonus, first: first, via: via, doubled: false };
+    pl.result = { stars: stars, fin: fin, extra: extra, daily: daily, words: pl.coinsWords, bonus: pl.coinsBonus, first: first, via: via, doubled: false, chapter: chapter };
     save();
   }
   if (via === 'iknow') pl.lit = sp.p.empty.length;
@@ -2553,9 +2575,50 @@ SCREENS.result = () => {
       (r.doubled ? '<span class="pill" style="margin-left:auto;background:var(--good-bg);color:var(--good)">Doubled</span>' : VIDEOS ? '<button class="chip" style="margin-left:auto;background:#231A47;color:#fff;height:2.5rem" data-act="doubleCoins">' + icon('video', 16) + 'Double</button>' : '') + '</div>'
       : '<div class="small" style="text-align:center;margin-top:0.75rem">Replays are just for fun: no coins this time.</div>') +
     '<div class="row small" style="justify-content:center;margin-top:0.75rem;gap:0.375rem">' + icon('book', 16) + 'Saved to your joke book.</div>' +
-    '<button class="btn" style="margin-top:1rem" data-act="' + (isDaily ? 'go' : 'nextJoke') + '" data-to="streak">' + (isDaily ? 'See your streak' : 'Next joke') + icon('chev', 22) + '</button>' +
+    (r.chapter ? '<div class="row" style="justify-content:center;margin-top:0.875rem;gap:0.5rem;font-weight:800;color:' + CHAPTERS[sp.chi].ink + '">' + icon('sparkle', 18) + 'You finished ' + esc(CHAPTERS[sp.chi].name) + '!</div>' +
+      '<button class="btn" style="margin-top:0.75rem" data-act="go" data-to="chapterDone" data-chi="' + sp.chi + '">Collect your badge' + icon('chev', 22) + '</button>' :
+      '<button class="btn" style="margin-top:1rem" data-act="' + (isDaily ? 'go' : 'nextJoke') + '" data-to="streak">' + (isDaily ? 'See your streak' : 'Next joke') + icon('chev', 22) + '</button>') +
     '<div class="row" style="margin-top:0.875rem;gap:0.625rem;flex-wrap:wrap"><button class="btn mid ghost" style="flex:1 1 8.75rem;font-size:.95rem" data-act="sendJoke" data-id="' + esc(sp.id) + '">' + icon('send', 18) + 'Send this joke</button>' +
-    (opened('home') ? '<button class="btn mid ghost" style="flex:1 1 8.75rem;font-size:.95rem;color:var(--ink)" data-act="go" data-to="home">' + icon('home', 18) + 'Home</button>' : '') + '</div></div></div>';
+    (opened('home') && !r.chapter ? '<button class="btn mid ghost" style="flex:1 1 8.75rem;font-size:.95rem;color:var(--ink)" data-act="go" data-to="home">' + icon('home', 18) + 'Home</button>' : '') + '</div></div></div>';
+};
+
+/* ---------- a chapter is complete ----------
+   Shown once, from the result of the chapter's last puzzle: the badge, what the chapter gave, and what comes next, so
+   the player knows the next chapter starts now (and starts easy again). */
+const CHAPTER_GIFT = 100;
+function confetti() {
+  const cols = ['#FFC93C', '#FF7A9A', '#7B5FE6', '#3CC3A0', '#5BB8FF', '#FF9F43'];
+  let h = '';
+  for (let i = 0; i < 26; i++) { const x = (i * 37) % 100, d = ((i * 53) % 10) / 10, w = 6 + (i % 3) * 2;
+    h += '<i style="left:' + x + '%;width:' + w + 'px;height:' + (w + 5) + 'px;background:' + cols[i % cols.length] + ';animation-delay:' + d.toFixed(2) + 's;animation-duration:' + (2.2 + (i % 4) * 0.35).toFixed(2) + 's"></i>'; }
+  return '<div class="confetti" aria-hidden="true">' + h + '</div>';
+}
+SCREENS.chapterDone = p => {
+  const chi = Math.max(0, Math.min(CHAPTERS.length - 1, Number(p.chi) || 0)), ch = CHAPTERS[chi], len = chLen(chi);
+  const stars = chapterStars(chi), won = CHAPTERS.filter((c, k) => chapterDone(k)).length, nx = nextChapterAfter(chi);
+  const stat = (big, small) => '<div style="flex:1 1 0;min-width:0;padding:0.75rem 0.375rem;border-radius:1.125rem;background:rgba(255,255,255,.1);text-align:center"><div class="row disp" style="justify-content:center;gap:0.25rem;font-size:min(1.35rem,6vw);color:#fff;white-space:nowrap">' + big + '</div><div style="margin-top:0.125rem;font-size:.75rem;font-weight:700;color:#DCD3FF">' + small + '</div></div>';
+  let next;
+  if (nx) {
+    const nc = CHAPTERS[nx.chi], started = nx.i > 0 || chapterSolvedCount(nx.chi) > 0, locked = inApp(nx.chi);
+    next = '<div class="sec" style="margin:0;padding:0">NEXT UP · CHAPTER ' + (nx.chi + 1) + ' OF ' + CHAPTERS.length + '</div>' +
+      '<div class="row" style="margin-top:0.625rem;gap:0.875rem"><div style="width:3.5rem;height:3.5rem;flex:none;border-radius:1.125rem;background:' + nc.tint + ';color:' + nc.ink + ';display:flex;align-items:center;justify-content:center">' + icon(nc.icon, 30) + '</div>' +
+      '<div class="grow" style="min-width:0"><div class="h2" style="font-size:1.25rem">' + esc(nc.name) + '</div><div class="small" style="margin-top:0.125rem;line-height:1.35">' + (started ? chapterSolvedCount(nx.chi) + ' of ' + chLen(nx.chi) + ' done: pick up where you left off.' : chLen(nx.chi) + ' new jokes. It starts easy again and builds up to Master.') + '</div></div></div>' +
+      (locked ? '<button class="btn" style="margin-top:1rem" data-act="sheet" data-s="getApp">Get the app for chapter ' + (nx.chi + 1) + icon('chev', 22) + '</button>'
+              : '<button class="btn" style="margin-top:1rem" data-act="chapterNext" data-chi="' + nx.chi + '" data-i="' + nx.i + '">' + (started ? 'Continue' : 'Start') + ' chapter ' + (nx.chi + 1) + icon('chev', 22) + '</button>');
+  } else {
+    next = '<div class="h2" style="text-align:center">You finished the whole joke book!</div><div class="small" style="text-align:center;margin-top:0.375rem;line-height:1.4">All ' + fmt(CHAPTERS.reduce((n, c, k) => n + chLen(k), 0)) + ' jokes are yours. New daily jokes still come every day.</div>' +
+      '<button class="btn" style="margin-top:1rem" data-act="go" data-to="home">Back home' + icon('chev', 22) + '</button>';
+  }
+  return '<div class="screen no-tabs chdone" style="background:#221B52;color:#fff;padding-bottom:0;display:flex;flex-direction:column;position:relative;overflow:hidden">' + confetti() +
+    '<div style="position:relative;padding:calc(1.625rem + var(--sat)) 1.25rem 0;text-align:center">' +
+      '<div style="font-size:.8rem;font-weight:800;letter-spacing:0.0938rem;color:#FFC93C">CHAPTER ' + (chi + 1) + ' COMPLETE</div>' +
+      '<div class="popin" style="margin:1.125rem auto 0;width:7rem;height:7rem;border-radius:62.4375rem;background:' + ch.tint + ';color:' + ch.ink + ';border:0.3125rem solid ' + ch.color + ';box-shadow:inset 0 0 0 0.3125rem #fff,0 0 0 0.5625rem rgba(255,255,255,.1),0 0 3rem rgba(255,201,60,.45);display:flex;align-items:center;justify-content:center">' + icon(ch.icon, 54, 2.2) + '</div>' +
+      '<div class="h1" style="margin-top:1rem;color:#fff;font-size:1.9rem;line-height:1.15">' + esc(ch.name) + ' complete!</div>' +
+      '<div style="margin-top:0.375rem;font-weight:700;color:#DCD3FF">Badge ' + won + ' of ' + CHAPTERS.length + ' is yours. It\'s in your joke book.</div>' +
+      '<div class="row" style="margin-top:1.125rem;gap:0.5rem">' + stat(len + '/' + len, 'jokes found') + stat(star(16, '#FFB800') + stars + '/' + len * 3, 'stars') + stat(coin(16) + '+' + CHAPTER_GIFT, 'chapter gift') + '</div></div>' +
+    '<div style="position:relative;flex:1 0 auto;background:var(--card);color:var(--ink);border-radius:2rem 2rem 0 0;margin-top:1.5rem;padding:1.375rem 1.375rem calc(1.625rem + var(--sab))">' + next +
+      '<div class="row" style="margin-top:0.875rem;gap:0.625rem"><button class="btn mid ghost" style="flex:1 1 0;font-size:.95rem" data-act="go" data-to="chapters">' + icon('grid', 18) + 'All chapters</button>' +
+      (opened('home') ? '<button class="btn mid ghost" style="flex:1 1 0;font-size:.95rem;color:var(--ink)" data-act="go" data-to="home">' + icon('home', 18) + 'Home</button>' : '') + '</div></div></div>';
 };
 
 /* ---------- a friend's message: open, reveal, after ---------- */
@@ -2623,12 +2686,25 @@ const TABS_FOR = { home: 'home', daily: 'daily', chapters: 'chapters', send: 'se
 
 /* A screen that fails to draw shows a way back instead of a blank page; twice in a row, it offers to repair the save. */
 let oopsN = 0, oopsAt = 0;
+let drawnScreen = '';
+/* Sideways rows (badges, filter chips) keep their place when their screen is drawn again (a filter, a heart), and the
+   picked chip is brought into view, so picking a chapter far along the row doesn't throw the row back to its start. */
+function keepRows(keepX) {
+  keepX.forEach(k => { const e = ROOT.querySelector('[data-keepx="' + k[0] + '"]'); if (e) e.scrollLeft = k[1]; });
+  ROOT.querySelectorAll('[data-keepx]').forEach(row => {
+    const on = row.querySelector('.on'); if (!on) return;
+    const r = row.getBoundingClientRect(), q = on.getBoundingClientRect();
+    if (q.left < r.left + 8 || q.right > r.right - 8) row.scrollLeft += (q.left - r.left) - (r.width - q.width) / 2;
+  });
+}
 function render() {
   try {
     const s = APP.screen, fn = SCREENS[s] || SCREENS.home;
     let html = fn(APP.params || {});
     if (TABS_FOR[s] && opened('home') && !(s === 'send' && APP.draft.r && !opened('send'))) html += tabbar(TABS_FOR[s]);
-    ROOT.innerHTML = html;
+    const keepX = s === drawnScreen ? [...ROOT.querySelectorAll('[data-keepx]')].map(e => [e.dataset.keepx, e.scrollLeft]) : [];
+    ROOT.innerHTML = html; drawnScreen = s;
+    keepRows(keepX);
     if (s === 'play') { fitBoard(); wireGrid(); }
     applyBars();
   } catch (e) {
@@ -2684,6 +2760,7 @@ function go(to, params) {
   }
   ambience(to === 'home' || to === 'play');
   if (to === 'home' || (to === 'play' && APP.play && APP.play.mode === 'chapter')) setTimeout(maybePrompt, 400);
+  if (to === 'chapterDone') { SND.win(); buzz(40); }
   if (to === 'settings' && NATIVE) { const was = LINKS.st; checkLinks().then(st => { if (st !== was && APP.screen === 'settings') render(); }); }
 }
 function maybePrompt() {
@@ -2698,7 +2775,8 @@ const STICKY = { video: 1, ad: 1, age: 1 };
 function openSheet(name, params) {
   APP.sheet = { name: name, params: params || {} };
   const box = document.getElementById('sheet');
-  box.innerHTML = '<div class="veil' + (name === 'ad' ? ' center' : '') + '" data-veil="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="grab"></div>' + SHEETS[name](params || {}) + '</div></div>';
+  const wait = name === 'video' && params && params.loading;   // the video loading card: centered, nothing to tap
+  box.innerHTML = '<div class="veil' + (name === 'ad' || wait ? ' center' : '') + (wait ? ' wait' : '') + '" data-veil="1"><div class="sheet" role="' + (wait ? 'alertdialog' : 'dialog') + '" aria-modal="true" aria-label="' + esc(wait ? 'Loading video' : name) + '">' + (wait ? '' : '<div class="grab"></div>') + SHEETS[name](params || {}) + '</div></div>';
   const f = box.querySelector('input,button.btn'); if (f && name === 'name') setTimeout(() => { try { f.focus(); } catch (e) { /* no focus */ } }, 60);
   if (name === 'video' && !(params && params.loading)) runVideo();
   if (name === 'ad') runAd();
@@ -2707,19 +2785,23 @@ function closeSheet() { APP.sheet = null; document.getElementById('sheet').inner
 
 /* ---------- rewarded videos and full-screen ads ---------- */
 let vidTimer = 0, vidDone = null, vidReq = 0;
+const VIDEO_WAIT = 10e3, NO_VIDEO = 'No video is ready right now. Please try again in a little while.';
 function watchVideo(reward, cb) {
   if (!VIDEOS) { openSheet('getApp'); return; }
   if (APP.sheet && APP.sheet.name === 'video') return;
   if (NATIVE && PLUG.AdMob) {
-    // Show at once that something is happening; the ad can take a few seconds to load.
-    const req = ++vidReq;
+    /* A loading card shows at once (the ad can take a few seconds to load). It has no buttons and covers the whole game,
+       so nothing can be tapped while it loads, and the back button does nothing (STICKY). It closes by itself: when the
+       video starts, or after VIDEO_WAIT with "No video is ready right now". A video that loads later never pops up. */
+    const req = ++vidReq; let showing = false;
     vidDone = cb; openSheet('video', { reward: reward, loading: true });
-    // Still wanted only while this very "loading" sheet is open: Close, the back button or anything else cancels it.
-    nativeRewarded(() => req === vidReq && !!APP.sheet && APP.sheet.name === 'video').then(ok => {
-      if (req !== vidReq || ok === 'gone') return;   // closed meanwhile: no video, no message
+    const giveUp = setTimeout(() => { if (req === vidReq && !showing) { vidReq++; vidDone = null; closeSheet(); toast(NO_VIDEO); } }, VIDEO_WAIT + 1500);
+    nativeRewarded(() => req === vidReq && !!APP.sheet && APP.sheet.name === 'video', Date.now() + VIDEO_WAIT, () => { showing = true; }).then(ok => {
+      clearTimeout(giveUp);
+      if (req !== vidReq || ok === 'gone') return;   // closed meanwhile (a link opened, or it gave up): no video, no message
       if (ok) { closeSheet(); vidDone = null; S.ads.lastReward = Date.now(); cb(); save(); }
       else if (ok === false) { closeSheet(); vidDone = null; toast('Closed early: no reward this time.'); }
-      else { closeSheet(); vidDone = null; toast('No video is ready right now. Please try again in a little while.'); }   // no reward without a video
+      else { closeSheet(); vidDone = null; toast(NO_VIDEO); }   // no reward without a video
     });
     return;
   }
@@ -2866,8 +2948,8 @@ function deviceNote() {
 }
 function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) { /* ignore */ } } }
 function jokeLink(id) { const c = jokeCode(id); return c ? APP_URL + '#' + c : null; }
-function nextJoke() {
-  const go2 = () => { const nx = nextChapterPuzzle(); if (nx) startPlay(chapterSpec(nx.chi, nx.i), 'chapter'); else go('home'); };
+function nextJoke(to) {
+  const go2 = () => { const nx = to || nextChapterPuzzle(); if (nx) startPlay(chapterSpec(nx.chi, nx.i), 'chapter'); else go('home'); };
   if (APP.play && APP.play.mode === 'chapter' && APP.play.result && APP.play.result.first && adAllowed()) { showAd(go2); return; }
   go2();
 }
@@ -2910,6 +2992,7 @@ const ACT = {
   iknowPick(d) { iknowPick(d.v); },
   toResult() { go('result'); },
   nextJoke() { nextJoke(); },
+  chapterNext(d) { nextJoke({ chi: Number(d.chi), i: Number(d.i) }); },
   doubleCoins() {
     const r = APP.play && APP.play.result; if (!r || r.doubled) return;
     watchVideo('Double your coins', () => { const add = r.words + r.fin; S.coins += add; r.doubled = true; save(); render(); toast('+' + add + ' coins'); SND.coin(); });
