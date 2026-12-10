@@ -265,6 +265,12 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
 .appbar{display:flex;align-items:center;gap:0.625rem;padding:0.5625rem 0.625rem 0.5625rem 0.875rem;border-radius:1rem;background:#231A47;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;text-align:left;box-shadow:0 0.1875rem 0 rgba(0,0,0,.22)}
 .appbar .go{margin-left:auto;flex:none;background:#FFC93C;color:#231A47;border-radius:62.4375rem;padding:0.4375rem 0.8125rem;font-weight:800;box-shadow:0 0.125rem 0 #E2A611}
 .apppill{flex:none;display:inline-flex;align-items:center;height:2.25rem;padding:0 0.875rem;border-radius:62.4375rem;background:#FFC93C;color:#231A47;font-weight:800;font-size:.86rem;text-decoration:none;white-space:nowrap;box-shadow:0 0.1875rem 0 #E2A611}
+/* play: Punchline and I know it before they can be used (lockedHb), and the pop when they switch on */
+.hb.locked .hi{background:#E4DFF0 !important;color:#A39CBE !important}
+.hb.locked span.lb{opacity:.6}
+.hb.unlock .hi{animation:hbpop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hbpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.hb.unlock .hi{animation:none}}
 
 </style>
 </head>
@@ -2123,7 +2129,7 @@ SCREENS.settings = () => {
 
 /* ---------- sheets ---------- */
 SHEETS.howto = () => '<div class="h1" style="font-size:1.75rem">How to play</div><div style="margin-top:1rem;display:flex;flex-direction:column;gap:1rem">' +
-  howRow('<div style="position:relative;width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:0.5625rem;right:0.5625rem;top:1rem;height:1.5rem;border-radius:62.4375rem;background:#FFC2B3;border:0.125rem solid #E8735A"></div><div class="disp" style="position:relative;font-size:1rem;letter-spacing:0.3125rem;padding-left:0.3125rem;color:#231A47">MUG</div></div>', 'Find the words', 'Drag across a word, or tap its first and last letter. Every chapter gets harder as you go: later puzzles hide words diagonally and backwards.') +
+  howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center"><span class="disp" style="display:inline-flex;align-items:center;height:1.625rem;padding:0 0.375rem 0 0.5625rem;border-radius:62.4375rem;background:#FFC2B3;border:0.125rem solid #E8735A;font-size:0.8125rem;letter-spacing:0.1875rem;color:#231A47">MUG</span></div>', 'Find the words', 'Drag across a word, or tap its first and last letter. Every chapter gets harder as you go: later puzzles hide words diagonally and backwards.') +
   howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:#F5F2FC;display:flex;align-items:center;justify-content:center;gap:0.25rem"><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">H</div><div class="tile" style="width:1.5rem;height:1.75rem;font-size:1rem;box-shadow:none">A</div></div>', 'The leftover letters spell the punchline', 'After the last word, they light up in order.') +
   howRow('<div style="width:4.25rem;height:3.5rem;border-radius:1rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('smile', 28) + '</div>', 'Nothing can be failed', 'No timer, no lives. A wrong line costs nothing.') +
   '</div><button class="btn" style="margin-top:1.5rem" data-act="closeSheet">Let\'s play</button>';
@@ -2297,8 +2303,8 @@ SCREENS.play = () => {
     const half = pl.found.size * 2 >= p.words.length, freeL = S.freeLetter !== todayKey();
     foot = '<div class="pfoot helpbar">' +
       hb('letter', 'Letter', freeL ? 'FREE' : '25', 'hint', 'letter', freeL) + hb('starts', 'All starts', '40', 'hint', 'starts') + hb('eye', 'Word', S.wordHints ? 'FREE' : '60', 'hint', 'word', S.wordHints > 0) +
-      (VIDEOS && pl.found.size >= 1 && !pl.video ? '<button class="hb" data-act="punchVideo" aria-label="Watch a video to see the punchline"><span class="hi" style="background:#FFC93C">' + icon('video', 24) + '</span><span class="lb">Punchline</span></button>' : '') +
-      (half && pl.iknow === 'none' ? '<button class="hb" data-act="sheet" data-s="iknow" aria-label="I know it: pick the punchline"><span class="hi" style="background:#7B5FE6;color:#fff">' + icon('sparkle', 24) + '</span><span class="lb">I know it!</span></button>' : '') + '</div>';
+      (VIDEOS && !pl.video ? lockedHb('video', pl.found.size >= 1, '<button class="hb" data-act="punchVideo" aria-label="Watch a video to see the punchline"><span class="hi" style="background:#FFC93C">' + icon('video', 24) + '</span><span class="lb">Punchline</span></button>', 'video', 'Punchline', '#FFC93C', '#231A47') : '') +
+      (pl.iknow === 'none' ? lockedHb('iknow', half, '<button class="hb" data-act="sheet" data-s="iknow" aria-label="I know it: pick the punchline"><span class="hi" style="background:#7B5FE6;color:#fff">' + icon('sparkle', 24) + '</span><span class="lb">I know it!</span></button>', 'sparkle', 'I know it!', '#7B5FE6', '#fff') : '') + '</div>';
   }
   return '<div class="screen play ' + mode + (recv ? ' no-tabs' : ' edge') + '" style="background:' + pageBg + '">' + top +
     (pl.done && !recv ? '' : '<div class="tiles pchips' + (p.words.length >= 9 ? ' many' : '') + '">' + chips + '</div>') +   // solved: the list makes room for the punchline
@@ -2338,6 +2344,15 @@ function fitBoard() {
     board.style.transition = 'transform .42s cubic-bezier(.2,.8,.2,1)'; board.style.transform = '';
   }
   pl.boardTop = top;
+}
+/* Punchline and I know it stay in their places from the start, so the bar never shifts while playing: greyed out with
+   a lock until they can be used (a found word; half the words), then they pop on once. */
+const UNLOCK_SAY = { video: 'Find 1 word to unlock the punchline video', iknow: 'Find half the words to unlock I know it!' };
+function lockedHb(key, open, html, ic, label, bg, ink) {
+  const pl = APP.play, seen = pl.unlocked || (pl.unlocked = {});
+  const was = seen[key]; seen[key] = open ? 1 : 0;   // the first drawing of a puzzle (or a resumed one) does not pop
+  if (open) return was === 0 ? html.replace('class="hb"', 'class="hb unlock"') : html;
+  return '<button class="hb locked" data-act="lockedHint" data-w="' + key + '" aria-label="' + label + ' (locked). ' + UNLOCK_SAY[key] + '"><span class="hi" style="background:' + bg + ';color:' + ink + '">' + icon(ic, 24) + '<span class="price">' + icon('lock', 12, 2.6) + '</span></span><span class="lb">' + label + '</span></button>';
 }
 function hb(ic, label, price, act, kind, free) {
   return '<button class="hb" data-act="' + act + '" data-k="' + kind + '" aria-label="' + label + ' hint, ' + (free ? 'free' : price + ' coins') + '"><span class="hi">' + icon(ic, 24) + '<span class="price' + (free ? ' free' : '') + '">' + (free ? 'FREE' : coin(11) + price) + '</span></span><span class="lb">' + label + '</span></button>';
@@ -2889,6 +2904,7 @@ const ACT = {
   },
   hint(d) { useHint(d.k); },
   punchVideo() { punchVideo(); },
+  lockedHint(d) { setStatus(UNLOCK_SAY[d.w] || ''); buzz(); },
   sheet(d) { openSheet(d.s); },
   closeSheet() { closeSheet(); },
   iknowPick(d) { iknowPick(d.v); },
