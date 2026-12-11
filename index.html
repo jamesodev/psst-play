@@ -322,15 +322,15 @@ const ADMOB_IDS = {
 const PURCHASES_LIVE = false;
 // What players can buy. The IDs must match Play Console exactly. The prices here are only for the test store: the
 // store version shows Google Play's own price, in the player's own currency.
-//   noads: no full-screen ads, kept forever; coins: a coin pack (and free Word hints), can be bought again;
-//   design: a message design, kept forever.
+//   noads: no full-screen ads, kept forever; coins: a coin pack (and free Word hints), can be bought again.
 const PRODUCTS = {
   remove_ads: { name: 'Remove Ads', kind: 'noads', price: '$4.99' },
   coins_600: { name: 'Handful of coins', kind: 'coins', coins: 600, hints: 0, price: '$1.99' },
   coins_1800: { name: 'Jar of coins', kind: 'coins', coins: 1800, hints: 2, price: '$4.99' },
-  coins_4500: { name: 'Chest of coins', kind: 'coins', coins: 4500, hints: 5, price: '$9.99' },
-  design_baby: { name: 'Baby news design', kind: 'design', design: 'baby', price: '$2.99' }
+  coins_4500: { name: 'Chest of coins', kind: 'coins', coins: 4500, hints: 5, price: '$9.99' }
 };
+// (A paid message design would be { name: '... design', kind: 'design', design: '<its id in DESIGNS>', price: '$2.99' }
+// with the same price on the design in src/content.js. Every design is free for now.)
 
 // Free-coin videos a player can watch per day (+50 coins each).
 const FREE_COIN_VIDEOS_PER_DAY = 6;
@@ -754,7 +754,7 @@ const DESIGNS = [
   { id: 'birthday', name: 'Birthday', pool: 'birthday', bg: '#FFF0C9', card: '#FFFFFF', ink: '#7A4E0E', tile: '#FFF6E0', accent: '#E8A33C', icon: 'gift', price: 0 },
   { id: 'holiday', name: 'Holiday', pool: 'holiday', bg: '#E2F0FF', card: '#FFFFFF', ink: '#1F5A96', tile: '#F0F7FF', accent: '#3D8FD6', icon: 'flake', price: 0 },
   { id: 'love', name: 'Love', pool: 'love', bg: '#FFE3EC', card: '#FFFFFF', ink: '#9C2450', tile: '#FFF2F6', accent: '#E0457B', icon: 'heart', price: 0 },
-  { id: 'baby', name: 'Baby news', pool: 'baby', bg: '#EFE8FF', card: '#FFFFFF', ink: '#4B32C4', tile: '#F7F3FF', accent: '#8B62F0', icon: 'moon', price: 2.99 }
+  { id: 'baby', name: 'Baby news', pool: 'baby', bg: '#EFE8FF', card: '#FFFFFF', ink: '#4B32C4', tile: '#F7F3FF', accent: '#8B62F0', icon: 'moon', price: 0 }
 ];
 
 
@@ -2072,12 +2072,16 @@ SCREENS.spots = () => {
     '<div class="card row" style="margin:1rem 1rem 0;padding:0.875rem 1rem;gap:0.75rem"><div style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.8125rem;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center">' + icon('sun', 22) + '</div><div class="grow"><div style="font-weight:800">Auto spot</div><div class="small">Café in the morning, Porch in the afternoon, Bed at night</div></div>' + sw(S.spots.auto, 'toggleAuto', 'Auto spot') + '</div>' +
     '<div style="margin:0.75rem 1rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem">' + SPOTS.map(s => {
       const lockedFire = s.id === 'fire' && !fireOpen(), on = cur === s.id;
-      return '<div class="card" style="overflow:hidden;' + (on ? 'box-shadow:0 0 0 0.1875rem var(--brand)' : '') + '"><button style="display:block;width:100%;text-align:left" data-act="' + (lockedFire ? 'noop' : 'pickSpot') + '" data-id="' + s.id + '" aria-pressed="' + on + '"><div style="position:relative;height:6.875rem;overflow:hidden;background:' + s.bg + '">' + scene(s.id) +
+      return '<div class="card" style="overflow:hidden;display:flex;flex-direction:column;' + (on ? 'box-shadow:0 0 0 0.1875rem var(--brand)' : '') + '"><button style="display:block;width:100%;text-align:left" data-act="' + (lockedFire ? 'noop' : 'pickSpot') + '" data-id="' + s.id + '" aria-pressed="' + on + '"><div style="position:relative;height:6.875rem;overflow:hidden;background:' + s.bg + '">' + scene(s.id) +
         '<div style="position:absolute;left:50%;bottom:0.625rem;width:3.5rem;height:3.5rem;margin-left:-1.75rem;padding:0.375rem;border-radius:0.75rem;background:#fff;box-shadow:0 0.25rem 0.625rem rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-family:Fredoka,sans-serif;font-size:0.6875rem;line-height:0.9375rem;color:#231A47">' + 'HAHAHAHAH'.split('').map(c => '<span>' + c + '</span>').join('') + '</div>' +
         (on ? '<span style="position:absolute;right:0.5rem;top:0.5rem;width:1.625rem;height:1.625rem;border-radius:62.4375rem;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center">' + icon('check', 15) + '</span>' : '') +
         (lockedFire ? '<span class="pill" style="position:absolute;right:0.5rem;top:0.5rem;background:rgba(0,0,0,.5);color:#fff">' + icon('lock', 12) + 'Locked</span>' : '') + '</div>' +
-        '<div style="padding:0.625rem 0.75rem ' + (lockedFire ? '0' : '0.75rem') + '"><div style="font-weight:800">' + s.name + '</div><div class="small">' + s.when + (s.id === 'fire' ? (S.spots.fireOwned ? ' · yours' : S.spots.fireUntil > Date.now() ? ' · until midnight' : '') : ' · free') + '</div></div></button>' +
-        (lockedFire ? '<div style="padding:0.5rem 0.75rem 0.75rem"><button class="chip" style="width:100%;justify-content:center;background:var(--sun);height:2.25rem" data-act="buyFire">' + coin(16) + '400 coins</button>' + (VIDEOS ? '<button class="chip" style="width:100%;justify-content:center;margin-top:0.375rem;border:0.0938rem solid var(--line);color:var(--brand-ink);height:2.25rem" data-act="tryFire">' + icon('video', 15) + 'Try today</button>' : '') + '</div>' : '') + '</div>';
+        '<div style="padding:0.625rem 0.75rem 0"><div style="font-weight:800">' + s.name + '</div><div class="small">' + s.when + (s.id === 'fire' ? (S.spots.fireOwned ? ' · yours' : S.spots.fireUntil > Date.now() ? ' · until midnight' : '') : ' · free') + '</div></div></button>' +
+        // one action per card, at its bottom, so every card is the same height (In use / Use / Unlock)
+        '<div style="margin-top:auto;padding:0.625rem 0.75rem 0.75rem">' + (lockedFire
+          ? '<button class="chip" style="width:100%;justify-content:center;background:var(--sun);height:2.25rem" data-act="sheet" data-s="fire">' + icon('lock', 15) + 'Unlock</button>'
+          : on ? '<div class="chip" style="width:100%;justify-content:center;height:2.25rem;background:var(--brand-soft);color:var(--brand-ink)">' + icon('check', 15) + (S.spots.auto ? 'In use now' : 'In use') + '</div>'
+          : '<button class="chip" style="width:100%;justify-content:center;height:2.25rem;border:0.0938rem solid var(--line);color:var(--brand-ink)" data-act="pickSpot" data-id="' + s.id + '" aria-label="Use the ' + esc(s.name) + '">Use</button>') + '</div></div>';
     }).join('') + '</div>' +
     '<div class="card" style="margin:0.75rem 1rem 0;padding:0.875rem 1rem"><div class="row" style="gap:0.75rem"><div style="width:2.5rem;height:2.5rem;flex:none;border-radius:0.8125rem;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center">' + icon('sound', 22) + '</div><div class="grow"><div style="font-weight:800">Spot sounds</div><div class="small">Soft rain, café murmur, crackling fire</div></div>' + sw(S.spots.sound, 'toggleSound', 'Spot sounds') + '</div>' +
     '<label class="small" for="vol" style="display:block;margin-top:0.75rem">Volume</label><input id="vol" type="range" min="0" max="100" value="' + S.spots.vol + '" data-input="vol" style="width:100%;accent-color:#5B3FD9"></div></div>';
@@ -2141,7 +2145,7 @@ SCREENS.shop = () => {
     pack('coins_1800', '1,800 coins + 2 free Word hints', coin(30) + coin(30)) +
     pack('coins_4500', '4,500 coins + 5 free Word hints', '<svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" style="width:2.75rem;height:2.5rem"><circle cx="14" cy="13" r="6" fill="#FFCB3A"/><circle cx="23" cy="9" r="6" fill="#F0A400"/><circle cx="31" cy="13" r="6" fill="#FFCB3A"/><rect x="4" y="16" width="36" height="22" rx="4" fill="#B7713C"/><rect x="4" y="16" width="36" height="7" rx="3" fill="#94582B"/><rect x="19" y="20" width="6" height="8" rx="2" fill="#FFCB3A"/></svg>') +
     '<div class="row" style="min-height:4.375rem;padding:0.625rem 0.875rem;gap:0.75rem;border-radius:1.375rem;border:0.125rem dashed var(--line)"><div style="width:2.875rem;height:2.875rem;flex:none;border-radius:0.9375rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('video', 24) + '</div><div class="grow"><div style="font-weight:800">Free coins</div><div class="small">' + (freeVideosLeft() ? 'Watch a short video for 50 coins (' + freeVideosLeft() + ' left today)' : 'No more today. Come back tomorrow!') + '</div></div>' + (freeVideosLeft() ? '<button class="chip" style="height:2.625rem;background:var(--sun);color:#231A47" data-act="freeCoins">' + coin(16) + '+50</button>' : '') + '</div></div>' +
-    '<button class="link" style="margin-top:0.875rem" data-act="restore">' + icon('restore', 18) + '&nbsp;Restore purchases</button><div class="small" style="margin:0 2rem;text-align:center;line-height:1.4">Remove Ads and designs come back on any phone with the same Google account. No timers and no fake discounts.</div></div>';
+    '<button class="link" style="margin-top:0.875rem" data-act="restore">' + icon('restore', 18) + '&nbsp;Restore purchases</button><div class="small" style="margin:0 2rem;text-align:center;line-height:1.4">Remove Ads comes back on any phone with the same Google account. No timers and no fake discounts.</div></div>';
 };
 
 /* ---------- settings ---------- */
@@ -2231,7 +2235,7 @@ SHEETS.backupMade = p => '<div class="h1" style="font-size:1.6rem">Your backup c
 SHEETS.backupUse = () => '<div class="h1" style="font-size:1.6rem">Use a backup code</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Paste the code from your old phone. It replaces the progress on this ' + (NATIVE ? 'phone' : 'device') + '.</div>' +
   '<label for="bcode" class="small" style="display:block;margin-top:0.875rem">Backup code</label><textarea id="bcode" class="field" rows="4" style="margin-top:0.375rem;font-size:.78rem;font-weight:700;word-break:break-all;resize:none" placeholder="PSST1-..."></textarea><div id="bcerr" class="err" role="alert"></div>' +
   '<button class="btn mid" style="margin-top:0.875rem" data-act="backupUse">Use this code</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
-SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. Remove Ads and designs you bought stay. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
+SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. Remove Ads stays if you bought it. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
 /* Test versions only: where Google Play's rating card would appear (maybeAskReview in main.js). */
 SHEETS.reviewTest = () => '<div style="text-align:center"><span class="small" style="display:inline-block;padding:0.25rem 0.625rem;border-radius:62.4375rem;background:var(--warm-bg);color:var(--warm-ink);font-weight:800;letter-spacing:0.0312rem">TEST VERSION</span>' +
   '<div class="popin" style="margin-top:0.75rem;display:flex;justify-content:center;gap:0.25rem">' + star(34) + star(34) + star(34) + star(34) + star(34) + '</div><div class="h1" style="margin-top:0.625rem;font-size:1.5rem">Google Play\'s rating card goes here</div>' +
@@ -2250,6 +2254,12 @@ SHEETS.links = p => {
     '<div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.75rem">' + step(1, 'Tap <b>Open settings</b> below') + step(2, 'Turn on <b>Open supported links</b>') + step(3, 'Tick <b>jamesodev.github.io</b> (tap <b>Add link</b> first if you see it)') + '</div>' +
     '<button class="btn mid" style="margin-top:1.25rem" data-act="linkSettings">' + icon('gear', 20) + 'Open settings</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
 };
+/* The locked Fireplace (Cozy Spots): keep it for coins, or try it until midnight with a video. */
+SHEETS.fire = () => '<div style="height:7.5rem;margin:-0.25rem -0.25rem 0;border-radius:1.25rem;overflow:hidden;position:relative;background:' + (SPOTS.find(s => s.id === 'fire') || {}).bg + '">' + scene('fire') + '</div>' +
+  '<div class="h1" style="margin-top:0.875rem;font-size:1.55rem">The Fireplace</div><div class="sub" style="margin-top:0.375rem;line-height:1.45">A crackling fire around your puzzles, any time of day.</div>' +
+  '<button class="btn mid" style="margin-top:1rem" data-act="buyFire">' + coin(20) + 'Keep it for 400 coins</button>' +
+  (VIDEOS ? '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="tryFire">' + icon('video', 18) + 'Try it today: watch a video</button>' : '') +
+  '<div class="small" style="margin-top:0.5rem;text-align:center">You have ' + fmt(S.coins) + ' coins.</div><button class="link" style="margin-top:0.125rem" data-act="closeSheet">Not now</button>';
 SHEETS.info = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.title) + '</div><div class="sub" style="margin-top:0.625rem;line-height:1.5">' + esc(p.text) + '</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">OK</button>';
 /* The test store (test versions, PURCHASES_LIVE false): asks what Google Play would answer. Nothing is charged. */
 SHEETS.testStore = p => { const P = PRODUCTS[p.id] || { name: '?', price: '' };
@@ -2289,12 +2299,12 @@ SHEETS.restored = p => {
   const title = given.length ? 'Restored!' : kept.length ? 'All set' : 'Nothing to restore';
   const text = given.length ? 'Back on this phone: ' + esc(given.join(', ')) + '.'
     : kept.length ? 'Your purchases are already here: ' + esc(kept.filter((x, k, a) => a.indexOf(x) === k).join(', ')) + '.'
-    : 'No Remove Ads or designs were found for the Google account on this phone. Purchases come back on the account that bought them. (Coin packs are spent, so they don\'t come back.)';
+    : 'Remove Ads wasn\'t found for the Google account on this phone. Purchases come back on the account that bought them. (Coin packs are spent, so they don\'t come back.)';
   return '<div class="h1" style="font-size:1.55rem">' + title + '</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + text + '</div>' +
     (waiting.length ? '<div class="small" style="margin-top:0.625rem;line-height:1.4">Still waiting for payment: ' + esc(waiting.join(', ')) + '. It\'s added once Google Play confirms it.</div>' : '') +
     '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>';
 };
-SHEETS.poor = p => '<div class="h1" style="font-size:1.55rem">Not enough coins</div><div class="sub" style="margin-top:0.5rem">This hint costs ' + p.cost + ' coins. You have ' + fmt(S.coins) + '.</div>' + (VIDEOS ? (freeVideosLeft() ? '<button class="btn mid" style="margin-top:1.125rem" data-act="freeCoins">' + icon('video', 20) + 'Watch a video: +50 coins</button>' : '<div class="small" style="margin-top:0.875rem">No more free-coin videos today. Puzzles and daily goals give coins too.</div>') + '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="go" data-to="shop">Go to the shop</button>' : '<div class="small" style="margin-top:0.75rem;line-height:1.4">Each word you find gives 5 coins, and a solved puzzle gives up to 35.</div>') + '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
+SHEETS.poor = p => '<div class="h1" style="font-size:1.55rem">Not enough coins</div><div class="sub" style="margin-top:0.5rem">' + esc(p.what || 'This hint') + ' costs ' + p.cost + ' coins. You have ' + fmt(S.coins) + '.</div>' + (VIDEOS ? (freeVideosLeft() ? '<button class="btn mid" style="margin-top:1.125rem" data-act="freeCoins">' + icon('video', 20) + 'Watch a video: +50 coins</button>' : '<div class="small" style="margin-top:0.875rem">No more free-coin videos today. Puzzles and daily goals give coins too.</div>') + '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="go" data-to="shop">Go to the shop</button>' : '<div class="small" style="margin-top:0.75rem;line-height:1.4">Each word you find gives 5 coins, and a solved puzzle gives up to 35.</div>') + '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
 SHEETS.video = p => p.loading ? '<div style="text-align:center;padding:0.375rem 0.25rem 0.25rem" role="status" aria-live="polite"><div class="small" style="letter-spacing:0.0625rem">LOADING VIDEO</div>' +
     '<div class="spin" style="margin:1rem auto 0;width:4.75rem;height:4.75rem;border-radius:62.4375rem;border:0.4375rem solid var(--brand-soft);border-top-color:var(--brand)"></div>' +
     '<div class="h2" style="margin-top:1rem">' + esc(p.reward || 'Reward') + '</div><div class="small" style="margin-top:0.375rem;line-height:1.4">One moment, the video is on its way.</div></div>' :
@@ -3085,11 +3095,11 @@ function rateUs() {
    The store version buys through Google Play (PURCHASES_LIVE, PsstBillingPlugin.java); everything else has a test
    store that asks what Google Play would answer and charges nothing. Both answer the same way:
    - A purchase gives its item once: S.paid remembers every purchase token it gave.
-   - Then Google Play is told it was given: a coin pack is consumed (so it can be bought again); Remove Ads and designs
-     are acknowledged (kept forever). Google Play refunds a purchase not finished within 3 days, so unfinished ones are
+   - Then Google Play is told it was given: a coin pack is consumed (so it can be bought again); Remove Ads (and a paid
+     design, if one is ever added) is acknowledged (kept forever). Google Play refunds a purchase not finished within 3 days, so unfinished ones are
      finished again at every start and every return to the app.
    - A pending payment (cash at a shop, a slow bank) gives nothing until Google Play says it is paid.
-   - Remove Ads and designs come back from Google Play on a new phone, after reinstalling or after Reset progress:
+   - Remove Ads (and paid designs) come back from Google Play on a new phone, after reinstalling or after Reset progress:
      quietly at every start, and with "Restore purchases". Coin packs are spent, so they don't come back. */
 const PRICES = {};   // Google Play's prices, in the player's own currency
 let pricesAt = 0, pricesCode = '', buyingNow = '', restoring = false, testPay = null;
@@ -3257,10 +3267,11 @@ const ACT = {
     if (!g || g.claimed || g.p < G.n) return;
     g.claimed = true; S.coins += G.c; SND.coin(); save(); render(); toast('+' + G.c + ' coins');
   },
-  tryFire() { watchVideo('The Fireplace until midnight', () => { S.spots.fireUntil = Date.now() + msToMidnight(); S.flags.fireOffer = 1; S.spots.auto = false; S.spots.current = 'fire'; save(); render(); toast('Enjoy the Fireplace until midnight!'); }); },
+  tryFire() { closeSheet(); watchVideo('The Fireplace until midnight', () => { S.spots.fireUntil = Date.now() + msToMidnight(); S.flags.fireOffer = 1; S.spots.auto = false; S.spots.current = 'fire'; save(); render(); toast('Enjoy the Fireplace until midnight!'); }); },
   dismissFire() { S.flags.fireOffer = 1; save(); render(); },
   buyFire() {
-    if (S.coins < 400) { openSheet('poor', { cost: 400 }); return; }
+    if (S.coins < 400) { openSheet('poor', { cost: 400, what: 'The Fireplace' }); return; }
+    closeSheet();
     S.coins -= 400; S.spots.fireOwned = true; S.spots.auto = false; S.spots.current = 'fire'; S.flags.fireOffer = 1; save(); render(); SND.coin(); toast('The Fireplace is yours!');
   },
   pickSpot(d) { S.spots.current = d.id; S.spots.auto = false; save(); render(); ambience(true); },
