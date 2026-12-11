@@ -315,6 +315,23 @@ const ADMOB_IDS = {
   interstitial: 'ca-app-pub-3940256099942544/1033173712'    // Google's test ID: replace with yours
 };
 
+// Google Play purchases. While false, the app has a test store: tapping a price asks what Google Play would answer
+// (paid, pending, declined, cancelled) and no money is ever charged. Set true once every product below exists in
+// Play Console with the same ID (Monetize with Play > Products > One-time products, each one active) and the app is
+// on a Play testing track. See "Before a Play Store release" in README.md.
+const PURCHASES_LIVE = false;
+// What players can buy. The IDs must match Play Console exactly. The prices here are only for the test store: the
+// store version shows Google Play's own price, in the player's own currency.
+//   noads: no full-screen ads, kept forever; coins: a coin pack (and free Word hints), can be bought again;
+//   design: a message design, kept forever.
+const PRODUCTS = {
+  remove_ads: { name: 'Remove Ads', kind: 'noads', price: '$4.99' },
+  coins_600: { name: 'Handful of coins', kind: 'coins', coins: 600, hints: 0, price: '$1.99' },
+  coins_1800: { name: 'Jar of coins', kind: 'coins', coins: 1800, hints: 2, price: '$4.99' },
+  coins_4500: { name: 'Chest of coins', kind: 'coins', coins: 4500, hints: 5, price: '$9.99' },
+  design_baby: { name: 'Baby news design', kind: 'design', design: 'baby', price: '$2.99' }
+};
+
 // Free-coin videos a player can watch per day (+50 coins each).
 const FREE_COIN_VIDEOS_PER_DAY = 6;
 
@@ -1112,6 +1129,7 @@ if (typeof module !== 'undefined') module.exports = GRIDS;
 /* Icons (1.5rem stroke) and Cozy Spot scenes, shared with the design canvas. */
 const ICONS = {"gear": "<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z\"/>", "noads": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"m6 6 12 12\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "pot": "<path d=\"M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M2 10h20\"/><path d=\"M9.5 6.5c0-1.5 1.5-1.5 1.5-3M13.5 6.5c0-1.5 1.5-1.5 1.5-3\"/>", "gift": "<rect x=\"3.5\" y=\"9\" width=\"17\" height=\"11.5\" rx=\"2\"/><path d=\"M2.5 9h19M12 9v11.5\"/><path d=\"M12 9c-2.5 0-5-1-5-3a2 2 0 0 1 4 0c0 1 1 3 1 3zM12 9c2.5 0 5-1 5-3a2 2 0 0 0-4 0c0 1-1 3-1 3z\"/>", "mail": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"m4 7 8 6 8-6\"/>", "check": "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>", "back": "<path d=\"M15 5l-7 7 7 7\"/>", "close": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "chev": "<path d=\"m9 5 7 7-7 7\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3.5 10h17\"/>", "grid": "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/>", "home": "<path d=\"M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5h-6v5H5.5A1.5 1.5 0 0 1 4 19z\"/>", "send": "<path d=\"M21 3 10 14\"/><path d=\"M21 3 14.5 21l-4.5-7-7-4.5z\"/>", "book": "<path d=\"M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z\"/><path d=\"M12 6v13.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "letter": "<path d=\"M5 19 10.5 5h3L19 19M7.5 13.5h9\"/>", "starts": "<circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"6\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><path d=\"M9 6h4M6 9v4M9 18h9M18 9v6\"/>", "eye": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "video": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2.5\"/><path d=\"m16 10.5 5-3v9l-5-3z\"/>", "share": "<path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5\"/><path d=\"M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/>", "lock": "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\"/>", "snow": "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9\"/><path d=\"m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2\"/>", "sound": "<path d=\"M4 9.5h3.5L12 6v12l-4.5-3.5H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "text": "<path d=\"M4 7V5h12v2M10 5v14M7.5 19h5\"/><path d=\"M14 13v-1.5h7V13M17.5 11.5V19M16 19h3\"/>", "moon": "<path d=\"M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z\"/>", "user": "<circle cx=\"12\" cy=\"8.5\" r=\"3.8\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0\"/>", "bag": "<path d=\"M5 8h14l-1 12.5H6z\"/><path d=\"M9 8V6.5a3 3 0 0 1 6 0V8\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7\"/><circle cx=\"12\" cy=\"17.2\" r=\".6\"/>", "shield": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/>", "flag": "<path d=\"M5 21V4M5 4h11l-2 4 2 4H5\"/>", "block": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M6 18 18 6\"/>", "camera": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M8.5 7 10 4.5h4L15.5 7\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "phone": "<rect x=\"6.5\" y=\"2.5\" width=\"11\" height=\"19\" rx=\"2.5\"/><path d=\"M10.5 18.5h3\"/>", "sparkle": "<path d=\"M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/>", "leaf": "<path d=\"M5 19c0-8 5-13 14-14 0 9-5 14-13 14z\"/><path d=\"M5 19 13 11\"/>", "wave": "<path d=\"M2.5 9c2.4 0 2.4-2 4.75-2S9.6 9 12 9s2.4-2 4.75-2S19.1 9 21.5 9M2.5 15c2.4 0 2.4-2 4.75-2S9.6 15 12 15s2.4-2 4.75-2 2.35 2 4.75 2\"/>", "note": "<path d=\"M9 18V5.5l11-2V16\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "plane": "<path d=\"M3 13.5 21 6l-5.5 15-3.5-6.5z\"/><path d=\"m12 14.5 3-3\"/>", "flake": "<path d=\"M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6\"/>", "paw": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"11\" cy=\"6\" r=\"1.8\"/><circle cx=\"15.5\" cy=\"7\" r=\"1.8\"/><circle cx=\"18\" cy=\"11\" r=\"1.8\"/><path d=\"M8.5 17.5c0-2.8 2-5 4.5-5s4 2.4 4 4.4c0 1.8-1.3 2.6-3 2.6-1.4 0-2-.6-3-.6s-1.5.6-2.6.6c-1.1 0-1.9-.7-1.9-2z\"/>", "film": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"16\" rx=\"2.5\"/><path d=\"M7.5 4v16M16.5 4v16M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4\"/>", "chat": "<path d=\"M5 18.5 3.5 21l.5-4A8.5 8.5 0 1 1 7.5 19\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8\"/>", "restore": "<path d=\"M20 12a8 8 0 1 1-2.4-5.7\"/><path d=\"M20 4v4.5h-4.5\"/>", "smile": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5c1.9 2 5.1 2 7 0\"/><path d=\"M9 10h.01M15 10h.01\"/>"};
 ICONS.arrow = '<path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/>';   // the ways words run (level notes)
+ICONS.star = '<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>';   // Rate Psst!
 ICONS.link = '<path d="M10 13.5a4.5 4.5 0 0 0 6.4.3l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.3l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>';   // friends' links
 const SCENES = {"bed": "<rect width=\"390\" height=\"240\" fill=\"#2B2263\"/><g fill=\"#372C7A\"><circle cx=\"24\" cy=\"70\" r=\"2\"/><circle cx=\"64\" cy=\"100\" r=\"2\"/><circle cx=\"104\" cy=\"66\" r=\"2\"/><circle cx=\"146\" cy=\"98\" r=\"2\"/><circle cx=\"188\" cy=\"64\" r=\"2\"/><circle cx=\"40\" cy=\"140\" r=\"2\"/><circle cx=\"86\" cy=\"168\" r=\"2\"/><circle cx=\"128\" cy=\"138\" r=\"2\"/><circle cx=\"170\" cy=\"166\" r=\"2\"/><circle cx=\"212\" cy=\"120\" r=\"2\"/></g><circle cx=\"257\" cy=\"134\" r=\"72\" fill=\"#FFC93C\" opacity=\"0.07\"/><circle cx=\"257\" cy=\"134\" r=\"40\" fill=\"#FFC93C\" opacity=\"0.12\"/><rect x=\"254\" y=\"34\" width=\"132\" height=\"5\" rx=\"2.5\" fill=\"#9C8AF2\"/><rect x=\"282\" y=\"46\" width=\"94\" height=\"104\" rx=\"10\" fill=\"#4B3E9E\"/><rect x=\"289\" y=\"53\" width=\"80\" height=\"90\" rx=\"6\" fill=\"#17113B\"/><circle cx=\"345\" cy=\"80\" r=\"13\" fill=\"#FFF0C2\"/><circle cx=\"351\" cy=\"75\" r=\"11\" fill=\"#17113B\"/><g fill=\"#FFF0C2\"><circle cx=\"302\" cy=\"67\" r=\"1.6\"/><circle cx=\"318\" cy=\"88\" r=\"1.3\"/><circle cx=\"306\" cy=\"122\" r=\"1.6\"/><circle cx=\"356\" cy=\"117\" r=\"1.3\"/><circle cx=\"337\" cy=\"134\" r=\"1.1\"/></g><rect x=\"327\" y=\"53\" width=\"4\" height=\"90\" fill=\"#4B3E9E\"/><rect x=\"289\" y=\"96\" width=\"80\" height=\"4\" fill=\"#4B3E9E\"/><rect x=\"274\" y=\"148\" width=\"110\" height=\"8\" rx=\"4\" fill=\"#5A4BB5\"/><rect x=\"268\" y=\"38\" width=\"16\" height=\"124\" rx=\"8\" fill=\"#7B5FE6\"/><rect x=\"372\" y=\"38\" width=\"16\" height=\"124\" rx=\"8\" fill=\"#7B5FE6\"/><rect x=\"226\" y=\"168\" width=\"62\" height=\"80\" rx=\"6\" fill=\"#3D318C\"/><rect x=\"234\" y=\"194\" width=\"46\" height=\"3\" rx=\"1.5\" fill=\"#2B2263\"/><rect x=\"253\" y=\"146\" width=\"8\" height=\"22\" rx=\"2\" fill=\"#CBBBFF\"/><path d=\"M239 147 H275 L267 121 H247 Z\" fill=\"#FFC93C\"/><rect x=\"-12\" y=\"196\" width=\"226\" height=\"60\" rx=\"18\" fill=\"#4B3E9E\"/><ellipse cx=\"58\" cy=\"214\" rx=\"38\" ry=\"11\" fill=\"#E9E3FF\"/><ellipse cx=\"146\" cy=\"214\" rx=\"38\" ry=\"11\" fill=\"#E9E3FF\"/><rect x=\"-12\" y=\"220\" width=\"226\" height=\"40\" rx=\"10\" fill=\"#6B50DA\"/><g fill=\"#FFC93C\"><circle cx=\"18\" cy=\"232\" r=\"2.6\"/><circle cx=\"52\" cy=\"230\" r=\"2.6\"/><circle cx=\"86\" cy=\"232\" r=\"2.6\"/><circle cx=\"120\" cy=\"230\" r=\"2.6\"/><circle cx=\"154\" cy=\"232\" r=\"2.6\"/><circle cx=\"188\" cy=\"230\" r=\"2.6\"/></g>", "cafe": "<rect width=\"390\" height=\"240\" fill=\"#FFE3C8\"/><rect x=\"200\" y=\"26\" width=\"176\" height=\"132\" rx=\"14\" fill=\"#E2AE82\"/><rect x=\"208\" y=\"34\" width=\"160\" height=\"116\" rx=\"9\" fill=\"#BEE3FF\"/><circle cx=\"326\" cy=\"70\" r=\"27\" fill=\"#FFD45C\" opacity=\"0.3\"/><circle cx=\"326\" cy=\"70\" r=\"17\" fill=\"#FFD45C\"/><path d=\"M208 122 Q244 100 282 116 T368 108 V150 H208 Z\" fill=\"#A5D8AE\"/><circle cx=\"238\" cy=\"118\" r=\"14\" fill=\"#6DBB86\"/><circle cx=\"262\" cy=\"124\" r=\"10\" fill=\"#80CB96\"/><circle cx=\"348\" cy=\"116\" r=\"12\" fill=\"#6DBB86\"/><rect x=\"286\" y=\"34\" width=\"4\" height=\"116\" fill=\"#E2AE82\"/><rect x=\"118\" y=\"0\" width=\"2\" height=\"50\" fill=\"#8A5A3C\"/><path d=\"M96 70 Q119 38 142 70 Z\" fill=\"#2F6F5E\"/><ellipse cx=\"119\" cy=\"71\" rx=\"10\" ry=\"4\" fill=\"#FFE9A8\"/><rect x=\"14\" y=\"62\" width=\"70\" height=\"6\" rx=\"3\" fill=\"#C98352\"/><rect x=\"20\" y=\"40\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#FFFFFF\" opacity=\"0.85\"/><rect x=\"42\" y=\"46\" width=\"14\" height=\"16\" rx=\"4\" fill=\"#F7B98B\"/><rect x=\"62\" y=\"36\" width=\"16\" height=\"26\" rx=\"4\" fill=\"#A5D8AE\"/><path d=\"M24 158 L28 126 H60 L64 158 Z\" fill=\"#E98D6B\"/><path d=\"M44 126 C34 104 20 100 15 106 C24 110 32 116 38 126 Z\" fill=\"#4FA37A\"/><path d=\"M44 126 C48 98 60 92 67 96 C60 104 52 112 48 126 Z\" fill=\"#5DB487\"/><path d=\"M44 126 C41 106 43 92 47 86 C49 98 47 112 46 126 Z\" fill=\"#3E9369\"/><rect x=\"0\" y=\"158\" width=\"390\" height=\"12\" fill=\"#B36F43\"/><rect x=\"0\" y=\"170\" width=\"390\" height=\"70\" fill=\"#C98352\"/><rect x=\"0\" y=\"198\" width=\"390\" height=\"3\" fill=\"#B36F43\"/><ellipse cx=\"156\" cy=\"158\" rx=\"32\" ry=\"6\" fill=\"#F3E6DA\"/><path d=\"M132 128 H180 V144 a15 15 0 0 1 -15 15 H147 a15 15 0 0 1 -15 -15 Z\" fill=\"#FFFFFF\"/><path d=\"M180 133 h5 a8 8 0 0 1 0 16 h-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><path d=\"M148 120 c-4 -6 4 -10 0 -16 M160 120 c-4 -6 4 -10 0 -16\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"238\" cy=\"160\" rx=\"26\" ry=\"5\" fill=\"#F3E6DA\"/><path d=\"M222 158 L226 142 H250 L254 158 Z\" fill=\"#E98D6B\"/><path d=\"M220 144 a18 12 0 0 1 36 0 Z\" fill=\"#8A5230\"/>", "porch": "<rect width=\"390\" height=\"240\" fill=\"#FFD9AE\"/><circle cx=\"292\" cy=\"96\" r=\"44\" fill=\"#FFC56B\" opacity=\"0.35\"/><circle cx=\"292\" cy=\"96\" r=\"26\" fill=\"#FFB347\"/><path d=\"M0 150 Q90 112 180 140 T390 124 V240 H0 Z\" fill=\"#F4AE84\"/><path d=\"M0 178 Q110 150 220 172 T390 160 V240 H0 Z\" fill=\"#E48C66\"/><g fill=\"#C9694A\"><circle cx=\"60\" cy=\"170\" r=\"10\"/><circle cx=\"76\" cy=\"166\" r=\"13\"/><circle cx=\"330\" cy=\"158\" r=\"11\"/></g><rect x=\"0\" y=\"0\" width=\"390\" height=\"24\" fill=\"#7A4B36\"/><rect x=\"0\" y=\"24\" width=\"390\" height=\"6\" fill=\"#5E3828\"/><rect x=\"16\" y=\"30\" width=\"14\" height=\"210\" fill=\"#8D5A41\"/><rect x=\"360\" y=\"30\" width=\"14\" height=\"210\" fill=\"#8D5A41\"/><path d=\"M30 40 Q110 64 195 44 T360 40\" fill=\"none\" stroke=\"#5E3828\" stroke-width=\"1.5\"/><g fill=\"#FFE08A\"><circle cx=\"60\" cy=\"49\" r=\"4\"/><circle cx=\"100\" cy=\"56\" r=\"4\"/><circle cx=\"140\" cy=\"55\" r=\"4\"/><circle cx=\"180\" cy=\"48\" r=\"4\"/><circle cx=\"225\" cy=\"45\" r=\"4\"/><circle cx=\"270\" cy=\"50\" r=\"4\"/><circle cx=\"315\" cy=\"47\" r=\"4\"/></g><rect x=\"96\" y=\"30\" width=\"2\" height=\"40\" fill=\"#5E3828\"/><path d=\"M80 70 H114 L108 92 H86 Z\" fill=\"#E07B56\"/><path d=\"M86 72 C76 84 74 100 78 110 C82 98 88 86 92 74 Z\" fill=\"#4FA37A\"/><path d=\"M106 72 C116 84 118 98 114 108 C110 96 104 86 100 74 Z\" fill=\"#5DB487\"/><path d=\"M97 70 C92 60 96 52 102 50 C102 58 100 64 99 70 Z\" fill=\"#3E9369\"/><rect x=\"0\" y=\"186\" width=\"390\" height=\"10\" rx=\"3\" fill=\"#FFF6EA\"/><g fill=\"#FFF6EA\"><rect x=\"46\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"78\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"110\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"142\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"174\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"206\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"238\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"270\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"302\" y=\"196\" width=\"7\" height=\"44\"/><rect x=\"334\" y=\"196\" width=\"7\" height=\"44\"/></g><path d=\"M250 160 L254 186 H270 L274 160 Z\" fill=\"#FFF3B0\"/><rect x=\"250\" y=\"160\" width=\"24\" height=\"5\" fill=\"#FFE066\"/>", "fire": "<rect width=\"390\" height=\"240\" fill=\"#3A2238\"/><rect x=\"0\" y=\"206\" width=\"390\" height=\"34\" fill=\"#2A1726\"/><circle cx=\"195\" cy=\"170\" r=\"112\" fill=\"#FF8A2E\" opacity=\"0.08\"/><circle cx=\"195\" cy=\"180\" r=\"70\" fill=\"#FF8A2E\" opacity=\"0.12\"/><rect x=\"118\" y=\"78\" width=\"154\" height=\"136\" rx=\"6\" fill=\"#9B4A3C\"/><g fill=\"#84392D\"><rect x=\"126\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"162\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"198\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"234\" y=\"92\" width=\"30\" height=\"8\" rx=\"2\"/><rect x=\"126\" y=\"108\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"250\" y=\"108\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"126\" y=\"124\" width=\"14\" height=\"8\" rx=\"2\"/><rect x=\"250\" y=\"124\" width=\"14\" height=\"8\" rx=\"2\"/></g><rect x=\"104\" y=\"68\" width=\"182\" height=\"14\" rx=\"4\" fill=\"#5A3A2E\"/><path d=\"M146 214 V150 a49 49 0 0 1 98 0 V214 Z\" fill=\"#1E1018\"/><path d=\"M166 208 C158 186 174 174 170 156 C184 168 188 148 195 136 C203 156 220 166 213 188 C223 182 225 196 221 208 Z\" fill=\"#FF7A2F\"/><path d=\"M179 208 C175 194 185 186 185 174 C193 184 197 172 199 164 C206 178 213 190 207 208 Z\" fill=\"#FFC93C\"/><rect x=\"158\" y=\"204\" width=\"76\" height=\"9\" rx=\"4.5\" fill=\"#6B4433\"/><rect x=\"132\" y=\"44\" width=\"8\" height=\"24\" rx=\"2\" fill=\"#FFF1D6\"/><ellipse cx=\"136\" cy=\"39\" rx=\"3\" ry=\"5\" fill=\"#FFC93C\"/><rect x=\"250\" y=\"48\" width=\"8\" height=\"20\" rx=\"2\" fill=\"#FFF1D6\"/><ellipse cx=\"254\" cy=\"43\" rx=\"3\" ry=\"5\" fill=\"#FFC93C\"/><rect x=\"184\" y=\"48\" width=\"22\" height=\"20\" rx=\"3\" fill=\"#C9B8FF\"/><rect x=\"188\" y=\"52\" width=\"14\" height=\"12\" rx=\"2\" fill=\"#3A2238\"/><path d=\"M302 154 a22 22 0 0 1 22 -22 h36 a22 22 0 0 1 22 22 v60 h-80 Z\" fill=\"#4E7A6A\"/><rect x=\"294\" y=\"178\" width=\"96\" height=\"30\" rx=\"12\" fill=\"#5F8F7D\"/><path d=\"M30 214 L38 150 H58 L66 214 Z\" fill=\"#5A3A2E\"/><path d=\"M26 150 Q48 112 70 150 Z\" fill=\"#FFC93C\" opacity=\"0.9\"/><ellipse cx=\"195\" cy=\"226\" rx=\"124\" ry=\"10\" fill=\"#B8503E\"/>"};
 
@@ -1283,7 +1301,7 @@ function freshSave() {
     goals: { date: '', list: [] }, freeLetter: '', wordHints: 0,
     spots: { auto: true, current: 'bed', fireOwned: false, fireUntil: 0, sound: false, vol: 60 },
     set: { big: true, chimes: true, buzz: true, theme: 'phone', remind: false },
-    noAds: false, owned: {}, sent: [], senderId: '', blocked: [], reports: [], flags: {},
+    noAds: false, owned: {}, paid: {}, sent: [], senderId: '', blocked: [], reports: [], flags: {},
     ads: { lastAd: 0, lastReward: 0, lastAdSolved: -9, freeDay: '', freeCount: 0 }, errs: []
   };
 }
@@ -2076,7 +2094,7 @@ SCREENS.send = () => {
     '<div class="row" style="margin-top:0.875rem"><label for="from" class="small" style="width:2.875rem">From</label><input id="from" class="field" data-input="from" maxlength="20" value="' + esc(d.n) + '" placeholder="Your first name (optional)" style="height:2.875rem;padding:0 0.875rem"></div></div>' +
     '<div class="sec" style="margin-top:1rem">PICK A DESIGN</div><div class="dgrid">' + DESIGNS.map(x => {
       const on = d.d === x.id, owned = !x.price || S.owned[x.id];
-      return '<button class="dcard" data-act="pickDesign" data-id="' + x.id + '" aria-pressed="' + on + '" style="box-shadow:' + (on ? '0 0 0 0.1875rem var(--brand)' : 'var(--shadow)') + '"><span class="dart" style="background:' + x.bg + ';color:' + x.ink + '">' + icon(x.icon, 28) + '</span><span class="dlab"><span class="dname">' + x.name + '</span><span class="dprice" style="color:' + (owned ? 'var(--good)' : 'var(--brand-ink)') + '">' + (x.price ? (owned ? 'Yours' : '$' + x.price) : 'Free') + '</span></span>' + (on ? '<span class="dcheck">' + icon('check', 13) + '</span>' : '') + '</button>';
+      return '<button class="dcard" data-act="pickDesign" data-id="' + x.id + '" aria-pressed="' + on + '" style="box-shadow:' + (on ? '0 0 0 0.1875rem var(--brand)' : 'var(--shadow)') + '"><span class="dart" style="background:' + x.bg + ';color:' + x.ink + '">' + icon(x.icon, 28) + '</span><span class="dlab"><span class="dname">' + x.name + '</span><span class="dprice" style="color:' + (owned ? 'var(--good)' : 'var(--brand-ink)') + '">' + (x.price ? (owned ? 'Yours' : (PRODUCTS['design_' + x.id] ? esc(priceOf('design_' + x.id)) : '$' + x.price)) : 'Free') + '</span></span>' + (on ? '<span class="dcheck">' + icon('check', 13) + '</span>' : '') + '</button>';
     }).join('') + '</div>' +
     '<div style="margin:1.125rem 1rem 0"><button class="btn" data-act="makePuzzle">' + icon('sparkle', 22) + 'Make my puzzle</button></div>' +
     '<div class="row small" style="margin:1rem 1.75rem 0;align-items:flex-start;gap:0.5rem;line-height:1.35"><span style="flex:none;margin-top:0.0625rem">' + icon('lock', 15) + '</span>Your message travels inside the link. It never sits on our server.</div></div>';
@@ -2110,17 +2128,20 @@ SCREENS.shop = () => {
   if (WEBSITE) return '<div class="screen no-tabs"><div class="top">' + backBtn('home', 'Back to Home') + '<div class="h2 grow" style="font-size:1.6rem">Coins</div>' + coinsPill() + '</div>' +
     '<div class="card" style="margin:1rem 1rem 0;padding:1.125rem 1rem"><div class="h2">Earn coins by playing</div><div class="small" style="margin-top:0.5rem;line-height:1.5">Each word you find gives 5 coins, a solved puzzle up to 35, and daily goals give more. Spend them on hints.</div></div>' +
     appCard() + '</div>';
-  const pack = (name, what, price, art, coins, hints) => '<div class="card row" style="min-height:4.875rem;padding:0.625rem 0.875rem;gap:0.75rem"><div style="width:3.375rem;height:3.375rem;flex:none;border-radius:1rem;background:#FFF6DB;display:flex;align-items:center;justify-content:center">' + art + '</div><div class="grow"><div style="font-weight:800">' + name + '</div><div class="small">' + what + '</div></div><button class="chip" style="height:2.625rem;min-width:4.75rem;justify-content:center;background:#231A47;color:#fff" data-act="buyPack" data-coins="' + coins + '" data-hints="' + hints + '" data-price="' + price + '" data-name="' + esc(name) + '">$' + price + '</button></div>';
+  // a price button: Google Play's price (store version) or the test price; a spinner while that purchase is open
+  const buyBtn = (id, style) => '<button class="chip" style="' + style + '" data-act="buy" data-id="' + id + '"' + (buyingNow ? ' disabled' : '') + ' aria-label="Buy ' + esc(PRODUCTS[id].name) + ' for ' + esc(priceOf(id)) + '">' + (buyingNow === id ? '<span class="spin" style="width:1.25rem;height:1.25rem;border-radius:62.4375rem;border:0.1875rem solid rgba(255,255,255,.35);border-top-color:#fff"></span>' : esc(priceOf(id))) + '</button>';
+  const pack = (id, what, art) => '<div class="card row" style="min-height:4.875rem;padding:0.625rem 0.875rem;gap:0.75rem"><div style="width:3.375rem;height:3.375rem;flex:none;border-radius:1rem;background:#FFF6DB;display:flex;align-items:center;justify-content:center">' + art + '</div><div class="grow"><div style="font-weight:800">' + esc(PRODUCTS[id].name) + '</div><div class="small">' + what + '</div></div>' + buyBtn(id, 'height:2.625rem;min-width:4.75rem;justify-content:center;background:#231A47;color:#fff') + '</div>';
   return '<div class="screen no-tabs"><div class="top">' + backBtn('home', 'Back to Home') + '<div class="h2 grow" style="font-size:1.6rem">Shop</div>' + coinsPill() + '</div>' +
-    '<div class="small" style="margin:0.625rem 1.25rem 0;padding:0.5rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink)">Test version: purchases are pretend. No money is charged.</div>' +
+    (storeLive() ? (pricesCode && pricesCode !== 'ok' ? '<div class="small" style="margin:0.625rem 1.25rem 0;padding:0.5rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink)">Google Play prices didn\'t load. Check your connection and come back.</div>' : '')
+      : '<div class="small" style="margin:0.625rem 1.25rem 0;padding:0.5rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink)">Test store: purchases are pretend. No money is charged.</div>') +
     '<div style="position:relative;margin:0.75rem 1rem 0;padding:1.125rem;overflow:hidden;border-radius:1.625rem;background:var(--brand);color:#fff;box-shadow:0 0.625rem 1.5rem rgba(91,63,217,.3)"><div class="row"><div style="width:3rem;height:3rem;border-radius:1rem;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">' + icon('noads', 28) + '</div><div class="disp" style="font-size:1.55rem">Remove Ads</div></div><div style="margin-top:0.625rem;font-size:.9rem;font-weight:700;line-height:1.4;color:#E7E0FF">No full-screen ads, forever. Videos stay here whenever you want free coins.</div>' +
-    (S.noAds ? '<div class="btn mid" style="margin-top:0.875rem;background:#fff;box-shadow:none">' + icon('check', 20) + 'Yours. Thank you!</div>' : '<button class="btn mid" style="margin-top:0.875rem" data-act="buyNoAds">$4.99</button>') + '</div>' +
+    (S.noAds ? '<div class="btn mid" style="margin-top:0.875rem;background:#fff;box-shadow:none">' + icon('check', 20) + 'Yours. Thank you!</div>' : '<button class="btn mid" style="margin-top:0.875rem" data-act="buy" data-id="remove_ads"' + (buyingNow ? ' disabled' : '') + '>' + (buyingNow === 'remove_ads' ? '<span class="spin" style="width:1.375rem;height:1.375rem;border-radius:62.4375rem;border:0.1875rem solid rgba(35,26,71,.25);border-top-color:#231A47"></span>' : 'Remove Ads · ' + esc(priceOf('remove_ads'))) + '</button>') + '</div>' +
     '<div class="sec">COINS</div><div style="margin:0 1rem;display:flex;flex-direction:column;gap:0.625rem">' +
-    pack('Handful of coins', '600 coins', '1.99', coin(34), 600, 0) +
-    pack('Jar of coins', '1,800 coins + 2 free Word hints', '4.99', coin(30) + coin(30), 1800, 2) +
-    pack('Chest of coins', '4,500 coins + 5 free Word hints', '9.99', '<svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" style="width:2.75rem;height:2.5rem"><circle cx="14" cy="13" r="6" fill="#FFCB3A"/><circle cx="23" cy="9" r="6" fill="#F0A400"/><circle cx="31" cy="13" r="6" fill="#FFCB3A"/><rect x="4" y="16" width="36" height="22" rx="4" fill="#B7713C"/><rect x="4" y="16" width="36" height="7" rx="3" fill="#94582B"/><rect x="19" y="20" width="6" height="8" rx="2" fill="#FFCB3A"/></svg>', 4500, 5) +
+    pack('coins_600', '600 coins', coin(34)) +
+    pack('coins_1800', '1,800 coins + 2 free Word hints', coin(30) + coin(30)) +
+    pack('coins_4500', '4,500 coins + 5 free Word hints', '<svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" style="width:2.75rem;height:2.5rem"><circle cx="14" cy="13" r="6" fill="#FFCB3A"/><circle cx="23" cy="9" r="6" fill="#F0A400"/><circle cx="31" cy="13" r="6" fill="#FFCB3A"/><rect x="4" y="16" width="36" height="22" rx="4" fill="#B7713C"/><rect x="4" y="16" width="36" height="7" rx="3" fill="#94582B"/><rect x="19" y="20" width="6" height="8" rx="2" fill="#FFCB3A"/></svg>') +
     '<div class="row" style="min-height:4.375rem;padding:0.625rem 0.875rem;gap:0.75rem;border-radius:1.375rem;border:0.125rem dashed var(--line)"><div style="width:2.875rem;height:2.875rem;flex:none;border-radius:0.9375rem;background:var(--good-bg);color:var(--good);display:flex;align-items:center;justify-content:center">' + icon('video', 24) + '</div><div class="grow"><div style="font-weight:800">Free coins</div><div class="small">' + (freeVideosLeft() ? 'Watch a short video for 50 coins (' + freeVideosLeft() + ' left today)' : 'No more today. Come back tomorrow!') + '</div></div>' + (freeVideosLeft() ? '<button class="chip" style="height:2.625rem;background:var(--sun);color:#231A47" data-act="freeCoins">' + coin(16) + '+50</button>' : '') + '</div></div>' +
-    '<button class="link" style="margin-top:0.875rem" data-act="restore">' + icon('restore', 18) + '&nbsp;Restore purchases</button><div class="small" style="margin:0 2rem;text-align:center">No timers and no fake discounts.</div></div>';
+    '<button class="link" style="margin-top:0.875rem" data-act="restore">' + icon('restore', 18) + '&nbsp;Restore purchases</button><div class="small" style="margin:0 2rem;text-align:center;line-height:1.4">Remove Ads and designs come back on any phone with the same Google account. No timers and no fake discounts.</div></div>';
 };
 
 /* ---------- settings ---------- */
@@ -2136,12 +2157,12 @@ SCREENS.settings = () => {
     '<div class="sec">' + (WEBSITE ? 'SOUND' : 'SOUND AND REMINDER') + '</div><div class="list" style="margin:0 1rem">' + row('sound', 'Chimes', sw(S.set.chimes, 'toggleSet', 'Chimes', ' data-k="chimes"')) + row('phone', 'Vibration', sw(S.set.buzz, 'toggleSet', 'Vibration', ' data-k="buzz"')) +
     (opened('spots') ? row('sun', 'Cozy Spots and sounds', '<span class="small">' + currentSpot().name + '</span>' + chev, 'go', ' data-to="spots"') : '') +
     (WEBSITE ? '' : row('bell', 'Daily joke reminder<div class="small" style="font-weight:700">' + remindText() + '</div>', sw(S.set.remind, 'toggleSet', 'Daily joke reminder', ' data-k="remind"'))) + '</div>' +
-    (WEBSITE ? '' : '<div class="sec">PURCHASES</div><div class="list" style="margin:0 1rem">' + row('noads', 'Remove Ads', '<span style="font-weight:800">' + (S.noAds ? 'Yours' : '$4.99') + '</span>' + chev, 'go', ' data-to="shop"') + row('restore', 'Restore purchases', chev, 'restore') + '</div>') +
+    (WEBSITE ? '' : '<div class="sec">PURCHASES</div><div class="list" style="margin:0 1rem">' + row('noads', 'Remove Ads', '<span style="font-weight:800">' + (S.noAds ? 'Yours' : esc(priceOf('remove_ads'))) + '</span>' + chev, 'go', ' data-to="shop"') + row('restore', 'Restore purchases', chev, 'restore') + '</div>') +
     '<div class="sec">YOUR PROGRESS</div><div class="list" style="margin:0 1rem">' + row('phone', 'Move to a new phone<div class="small" style="font-weight:700">With a backup code, no account needed</div>', chev, 'sheet', ' data-s="backup"') + '</div>' +
     (NATIVE && LINKS.st ? '<div class="sec">FRIENDS\' LINKS</div><div class="list" style="margin:0 1rem">' + (linksOn()
       ? row('link', 'Links open in Psst!<div class="small" style="font-weight:700">Secret messages and jokes from friends open right here</div>', '<span style="color:var(--good)">' + icon('check', 22, 2.6) + '</span>')
       : row('link', 'Open links in Psst!<div class="small" style="font-weight:700">On this phone, friends\' links open in the browser</div>', '<span style="font-weight:800;color:var(--brand)">Turn on</span>' + chev, 'sheet', ' data-s="links"')) + '</div>' : '') +
-    '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'House rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('book', 'Terms of use', chev, 'openPage', ' data-page="terms"') + (NATIVE && ADS_LIVE ? row('eye', 'Ad privacy choices', chev, 'adChoices') : '') + '</div>' +
+    '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'House rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + (!WEBSITE || PLAY_URL ? row('star', 'Rate Psst!<div class="small" style="font-weight:700">On Google Play</div>', chev, 'rate') : '') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('book', 'Terms of use', chev, 'openPage', ' data-page="terms"') + (NATIVE && ADS_LIVE ? row('eye', 'Ad privacy choices', chev, 'adChoices') : '') + '</div>' +
     '<div style="margin:1.25rem 1rem 0"><button class="btn mid ghost" style="color:var(--danger);border-color:#F3C5D3" data-act="sheet" data-s="reset">' + icon('reset', 18) + 'Reset progress</button></div><div class="small" style="text-align:center;margin-top:0.5rem">It asks a second time before anything is deleted.</div>' +
     '<div class="small" style="text-align:center;margin-top:1.125rem">' + (WEBSITE ? 'Psst! on the web' : NATIVE ? (ADS_LIVE ? 'Psst! version 1.0 · build ' : 'Psst! test version · build ') + BUILD : 'Psst! test page') + '</div></div>';
 };
@@ -2190,8 +2211,16 @@ SHEETS.rules = p => '<div class="h1" style="font-size:1.6rem">House rules</div><
   (p.agree ? '<button class="btn mid" style="margin-top:1rem" data-act="rulesAgree">I agree</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>' : '<button class="btn mid" style="margin-top:1rem" data-act="closeSheet">Got it</button>');
 SHEETS.privacy = () => '<div class="h1" style="font-size:1.6rem">Privacy</div><div class="sub" style="margin-top:0.75rem;line-height:1.5">Your progress stays on this ' + (NATIVE ? 'phone' : 'device') + '. There are no accounts.<br><br>Secret messages live only inside the links you send: we never store them.' + (NATIVE ? '<br><br>The app shows ads from Google AdMob, which can use your phone\'s advertising ID.' : '') + '</div>' +
   '<button class="btn mid" style="margin-top:1.25rem" data-act="openPage" data-page="privacy">Read the privacy policy</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Close</button>';
-SHEETS.contact = () => '<div class="h1" style="font-size:1.6rem">Contact us</div><div class="sub" style="margin-top:0.75rem;line-height:1.5">' + (SUPPORT_EMAIL ? 'Tell the Psst! team what you liked, what confused you or anything that broke. Your email app opens with a few details about your phone filled in.' : 'Thank you for playing! An email address for questions and problems is coming soon.') + '</div>' +
-  (SUPPORT_EMAIL ? '<button class="btn mid" style="margin-top:1.25rem" data-act="feedback">' + icon('mail', 20) + 'Write to us</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Close</button>' : '<button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">Close</button>');
+SHEETS.contact = () => '<div class="h1" style="font-size:1.6rem">Contact us</div>' + (SUPPORT_EMAIL
+  ? '<div class="sub" style="margin-top:0.5rem;line-height:1.45">What is it about? Your email app opens with the details we need filled in.</div><div class="list" style="margin-top:0.875rem">' +
+    CONTACT_TOPICS.map(T => '<button class="li" data-act="writeToUs" data-t="' + T.t + '"><span class="ic">' + icon(T.ic, 22) + '</span><span class="grow" style="font-weight:800">' + esc(T.label) + '</span>' + icon('chev', 18) + '</button>').join('') + '</div>' +
+    '<div class="row" style="margin-top:0.875rem;gap:0.5rem;justify-content:center;flex-wrap:wrap"><span class="small">Or write to <b style="color:var(--ink);user-select:all">' + esc(SUPPORT_EMAIL) + '</b></span><button class="chip" style="height:2.125rem" data-act="copyEmail">' + icon('copy', 16) + 'Copy</button></div>' +
+    '<button class="link" style="margin-top:0.25rem" data-act="closeSheet">Close</button>'
+  : '<div class="sub" style="margin-top:0.75rem;line-height:1.5">Thank you for playing! An email address for questions and problems is coming soon.</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">Close</button>');
+SHEETS.noEmail = p => '<div class="h1" style="font-size:1.55rem">No email app found</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Write to us from any email app or website. Copy our address and your message:</div>' +
+  '<div class="card" style="margin-top:0.875rem;padding:0.75rem 0.875rem;box-shadow:none;border:0.125rem solid var(--line)"><div class="small">To</div><div style="font-weight:800;user-select:all;word-break:break-all">' + esc(SUPPORT_EMAIL) + '</div></div>' +
+  '<div class="row" style="margin-top:0.75rem;gap:0.5rem"><button class="btn mid" style="flex:1 1 0" data-act="copyEmail">' + icon('copy', 18) + 'Copy address</button><button class="btn mid ghost" style="flex:1 1 0" data-act="copyMessage">' + icon('mail', 18) + 'Copy message</button></div>' +
+  '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Close</button>';
 SHEETS.backup = () => '<div class="h1" style="font-size:1.6rem">Move to a new phone</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Your progress lives on this ' + (NATIVE ? 'phone' : 'device') + '. Make a backup code and keep it somewhere safe, like an email to yourself. On the new phone, open Settings and use the code.</div>' +
   '<button class="btn mid" style="margin-top:1.125rem" data-act="backupMake">' + icon('copy', 20) + 'Make a backup code</button><button class="btn mid ghost" style="margin-top:0.625rem" data-act="sheet" data-s="backupUse">I have a backup code</button>' +
   '<div class="small" style="margin-top:0.75rem;text-align:center;line-height:1.4">Purchases are not in the code: they come back from Google Play.</div>';
@@ -2202,8 +2231,12 @@ SHEETS.backupMade = p => '<div class="h1" style="font-size:1.6rem">Your backup c
 SHEETS.backupUse = () => '<div class="h1" style="font-size:1.6rem">Use a backup code</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Paste the code from your old phone. It replaces the progress on this ' + (NATIVE ? 'phone' : 'device') + '.</div>' +
   '<label for="bcode" class="small" style="display:block;margin-top:0.875rem">Backup code</label><textarea id="bcode" class="field" rows="4" style="margin-top:0.375rem;font-size:.78rem;font-weight:700;word-break:break-all;resize:none" placeholder="PSST1-..."></textarea><div id="bcerr" class="err" role="alert"></div>' +
   '<button class="btn mid" style="margin-top:0.875rem" data-act="backupUse">Use this code</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
-SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
-SHEETS.rating = () => '<div style="text-align:center"><div class="popin" style="display:inline-flex">' + star(56) + '</div><div class="h1" style="margin-top:0.5rem;font-size:1.6rem">Enjoying Psst?</div><div class="sub" style="margin-top:0.5rem">You finished your first chapter. A rating helps other people find the jokes.</div></div><button class="btn mid" style="margin-top:1.25rem" data-act="rateYes">Rate Psst!</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
+SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. Remove Ads and designs you bought stay. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
+/* Test versions only: where Google Play's rating card would appear (maybeAskReview in main.js). */
+SHEETS.reviewTest = () => '<div style="text-align:center"><span class="small" style="display:inline-block;padding:0.25rem 0.625rem;border-radius:62.4375rem;background:var(--warm-bg);color:var(--warm-ink);font-weight:800;letter-spacing:0.0312rem">TEST VERSION</span>' +
+  '<div class="popin" style="margin-top:0.75rem;display:flex;justify-content:center;gap:0.25rem">' + star(34) + star(34) + star(34) + star(34) + star(34) + '</div><div class="h1" style="margin-top:0.625rem;font-size:1.5rem">Google Play\'s rating card goes here</div>' +
+  '<div class="sub" style="margin-top:0.5rem;line-height:1.45">In the copy from Google Play, Google shows its own small rating card at this moment: after the first finished chapter, and after the fifth. Google decides whether it shows (it limits how often), and copies not from Google Play never show it.</div></div>' +
+  '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>';
 /* Friends' links open in the browser on this phone: one setting lets them open here (checkLinks in main.js).
    p.again: back from the settings and still off; p.done: back with the links on. */
 SHEETS.links = p => {
@@ -2218,7 +2251,49 @@ SHEETS.links = p => {
     '<button class="btn mid" style="margin-top:1.25rem" data-act="linkSettings">' + icon('gear', 20) + 'Open settings</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
 };
 SHEETS.info = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.title) + '</div><div class="sub" style="margin-top:0.625rem;line-height:1.5">' + esc(p.text) + '</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">OK</button>';
-SHEETS.buy = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.name) + '</div><div class="sub" style="margin-top:0.5rem">$' + esc(p.price) + '</div><div class="small" style="margin-top:0.875rem;padding:0.625rem 0.75rem;border-radius:0.75rem;background:var(--warm-bg);color:var(--warm-ink);line-height:1.4">Test purchase: no money is charged. In the real app, Google Play asks you to confirm here.</div><button class="btn mid" style="margin-top:1.125rem" data-act="buyConfirm">Buy for $' + esc(p.price) + ' (test)</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
+/* The test store (test versions, PURCHASES_LIVE false): asks what Google Play would answer. Nothing is charged. */
+SHEETS.testStore = p => { const P = PRODUCTS[p.id] || { name: '?', price: '' };
+  return '<div class="row" style="gap:0.5rem;flex-wrap:wrap"><span class="small" style="padding:0.25rem 0.625rem;border-radius:62.4375rem;background:var(--warm-bg);color:var(--warm-ink);font-weight:800;letter-spacing:0.0312rem">TEST STORE</span><span class="small">No money is charged</span></div>' +
+    '<div class="h1" style="margin-top:0.75rem;font-size:1.55rem">' + esc(P.name) + '</div><div class="sub" style="margin-top:0.25rem">' + esc(P.kind === 'coins' ? gaveText(P).slice(1) : P.kind === 'noads' ? 'No full-screen ads, forever' : 'A message design, yours to keep') + ' · <b style="color:var(--ink)">' + esc(P.price) + '</b></div>' +
+    '<div class="small" style="margin-top:0.75rem;line-height:1.4">In the store version, Google Play\'s own payment screen opens here. Pick what it answers:</div>' +
+    '<button class="btn mid" style="margin-top:0.75rem" data-act="testPay" data-how="pay">' + icon('check', 20) + 'Paid</button>' +
+    '<div class="row" style="margin-top:0.5rem;gap:0.5rem"><button class="btn mid ghost" style="flex:1 1 0;font-size:.9rem" data-act="testPay" data-how="pending">Pending (pays in 30 s)</button><button class="btn mid ghost" style="flex:1 1 0;font-size:.9rem" data-act="testPay" data-how="decline">Card declined</button></div>' +
+    '<button class="link" style="margin-top:0.375rem" data-act="testPay" data-how="cancel">Cancel</button>'; };
+/* After a purchase: what it gave. */
+SHEETS.bought = p => { const Ps = (p.ids || []).map(id => PRODUCTS[id]).filter(Boolean);
+  const line = P => P.kind === 'noads' ? 'Remove Ads is yours: no more full-screen ads, ever. Videos for free coins are still there when you want them.'
+    : P.kind === 'design' ? 'The ' + esc(P.name) + ' is yours. Pick it when you make a secret message.' : esc(gaveText(P)) + ' added. Enjoy!';
+  return '<div style="text-align:center"><div class="popin" style="display:inline-flex;width:4.25rem;height:4.25rem;border-radius:1.375rem;background:var(--good-bg);color:var(--good);align-items:center;justify-content:center">' + icon('check', 36, 2.6) + '</div>' +
+    '<div class="h1" style="margin-top:0.75rem;font-size:1.6rem">' + (p.earlier ? 'It\'s here now' : 'Thank you!') + '</div>' +
+    (p.earlier ? '<div class="sub" style="margin-top:0.375rem">An earlier purchase was still waiting. We added it.</div>' : '') +
+    Ps.map(P => '<div class="sub" style="margin-top:0.5rem;line-height:1.45">' + line(P) + '</div>').join('') + '</div>' +
+    (storeLive() ? '' : '<div class="small" style="margin-top:0.625rem;text-align:center">Test purchase: no money was charged.</div>') +
+    '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">Great</button>'; };
+SHEETS.payPending = p => { const P = PRODUCTS[p.id] || { name: 'Your purchase' };
+  return '<div class="h1" style="font-size:1.55rem">Payment pending</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + esc(P.name) + ' is yours as soon as Google Play confirms the payment. You don\'t need to wait here: we add it the next time you open Psst! after that.</div>' +
+    (storeLive() ? '' : '<div class="small" style="margin-top:0.625rem">Test store: it goes through in 30 seconds.</div>') + '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>'; };
+const BUY_FAIL = {
+  network: ['Couldn\'t reach Google Play', 'Check your internet connection and try again.'],
+  billing_unavailable: ['Purchases aren\'t available', 'Google Play purchases don\'t work on this phone right now. Check that the Play Store app is there and you\'re signed in to Google.'],
+  unavailable: ['Not available right now', 'This item can\'t be bought at the moment. Please try again later.'],
+  declined: ['The payment didn\'t go through', 'Nothing was bought. Try another payment method, or try again later.'],
+  busy: ['One moment', 'A purchase is already open.'],
+  error: ['The purchase didn\'t go through', 'Please try again. If it keeps happening, write to us from Settings, Contact us.']
+};
+SHEETS.buyFail = p => { const f = BUY_FAIL[p.code] || BUY_FAIL.error;
+  return '<div class="h1" style="font-size:1.55rem">' + f[0] + '</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + f[1] + '</div><button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>'; };
+SHEETS.restored = p => {
+  if (p.busy) return '<div style="text-align:center" role="status"><div class="spin" style="margin:0.375rem auto 0;width:3.5rem;height:3.5rem;border-radius:62.4375rem;border:0.375rem solid var(--brand-soft);border-top-color:var(--brand)"></div><div class="h2" style="margin-top:0.875rem">Checking your purchases…</div><div class="small" style="margin-top:0.375rem">Asking Google Play what this account bought.</div></div>';
+  if (p.fail) return '<div class="h1" style="font-size:1.55rem">' + (BUY_FAIL[p.fail] || BUY_FAIL.network)[0] + '</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + (BUY_FAIL[p.fail] || BUY_FAIL.network)[1] + '</div><button class="btn mid" style="margin-top:1.125rem" data-act="restore">' + icon('restore', 18) + 'Try again</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Close</button>';
+  const given = p.given || [], kept = p.kept || [], waiting = p.waiting || [];
+  const title = given.length ? 'Restored!' : kept.length ? 'All set' : 'Nothing to restore';
+  const text = given.length ? 'Back on this phone: ' + esc(given.join(', ')) + '.'
+    : kept.length ? 'Your purchases are already here: ' + esc(kept.filter((x, k, a) => a.indexOf(x) === k).join(', ')) + '.'
+    : 'No Remove Ads or designs were found for the Google account on this phone. Purchases come back on the account that bought them. (Coin packs are spent, so they don\'t come back.)';
+  return '<div class="h1" style="font-size:1.55rem">' + title + '</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">' + text + '</div>' +
+    (waiting.length ? '<div class="small" style="margin-top:0.625rem;line-height:1.4">Still waiting for payment: ' + esc(waiting.join(', ')) + '. It\'s added once Google Play confirms it.</div>' : '') +
+    '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>';
+};
 SHEETS.poor = p => '<div class="h1" style="font-size:1.55rem">Not enough coins</div><div class="sub" style="margin-top:0.5rem">This hint costs ' + p.cost + ' coins. You have ' + fmt(S.coins) + '.</div>' + (VIDEOS ? (freeVideosLeft() ? '<button class="btn mid" style="margin-top:1.125rem" data-act="freeCoins">' + icon('video', 20) + 'Watch a video: +50 coins</button>' : '<div class="small" style="margin-top:0.875rem">No more free-coin videos today. Puzzles and daily goals give coins too.</div>') + '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="go" data-to="shop">Go to the shop</button>' : '<div class="small" style="margin-top:0.75rem;line-height:1.4">Each word you find gives 5 coins, and a solved puzzle gives up to 35.</div>') + '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
 SHEETS.video = p => p.loading ? '<div style="text-align:center;padding:0.375rem 0.25rem 0.25rem" role="status" aria-live="polite"><div class="small" style="letter-spacing:0.0625rem">LOADING VIDEO</div>' +
     '<div class="spin" style="margin:1rem auto 0;width:4.75rem;height:4.75rem;border-radius:62.4375rem;border:0.4375rem solid var(--brand-soft);border-top-color:var(--brand)"></div>' +
@@ -2760,18 +2835,18 @@ function go(to, params) {
   }
   ambience(to === 'home' || to === 'play');
   if (to === 'home' || (to === 'play' && APP.play && APP.play.mode === 'chapter')) setTimeout(maybePrompt, 400);
-  if (to === 'chapterDone') { SND.win(); buzz(40); }
+  if (to === 'chapterDone') { SND.win(); buzz(40); setTimeout(maybeAskReview, 2600); }
+  if (to === 'shop' || to === 'settings' || to === 'send') loadPrices();
   if (to === 'settings' && NATIVE) { const was = LINKS.st; checkLinks().then(st => { if (st !== was && APP.screen === 'settings') render(); }); }
 }
 function maybePrompt() {
   if (APP.sheet) return;
   if (!S.flags.named && S.solvedCount >= UNLOCK.name) { S.flags.named = 1; save(); openSheet('name'); return; }
-  if (NATIVE && !S.flags.rating && (S.solvedCount >= UNLOCK.rating || CHAPTERS.some((c, k) => chapterDone(k)))) { S.flags.rating = 1; save(); openSheet('rating'); return; }
   maybeAskLinks();
 }
 
 /* ---------- sheets ---------- */
-const STICKY = { video: 1, ad: 1, age: 1 };
+const STICKY = { video: 1, ad: 1, age: 1, testStore: 1 };
 function openSheet(name, params) {
   APP.sheet = { name: name, params: params || {} };
   const box = document.getElementById('sheet');
@@ -2937,14 +3012,189 @@ function openUrl(url) {
   if (NATIVE || /^mailto:/.test(url)) { location.href = url; return; }
   try { if (!window.open(url, '_blank', 'noopener')) location.href = url; } catch (e) { location.href = url; }
 }
-function mailTo(subject, body) {
-  if (!SUPPORT_EMAIL) return false;
-  openUrl('mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body));
-  return true;
-}
-function deviceNote() {
-  return '\n\n---\nPsst! ' + (NATIVE ? 'Android app, build ' + BUILD : 'website') + ' · screen ' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0) +
+/* About this phone and this copy of the app (PsstNative.info): for emails to us, and to know whether it came from
+   Google Play (its rating card and store page only work then). */
+let INFO = {};
+function loadInfo() { if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.info) PLUG.PsstNative.info().then(i => { INFO = i || {}; }).catch(() => {}); }
+const onPlay = () => !!(INFO.fromPlay || PLAY_URL);   // the game has a Google Play page
+
+/* ---------- writing to us ----------
+   The email app opens addressed to SUPPORT_EMAIL, with the topic as the subject and a few details about the phone
+   (no personal data). Without an email app, a sheet shows the address and the message to copy into any app. */
+const CONTACT_TOPICS = [
+  { t: 'bug', ic: 'help', label: 'Something isn\'t working', subject: 'Psst! problem', ask: 'What happened, and what were you doing just before?\n\n' },
+  { t: 'pay', ic: 'bag', label: 'A purchase or ads', subject: 'Psst! purchase help', ask: 'Which purchase, and what went wrong?\n\n' },
+  { t: 'idea', ic: 'bulb', label: 'An idea or a joke for Psst!', subject: 'Psst! idea', ask: '' },
+  { t: 'other', ic: 'chat', label: 'Something else', subject: 'Psst!', ask: '' }
+];
+function deviceNote(withOrders) {
+  const app = NATIVE ? 'Psst! ' + (INFO.version || '1.0') + ' (build ' + BUILD + ')' + (INFO.fromPlay ? ', from Google Play' : ', test copy') : WEBSITE ? 'Psst! website' : 'Psst! test page';
+  const phone = NATIVE ? 'Android ' + (INFO.android || '?') + ' · ' + (INFO.model || 'phone') : (navigator.userAgent || '').slice(0, 120);
+  const orders = Object.keys(S.paid || {}).map(k => S.paid[k]).filter(x => x && x.o).sort((a, b) => b.at - a.at).slice(0, 5)
+    .map(x => x.o + ' (' + ((PRODUCTS[x.p] || {}).name || x.p) + ', ' + new Date(x.at).toISOString().slice(0, 10) + ')');
+  return '\n\n---\nThese details help us help you:\n' + app + '\n' + phone + ' · screen ' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0) + ' · ' + (navigator.language || '') +
+    (S.senderId ? '\nPlayer: ' + String(S.senderId).slice(0, 8) : '') + (S.noAds ? '\nRemove Ads: yes' : '') +
+    (withOrders ? '\nPurchases: ' + (orders.length ? orders.join(', ') : 'none on this phone') : '') +
     (S.errs && S.errs.length ? '\nRecent problems:\n' + S.errs.slice(-5).map(e => new Date(e.at).toISOString().slice(0, 16) + ' ' + e.m).join('\n') : '');
+}
+/* Opens the email app; false when it can't (no address yet, or no email app on this phone). */
+async function openEmail(subject, body) {
+  if (!SUPPORT_EMAIL) return false;
+  if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.email) {
+    try { const r = await withTimeout(PLUG.PsstNative.email({ to: SUPPORT_EMAIL, subject: subject, body: body }), 5000); return !!(r && r.opened); } catch (e) { return false; }
+  }
+  openUrl('mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body));
+  return true;   // a browser can't tell; the contact sheet shows the address too
+}
+async function mailTo(subject, body) {
+  if (await openEmail(subject, body)) return true;
+  if (SUPPORT_EMAIL) openSheet('noEmail', { subject: subject, body: body });
+  return false;
+}
+function writeToUs(t) {
+  const T = CONTACT_TOPICS.find(x => x.t === t) || CONTACT_TOPICS[3];
+  closeSheet();
+  mailTo(T.subject, 'Hi Psst! team,\n\n' + T.ask + deviceNote(T.t === 'pay'));
+}
+function copyText(text, done) {
+  const ok = () => toast(done || 'Copied.');
+  const old = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-624.9375rem;top:0'; document.body.appendChild(t); t.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; } t.remove(); if (r) ok(); else toast('Could not copy. Press and hold the text to copy it.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+}
+
+/* ---------- rating ----------
+   Google Play's rules: never ask "do you like it?" first, and never put its rating card behind a button (it may not
+   show). So the card is asked for at a happy moment (the first finished chapter, and the fifth), and the "Rate Psst!"
+   row opens the game's Google Play page instead. Copies not from Google Play can't show the card: the test version
+   shows where it would appear. */
+function maybeAskReview() {
+  if (WEBSITE || APP.screen !== 'chapterDone' || APP.sheet) return;
+  const n = CHAPTERS.filter((c, k) => chapterDone(k)).length, key = n >= 5 ? 'rate5' : n >= 1 ? 'rate1' : '';
+  if (!key || S.flags[key]) return;
+  S.flags[key] = 1; save();
+  if (NATIVE && INFO.fromPlay && PLUG.PsstNative && PLUG.PsstNative.review) PLUG.PsstNative.review().catch(() => {});
+  else openSheet('reviewTest');
+}
+function rateUs() {
+  if (NATIVE && onPlay() && PLUG.PsstNative && PLUG.PsstNative.openStore) { PLUG.PsstNative.openStore().catch(() => {}); return; }
+  if (PLAY_URL) { openUrl(PLAY_URL); return; }
+  toast('Psst! isn\'t on Google Play yet. Once it is, this opens its page so you can rate it.');
+}
+
+/* ---------- purchases ----------
+   The store version buys through Google Play (PURCHASES_LIVE, PsstBillingPlugin.java); everything else has a test
+   store that asks what Google Play would answer and charges nothing. Both answer the same way:
+   - A purchase gives its item once: S.paid remembers every purchase token it gave.
+   - Then Google Play is told it was given: a coin pack is consumed (so it can be bought again); Remove Ads and designs
+     are acknowledged (kept forever). Google Play refunds a purchase not finished within 3 days, so unfinished ones are
+     finished again at every start and every return to the app.
+   - A pending payment (cash at a shop, a slow bank) gives nothing until Google Play says it is paid.
+   - Remove Ads and designs come back from Google Play on a new phone, after reinstalling or after Reset progress:
+     quietly at every start, and with "Restore purchases". Coin packs are spent, so they don't come back. */
+const PRICES = {};   // Google Play's prices, in the player's own currency
+let pricesAt = 0, pricesCode = '', buyingNow = '', restoring = false, testPay = null;
+const storeLive = () => PURCHASES_LIVE && NATIVE && !!PLUG.PsstBilling;
+const priceOf = id => storeLive() ? (PRICES[id] || (pricesCode && pricesCode !== 'ok' ? '—' : '…')) : PRODUCTS[id].price;
+const ownsItem = P => P.kind === 'noads' ? !!S.noAds : P.kind === 'design' ? !!S.owned[P.design] : false;
+function gaveText(P) {
+  if (P.kind === 'noads') return 'Remove Ads';
+  if (P.kind === 'design') return P.name;
+  return '+' + fmt(P.coins) + ' coins' + (P.hints ? ' and ' + P.hints + ' free Word hints' : '');
+}
+const TEST_STORE_KEY = 'psst-test-store-v1';   // the test store's own record: like Google Play, it outlives Reset progress
+const testStore = {
+  read() { try { const o = JSON.parse(localStorage.getItem(TEST_STORE_KEY) || '{}'); return Array.isArray(o.list) ? o.list : []; } catch (e) { return []; } },
+  write(list) { try { localStorage.setItem(TEST_STORE_KEY, JSON.stringify({ list: list.slice(-80) })); } catch (e) { /* full */ } },
+  paidNow(list) { const now = Date.now(); list.forEach(p => { if (p.state === 'pending' && now >= p.payAt) { p.state = 'purchased'; p.orderId = 'TEST.' + p.token.slice(5, 13).toUpperCase(); } }); return list; },
+  products: async ids => ({ code: 'ok', products: ids.map(id => ({ id: id, price: PRODUCTS[id].price })) }),
+  owned: async () => { const list = testStore.paidNow(testStore.read()); testStore.write(list); return { code: 'ok', purchases: list.filter(p => !p.consumed).map(p => Object.assign({}, p)) }; },
+  finish: async o => { const list = testStore.read(), p = list.find(x => x.token === o.token); if (!p) return { code: 'not_owned' }; if (o.consume) p.consumed = true; else p.acknowledged = true; testStore.write(list); return { code: 'ok' }; },
+  buy: id => new Promise(resolve => { testPay = resolve; openSheet('testStore', { id: id }); })
+};
+const liveStore = {
+  products: ids => withTimeout(PLUG.PsstBilling.products({ ids: ids }), 15000),
+  owned: () => withTimeout(PLUG.PsstBilling.owned(), 15000),
+  finish: o => withTimeout(PLUG.PsstBilling.finish(o), 15000),
+  buy: id => PLUG.PsstBilling.buy({ id: id })   // no time limit: the player may be typing card details
+};
+const store = () => storeLive() ? liveStore : testStore;
+async function loadPrices() {
+  if (!storeLive() || (pricesCode === 'ok' && Date.now() - pricesAt < 15 * 60e3)) return;
+  pricesAt = Date.now();
+  try { const r = await liveStore.products(Object.keys(PRODUCTS)); (r.products || []).forEach(p => { if (p.price) PRICES[p.id] = p.price; }); pricesCode = r.code || 'error'; } catch (e) { pricesCode = 'network'; }
+  if (APP.screen === 'shop' || APP.screen === 'settings' || APP.screen === 'send') render();
+}
+/* Gives what Google Play says is paid and not given yet, then finishes those purchases. */
+async function takePurchases(list) {
+  const given = [], waiting = [];
+  for (const p of list || []) {
+    const id = p && p.products && p.products[0], P = PRODUCTS[id];
+    if (!P || !p.token) continue;
+    if (p.state === 'pending') { waiting.push(P); continue; }
+    if (p.state !== 'purchased') continue;
+    if (!S.paid[p.token]) {
+      const had = ownsItem(P);
+      if (P.kind === 'noads') S.noAds = true;
+      else if (P.kind === 'design') S.owned[P.design] = true;
+      else { S.coins += P.coins; S.wordHints += P.hints || 0; }
+      S.paid[p.token] = { p: id, at: Date.now(), o: p.orderId || '' };
+      const keys = Object.keys(S.paid);   // keep the last 200, at most a year
+      keys.filter(k => Date.now() - S.paid[k].at > 365 * 864e5).forEach(k => { delete S.paid[k]; });
+      if (keys.length > 200) keys.sort((a, b) => S.paid[a].at - S.paid[b].at).slice(0, keys.length - 200).forEach(k => { delete S.paid[k]; });
+      save();
+      if (!had) given.push(P);
+    }
+    if (P.kind === 'coins' || !p.acknowledged) store().finish({ token: p.token, consume: P.kind === 'coins' }).catch(() => { /* finished at the next start */ });
+  }
+  return { given: given, waiting: waiting };
+}
+async function purchase(id) {
+  const P = PRODUCTS[id];
+  if (!P || buyingNow || WEBSITE) return;
+  if (ownsItem(P)) { toast(P.name + ' is already yours.'); return; }
+  buyingNow = id; render();
+  let r;
+  try { r = await store().buy(id); } catch (e) { r = { code: 'error' }; }
+  buyingNow = '';
+  if (r.code === 'ok') {
+    const t = await takePurchases(r.purchases);
+    render();
+    if (t.given.length) { SND.coin(); openSheet('bought', { ids: t.given.map(x => Object.keys(PRODUCTS).find(k => PRODUCTS[k] === x)) }); }
+    else if (t.waiting.length) openSheet('payPending', { id: id });
+    return;
+  }
+  if (r.code === 'owned') {   // Google Play says it's already this account's: an earlier purchase not given yet
+    const s = await syncPurchases();
+    render();
+    if (s && s.given.length) { SND.coin(); openSheet('bought', { ids: s.given.map(x => Object.keys(PRODUCTS).find(k => PRODUCTS[k] === x)), earlier: 1 }); }
+    else toast(ownsItem(P) ? P.name + ' is already yours.' : 'Google Play says this purchase is still being finished. Please try again in a minute.');
+    return;
+  }
+  render();
+  if (r.code !== 'canceled') openSheet('buyFail', { code: r.code });
+}
+let syncing = null;
+function syncPurchases() {
+  if (WEBSITE) return Promise.resolve(null);
+  if (!syncing) syncing = (async () => {
+    let r;
+    try { r = await store().owned(); } catch (e) { r = { code: 'network' }; }
+    if (!r || r.code !== 'ok') return { code: (r && r.code) || 'error', given: [], waiting: [], kept: [] };
+    const t = await takePurchases(r.purchases);
+    const kept = (r.purchases || []).filter(p => p.state === 'purchased').map(p => PRODUCTS[p.products && p.products[0]]).filter(P => P && P.kind !== 'coins');
+    return { code: 'ok', given: t.given, waiting: t.waiting, kept: kept };
+  })().finally(() => { syncing = null; });
+  return syncing;
+}
+/* At start, on coming back to the app, and when a pending payment goes through: quiet unless something new came. */
+function onStorePurchases(d) {
+  const go2 = d && d.purchases ? takePurchases(d.purchases) : syncPurchases();
+  go2.then(t => { if (t && t.given && t.given.length) { render(); SND.coin(); toast('Your purchase came through: ' + t.given.map(gaveText).join(', ')); } });
+}
+function startStore() {
+  if (WEBSITE) return;
+  if (storeLive()) { try { PLUG.PsstBilling.addListener('purchases', onStorePurchases); } catch (e) { /* no events */ } }
+  setTimeout(() => onStorePurchases(null), 2500);
 }
 function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) { /* ignore */ } } }
 function jokeLink(id) { const c = jokeCode(id); return c ? APP_URL + '#' + c : null; }
@@ -2959,7 +3209,7 @@ const ACT = {
   // Keep the progress that matters, start the rest fresh; the damaged copy stays in storage under -broken.
   repairSave() {
     try { localStorage.setItem(SAVE_KEY + '-broken', JSON.stringify(S)); } catch (e) { /* full */ }
-    const keep = {}; ['name', 'coins', 'xp', 'solvedCount', 'wordsFound', 'solved', 'book', 'daily', 'set', 'noAds', 'owned', 'senderId', 'blocked', 'created'].forEach(k => { keep[k] = S[k]; });
+    const keep = {}; ['name', 'coins', 'xp', 'solvedCount', 'wordsFound', 'solved', 'book', 'daily', 'set', 'noAds', 'owned', 'paid', 'senderId', 'blocked', 'created'].forEach(k => { keep[k] = S[k]; });
     keep.flags = { onboarded: 1, named: 1, howto: 1, rating: 1, rulesOk: S.flags && S.flags.rulesOk ? 1 : 0 };
     S = mergeSave(JSON.parse(JSON.stringify(keep)));
     save(); APP.play = null; closeSheet(); oopsN = 0;
@@ -3023,7 +3273,7 @@ const ACT = {
   pickDesign(d) {
     const x = DESIGNS.find(z => z.id === d.id);
     if (x.price && !S.owned[x.id] && WEBSITE) { openSheet('getApp'); return; }
-    if (x.price && !S.owned[x.id]) { openSheet('buy', { name: x.name + ' design', price: String(x.price), kind: 'design', id: x.id }); return; }
+    if (x.price && !S.owned[x.id]) { if (PRODUCTS['design_' + x.id]) purchase('design_' + x.id); return; }
     APP.draft.d = d.id; render();
   },
   makePuzzle() {
@@ -3058,14 +3308,14 @@ const ACT = {
     const box = document.getElementById('bcode'), err = document.getElementById('bcerr');
     const s2 = await readBackup(box && box.value);
     if (!s2) { if (err) err.textContent = 'This code does not look right. Copy all of it and try again.'; return; }
-    const keep = { noAds: S.noAds, owned: S.owned };   // purchases stay with this phone and Google Play
+    const keep = { noAds: S.noAds, owned: S.owned, paid: S.paid };   // purchases stay with this phone and Google Play
     S = Object.assign(s2, keep); save(); closeSheet(); APP.play = null;
     applySettings(); go(opened('home') ? 'home' : 'chapters'); planReminders();
     toast('Welcome back! Your progress is here.');
   },
   rulesAgree() { S.flags.rulesOk = 1; save(); closeSheet(); ACT.makePuzzle(); },
   openPage(d) { closeSheet(); openUrl(pageUrl(d.page)); },
-  feedback() { closeSheet(); mailTo('Psst! feedback', 'Hi Psst! team,\n\n' + deviceNote()); },
+  feedback() { writeToUs('other'); },
   toggleHidden() { APP.showHidden = APP.showHidden === false; render(); },
   tryOwn() { APP.recv = APP.preview; startPlay(APP.preview, 'try'); },
   sendMsg() {
@@ -3076,27 +3326,42 @@ const ACT = {
       S.sent.push({ m: m.m, d: m.d, at: Date.now() }); goalBump('send'); save(); go('sendSent');
     });
   },
-  buyNoAds() { openSheet('buy', { name: 'Remove Ads', price: '4.99', kind: 'noads' }); },
-  buyPack(d) { openSheet('buy', { name: d.name, price: d.price, kind: 'pack', coins: Number(d.coins), hints: Number(d.hints) }); },
-  buyConfirm() {
-    const p = APP.sheet && APP.sheet.params; if (!p) return;
-    if (p.kind === 'noads') S.noAds = true;
-    if (p.kind === 'pack') { S.coins += p.coins; S.wordHints += p.hints; }
-    if (p.kind === 'design') { S.owned[p.id] = true; APP.draft.d = p.id; }
-    closeSheet(); save(); render(); SND.coin(); toast('Thank you! (test purchase, no money charged)');
+  buy(d) { purchase(d.id); },
+  testPay(d) {   // the test store: what Google Play would answer
+    const done = testPay, id = APP.sheet && APP.sheet.params && APP.sheet.params.id; testPay = null; closeSheet();
+    if (!done || !PRODUCTS[id]) return;
+    if (d.how === 'cancel') { done({ code: 'canceled' }); return; }
+    if (d.how === 'decline') { done({ code: 'declined' }); return; }
+    const list = testStore.read();
+    if (list.some(p => p.products[0] === id && !p.consumed)) { done({ code: 'owned' }); return; }   // like Google Play: not consumed yet
+    const token = 'test-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), pend = d.how === 'pending';
+    const p = { products: [id], token: token, orderId: pend ? '' : 'TEST.' + token.slice(5, 13).toUpperCase(), state: pend ? 'pending' : 'purchased', acknowledged: false, time: Date.now(), payAt: pend ? Date.now() + 30e3 : 0 };
+    list.push(p); testStore.write(list);
+    if (pend) setTimeout(() => onStorePurchases(null), 31e3);   // the "bank" says yes after 30 seconds
+    done({ code: 'ok', purchases: [Object.assign({}, p)] });
   },
+  async restore() {
+    if (restoring) return;
+    restoring = true; openSheet('restored', { busy: 1 });
+    const r = await syncPurchases();
+    restoring = false; render();
+    if (APP.sheet && APP.sheet.name === 'restored') openSheet('restored', r && r.code === 'ok' ? { given: r.given.map(gaveText), kept: r.kept.map(gaveText), waiting: r.waiting.map(P => P.name) } : { fail: (r && r.code) || 'error' });
+    if (r && r.given.length) SND.coin();
+  },
+  rate() { rateUs(); },
+  writeToUs(d) { writeToUs(d.t); },
+  copyEmail() { copyText(SUPPORT_EMAIL, 'Email address copied.'); },
+  copyMessage() { const p = (APP.sheet && APP.sheet.params) || {}; copyText((p.subject ? p.subject + '\n\n' : '') + (p.body || ''), 'Message copied.'); },
   freeCoins() {
     if (!freeVideosLeft()) { toast('No more free-coin videos today.'); return; }
     closeSheet(); watchVideo('+50 coins', () => { useFreeVideo(); S.coins += 50; save(); render(); SND.coin(); toast('+50 coins'); });
   },
-  restore() { toast(S.noAds ? 'Remove Ads is already active.' : 'Test version: nothing to restore.'); },
   toggleSet(d) {
     if (d.k === 'remind') { toggleRemind(); return; }
     S.set[d.k] = !S.set[d.k]; applySettings(); save(); render();
   },
   setTheme(d) { S.set.theme = d.t; applySettings(); save(); render(); },
-  resetNow() { S = freshSave(); save(); closeSheet(); APP.play = null; startOnboarding(); },
-  rateYes() { closeSheet(); toast(NATIVE ? 'Thank you!' : 'Thanks! In the app this opens the Google Play rating.'); },
+  resetNow() { const keep = { noAds: S.noAds, owned: S.owned, paid: S.paid }; S = Object.assign(freshSave(), keep); save(); closeSheet(); APP.play = null; startOnboarding(); },
   videoClose() { const loading = APP.sheet && APP.sheet.params && APP.sheet.params.loading; vidReq++; clearInterval(vidTimer); vidDone = null; closeSheet(); if (!loading) toast('Closed early: no reward this time.'); },
   adClose() { closeSheet(); const n = adNext; adNext = null; if (n) n(); },
   recvStart() { startPlay(APP.recv, 'recv'); },
@@ -3204,7 +3469,7 @@ function openLink(h) {
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h.indexOf('psst') === 0) openLink(h); });
 if (PLUG.App) {
   PLUG.App.addListener('appUrlOpen', e => openAppUrl(e && e.url));
-  PLUG.App.addListener('appStateChange', st => { if (st && st.isActive) { planReminders(); if (APP.screen === 'home' || APP.screen === 'daily') render(); linksBack(); } });
+  PLUG.App.addListener('appStateChange', st => { if (st && st.isActive) { planReminders(); if (APP.screen === 'home' || APP.screen === 'daily') render(); linksBack(); if (!WEBSITE) onStorePurchases(null); } });
 }
 if (PLUG.LocalNotifications) PLUG.LocalNotifications.addListener('localNotificationActionPerformed', a => {
   const to = a && a.notification && a.notification.extra && a.notification.extra.to;
@@ -3218,7 +3483,7 @@ if (PLUG.App) PLUG.App.addListener('backButton', () => {
 });
 
 /* ---------- boot ---------- */
-if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
+if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { purchase: purchase, syncPurchases: syncPurchases, testStore: testStore, PRODUCTS: PRODUCTS, maybeAskReview: maybeAskReview, deviceNote: deviceNote, CONTACT_TOPICS: CONTACT_TOPICS, go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
 (function boot() {
   try {
     applySettings();
@@ -3232,6 +3497,7 @@ if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { go: go,
       else if (!opened('home')) startPlay(chapterSpec(0, 0), 'chapter');
       else go('home');
       if (NATIVE) { admobInit(); planReminders(); }
+      loadInfo(); startStore();
     };
     if (needAge()) { APP.afterAge = start; go('splash'); openSheet('age'); } else start();
   } catch (e) { logError(e); ROOT.innerHTML = oopsScreen(true); }
