@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2B2263">
-<title>Psst! Jokes and secrets hidden in word searches</title>
+<title>Psst! Joke Word Search</title>
 <meta name="description" content="Find the words, and the leftover letters spell the punchline. Hide a secret message in a puzzle for someone you love.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Psst!">
+<meta property="og:site_name" content="Psst! Joke Word Search">
 <meta property="og:url" content="https://jamesodev.github.io/psst-play/">
 <meta property="og:title" content="Psst! A secret is hiding in this puzzle">
 <meta property="og:description" content="Find the words. The leftover letters spell the secret.">
@@ -757,8 +757,18 @@ const DESIGNS = [
   { id: 'baby', name: 'Baby news', pool: 'baby', bg: '#EFE8FF', card: '#FFFFFF', ink: '#4B32C4', tile: '#F7F3FF', accent: '#8B62F0', icon: 'moon', price: 0 }
 ];
 
+/* Funny examples in the empty message box, a set per design (screens.js, msgIdea): a new one each time a design is
+   picked. Each is a message that could really be sent: no numbers, at most 40 letters, and at most 30 characters so
+   it fits the box on the smallest phones (test/ideas.py checks all of this). */
+const MSG_IDEAS = {
+  birthday: ["You're not old, you're vintage", 'Cake first, questions later', 'Happy birthday, old timer!', 'Another lap around the sun!', 'Make a wish, then share cake'],
+  holiday: ['Have a holly jolly week!', "Snow way you'll guess this", 'Yule love this one, Grandpa', 'Merry everything, Auntie!', 'Save me a cookie, please'],
+  love: ['I like you more than pizza', 'Olive you, a lot', "You're my favorite human", "Let's split the last fry", 'You make my heart do flips'],
+  baby: ['Tiny human arriving soon!', "You're going to be an aunt!", 'We ordered a tiny human', "Guess who's getting a sister?", 'Diaper duty starts soon!']
+};
 
-if (typeof module !== 'undefined') module.exports = Object.assign({ POOLS, CHAPTERS, DESIGNS }, require('./daily.js'));
+
+if (typeof module !== 'undefined') module.exports = Object.assign({ POOLS, CHAPTERS, DESIGNS, MSG_IDEAS }, require('./daily.js'));
 
 /* The daily jokes are in the app. */
 const DAILY = [];
@@ -2093,7 +2103,7 @@ SCREENS.send = () => {
   const tip = msgTip(d.m, chk);
   return '<div class="screen"><div class="top" style="padding-left:1.25rem"><div class="grow"><div class="h1">Secret message</div><div class="sub">Hide your words in a puzzle for someone</div></div></div>' +
     (d.r ? '<div class="pill" style="margin:0.625rem 1.25rem 0;height:1.75rem;background:var(--brand-soft);color:var(--brand-ink)">' + icon('mail', 14) + 'Your reply to ' + esc(d.rname || 'your friend') + '</div>' : '') +
-    '<div class="card" style="margin:0.875rem 1rem 0;padding:1rem"><label for="msg" class="small" style="display:block">Your message</label><textarea id="msg" class="field disp" data-input="msg" rows="2" maxlength="80" placeholder="Happy birthday Mom" style="margin-top:0.5rem;height:5.5rem;resize:none;font-size:1.5rem;font-weight:600;line-height:1.25;border-color:var(--brand)">' + esc(d.m) + '</textarea>' +
+    '<div class="card" style="margin:0.875rem 1rem 0;padding:1rem"><label for="msg" class="small" style="display:block">Your message</label><textarea id="msg" class="field disp" data-input="msg" rows="2" maxlength="80" placeholder="' + esc(msgIdea(d.d)) + '" style="margin-top:0.5rem;height:5.5rem;resize:none;font-size:1.5rem;font-weight:600;line-height:1.25;border-color:var(--brand)">' + esc(d.m) + '</textarea>' +
     '<div class="row" style="margin-top:0.625rem;justify-content:space-between;font-size:.82rem;font-weight:800"><span id="cnt" style="color:' + (n > 40 ? 'var(--danger)' : 'var(--brand-ink)') + '">' + n + ' of 40 letters</span></div><div class="bar" style="height:0.375rem;margin-top:0.375rem"><i id="cntbar" style="width:' + Math.min(100, Math.round(n / 40 * 100)) + '%;background:' + (n > 40 ? 'var(--danger)' : 'var(--brand)') + '"></i></div><div id="tip" class="small" style="margin-top:0.5rem;color:' + (d.m.trim() && !chk.ok ? 'var(--danger)' : 'var(--ink2)') + '">' + esc(tip) + '</div>' +
     '<div class="row" style="margin-top:0.875rem"><label for="from" class="small" style="width:2.875rem">From</label><input id="from" class="field" data-input="from" maxlength="20" value="' + esc(d.n) + '" placeholder="Your first name (optional)" style="height:2.875rem;padding:0 0.875rem"></div></div>' +
     '<div class="sec" style="margin-top:1rem">PICK A DESIGN</div><div class="dgrid">' + DESIGNS.map(x => {
@@ -2260,6 +2270,13 @@ SHEETS.fire = () => '<div style="height:7.5rem;margin:-0.25rem -0.25rem 0;border
   '<button class="btn mid" style="margin-top:1rem" data-act="buyFire">' + coin(20) + 'Keep it for 400 coins</button>' +
   (VIDEOS ? '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="tryFire">' + icon('video', 18) + 'Try it today: watch a video</button>' : '') +
   '<div class="small" style="margin-top:0.5rem;text-align:center">You have ' + fmt(S.coins) + ' coins.</div><button class="link" style="margin-top:0.125rem" data-act="closeSheet">Not now</button>';
+/* The example in the empty message box: one of the picked design's funny lines (MSG_IDEAS), kept until another
+   design is picked or the screen opens again. */
+function msgIdea(d) {
+  const list = MSG_IDEAS[d] || MSG_IDEAS.birthday;
+  if (!APP.idea || APP.idea.d !== d) APP.idea = { d: d, i: Math.floor(Math.random() * list.length) };
+  return list[APP.idea.i % list.length];
+}
 SHEETS.info = p => '<div class="h1" style="font-size:1.55rem">' + esc(p.title) + '</div><div class="sub" style="margin-top:0.625rem;line-height:1.5">' + esc(p.text) + '</div><button class="btn mid" style="margin-top:1.25rem" data-act="closeSheet">OK</button>';
 /* The test store (test versions, PURCHASES_LIVE false): asks what Google Play would answer. Nothing is charged. */
 SHEETS.testStore = p => { const P = PRODUCTS[p.id] || { name: '?', price: '' };
@@ -2847,6 +2864,7 @@ function go(to, params) {
   if (to === 'home' || (to === 'play' && APP.play && APP.play.mode === 'chapter')) setTimeout(maybePrompt, 400);
   if (to === 'chapterDone') { SND.win(); buzz(40); setTimeout(maybeAskReview, 2600); }
   if (to === 'shop' || to === 'settings' || to === 'send') loadPrices();
+  if (to === 'send') APP.idea = null;   // a fresh funny example each time
   if (to === 'settings' && NATIVE) { const was = LINKS.st; checkLinks().then(st => { if (st !== was && APP.screen === 'settings') render(); }); }
 }
 function maybePrompt() {
@@ -3494,7 +3512,7 @@ if (PLUG.App) PLUG.App.addListener('backButton', () => {
 });
 
 /* ---------- boot ---------- */
-if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { purchase: purchase, syncPurchases: syncPurchases, testStore: testStore, PRODUCTS: PRODUCTS, maybeAskReview: maybeAskReview, deviceNote: deviceNote, CONTACT_TOPICS: CONTACT_TOPICS, go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
+if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { MSG_IDEAS: MSG_IDEAS, checkMessage: checkMessage, purchase: purchase, syncPurchases: syncPurchases, testStore: testStore, PRODUCTS: PRODUCTS, maybeAskReview: maybeAskReview, deviceNote: deviceNote, CONTACT_TOPICS: CONTACT_TOPICS, go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
 (function boot() {
   try {
     applySettings();
