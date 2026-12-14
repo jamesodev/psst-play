@@ -1365,16 +1365,56 @@ function loadLocal() {
   }
 }
 let S = loadLocal() || freshSave();
+const LOADED_AT = S.savedAt || 0;   // localStorage's save time at start: the file copy wins if it is newer (adoptFileSave)
 /* Problems are noted (the last 20) so a player's feedback email can include them. */
 function logError(e) {
   try { S.errs.push({ at: Date.now(), m: String((e && (e.stack || e.message)) || e).split('\n').slice(0, 2).join(' | ').slice(0, 240) }); S.errs = S.errs.slice(-20); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e2) { /* nothing more to do */ }
 }
-const FIRST_OPEN = !S.savedAt;
+let FIRST_OPEN = !S.savedAt;   // set again if the file copy of the save is loaded
 let cloud = null, cloudBusy = false, cloudDirty = false, cloudLast = '', cloudTimer = 0;
 function save() {
   S.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ }
+  saveFile();
   if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 2500); }
+}
+/* On Android the save is kept twice: in localStorage (read at once when the game starts) and in a file (PsstNative
+   writeSave). Android's WebView writes localStorage to disk late: when a game saves often, a minute or more after the
+   change, so a favorite or a purchase made just before the app was closed could come back undone. The file is written
+   at once, after every save. At start (boot in main.js) the newer copy wins. Until the file has been read, saves don't
+   touch it, so an old localStorage copy can never overwrite a newer file. */
+let fileReady = false, fileBusy = false, fileDirty = false;
+function saveFile() {
+  if (!fileReady || !NATIVE || !PLUG.PsstNative || !PLUG.PsstNative.writeSave) return;
+  if (fileBusy) { fileDirty = true; return; }
+  fileBusy = true;
+  PLUG.PsstNative.writeSave({ name: 'save', data: JSON.stringify(S) }).catch(() => { /* localStorage still has it */ })
+    .then(() => { fileBusy = false; if (fileDirty) { fileDirty = false; saveFile(); } });
+}
+/* r: what PsstNative.readSave answered (null: no answer). Only a file that was really read (or is really not there
+   yet) lets saves go to the file; after a failed read the file is read again later, and never written before that.
+   since: the save time to beat (at start, localStorage's; on a later try, the game's own, so a newer file still wins). */
+function adoptFileSave(r, since) {
+  if (!r || r.ok === false) { fileRetry(); return false; }
+  let took = false;
+  try {
+    const o = r.data ? JSON.parse(r.data) : null;
+    if (isObj(o) && (o.savedAt || 0) > since) {   // localStorage lost the last changes: take the file's
+      S = mergeSave(o); FIRST_OPEN = !S.savedAt; took = true;
+      try { localStorage.setItem(SAVE_KEY, r.data); } catch (e) { /* storage unavailable */ }
+    }
+  } catch (e) { fileRetry(); return false; }   // a broken file: keep it, and keep localStorage
+  fileReady = true;
+  saveFile();   // the file now holds what the game uses
+  return took;
+}
+let fileTries = 0;
+function fileRetry() {
+  if (fileTries++ >= 3 || !NATIVE || !PLUG.PsstNative || !PLUG.PsstNative.readSave) return;
+  setTimeout(() => {
+    withTimeout(PLUG.PsstNative.readSave({ name: 'save' }), 3000).catch(() => null)
+      .then(r => { if (adoptFileSave(r, S.savedAt || 0)) { applySettings(); render(); } });
+  }, 2000 * fileTries);
 }
 async function cloudPush() {
   if (!cloud) return;
@@ -1660,9 +1700,18 @@ function jokeLinkSpec(code) {
    rebuilt from the jokes themselves). Purchases are not in it: they come back from Google Play. "PSST1-" + base64url(deflate(JSON)). */
 const b64u = bytes => { let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+const b64 = bytes => { let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
 async function squash(bytes, how) {
-  const cs = how === 'in' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw');
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer());
+  try {
+    const cs = how === 'in' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw');
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer());
+  } catch (e) {   // older WebViews (Android 9 and emulators) can't: Java does it (PsstNative.zip)
+    if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.zip) {
+      const r = await PLUG.PsstNative.zip({ how: how, data: b64(bytes) });
+      if (r && r.data) return Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+    }
+    throw e;
+  }
 }
 async function makeBackup() {
   const ch = {};
@@ -1677,8 +1726,7 @@ async function makeBackup() {
     fav: S.book.filter(b => b.fav).map(b => b.id), dy: S.daily, st: S.set, lc: S.lastChapter, sid: S.senderId, bl: S.blocked,
     sp: { fireOwned: S.spots.fireOwned, auto: S.spots.auto, current: S.spots.current }, f: { rulesOk: S.flags.rulesOk, named: S.flags.named, rating: S.flags.rating, level: S.flags.level } };
   const raw = new TextEncoder().encode(JSON.stringify(o));
-  if (typeof CompressionStream === 'undefined') return 'PSST0-' + b64u(raw);
-  return 'PSST1-' + b64u(await squash(raw, 'in'));
+  try { return 'PSST1-' + b64u(await squash(raw, 'in')); } catch (e) { return 'PSST0-' + b64u(raw); }   // unpacked: longer, still fine
 }
 /* A backup code turned back into a saved game, or null if the code is broken. */
 async function readBackup(code) {
@@ -2176,7 +2224,7 @@ SCREENS.settings = () => {
     (NATIVE && LINKS.st ? '<div class="sec">FRIENDS\' LINKS</div><div class="list" style="margin:0 1rem">' + (linksOn()
       ? row('link', 'Links open in Psst!<div class="small" style="font-weight:700">Secret messages and jokes from friends open right here</div>', '<span style="color:var(--good)">' + icon('check', 22, 2.6) + '</span>')
       : row('link', 'Open links in Psst!<div class="small" style="font-weight:700">On this phone, friends\' links open in the browser</div>', '<span style="font-weight:800;color:var(--brand)">Turn on</span>' + chev, 'sheet', ' data-s="links"')) + '</div>' : '') +
-    '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'House rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + (!WEBSITE || PLAY_URL ? row('star', 'Rate Psst!<div class="small" style="font-weight:700">On Google Play</div>', chev, 'rate') : '') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('book', 'Terms of use', chev, 'openPage', ' data-page="terms"') + (NATIVE && ADS_LIVE ? row('eye', 'Ad privacy choices', chev, 'adChoices') : '') + '</div>' +
+    '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'House rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + row('star', 'Rate Psst!<div class="small" style="font-weight:700">On Google Play</div>', chev, 'rate') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('book', 'Terms of use', chev, 'openPage', ' data-page="terms"') + (NATIVE && ADS_LIVE ? row('eye', 'Ad privacy choices', chev, 'adChoices') : '') + '</div>' +
     '<div style="margin:1.25rem 1rem 0"><button class="btn mid ghost" style="color:var(--danger);border-color:#F3C5D3" data-act="sheet" data-s="reset">' + icon('reset', 18) + 'Reset progress</button></div><div class="small" style="text-align:center;margin-top:0.5rem">It asks a second time before anything is deleted.</div>' +
     '<div class="small" style="text-align:center;margin-top:1.125rem">' + (WEBSITE ? 'Psst! on the web' : NATIVE ? (ADS_LIVE ? 'Psst! version 1.0 · build ' : 'Psst! test version · build ') + BUILD : 'Psst! test page') + '</div></div>';
 };
@@ -2244,10 +2292,13 @@ SHEETS.backupMade = p => '<div class="h1" style="font-size:1.6rem">Your backup c
   '<button class="link" style="margin-top:0.375rem" data-act="closeSheet">Done</button>';
 SHEETS.backupUse = () => '<div class="h1" style="font-size:1.6rem">Use a backup code</div><div class="sub" style="margin-top:0.5rem;line-height:1.45">Paste the code from your old phone. It replaces the progress on this ' + (NATIVE ? 'phone' : 'device') + '.</div>' +
   '<label for="bcode" class="small" style="display:block;margin-top:0.875rem">Backup code</label><textarea id="bcode" class="field" rows="4" style="margin-top:0.375rem;font-size:.78rem;font-weight:700;word-break:break-all;resize:none" placeholder="PSST1-..."></textarea><div id="bcerr" class="err" role="alert"></div>' +
-  '<button class="btn mid" style="margin-top:0.875rem" data-act="backupUse">Use this code</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
+  '<button class="btn mid ghost" style="margin-top:0.625rem" data-act="backupPaste">' + icon('copy', 18) + 'Paste the code</button><button class="btn mid" style="margin-top:0.625rem" data-act="backupUse">Use this code</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Cancel</button>';
 SHEETS.reset = () => '<div class="h1" style="font-size:1.6rem">Reset all progress?</div><div class="sub" style="margin-top:0.625rem;line-height:1.45">Your coins, jokes, streak and Cozy Spots go back to the start. Remove Ads stays if you bought it. This can\'t be undone.</div><button class="btn mid ghost" style="margin-top:1.25rem;color:var(--danger);border-color:#F3C5D3" data-act="resetNow">Yes, reset everything</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Keep my progress</button>';
 /* Test versions only: where Google Play's rating card would appear (maybeAskReview in main.js). */
 SHEETS.reviewTest = () => '<div style="text-align:center"><span class="small" style="display:inline-block;padding:0.25rem 0.625rem;border-radius:62.4375rem;background:var(--warm-bg);color:var(--warm-ink);font-weight:800;letter-spacing:0.0312rem">TEST VERSION</span>' +
+  '<div class="popin" style="margin:0.75rem auto 0;width:4rem;height:4rem;border-radius:1.25rem;background:#FFF6DB;display:flex;align-items:center;justify-content:center">' + star(38) + '</div><div class="h1" style="margin-top:0.625rem;font-size:1.5rem">Rate Psst! on Google Play</div>' +
+  '<div class="sub" style="margin-top:0.5rem;line-height:1.45">In the copy from Google Play, Google\'s own rating card shows here. This test copy opens the game\'s Google Play page instead.</div></div>' +
+  '<button class="btn mid" style="margin-top:1.125rem" data-act="rate">' + icon('star', 20) + 'Rate on Google Play</button><button class="link" style="margin-top:0.375rem" data-act="closeSheet">Not now</button>';
   '<div class="popin" style="margin-top:0.75rem;display:flex;justify-content:center;gap:0.25rem">' + star(34) + star(34) + star(34) + star(34) + star(34) + '</div><div class="h1" style="margin-top:0.625rem;font-size:1.5rem">Google Play\'s rating card goes here</div>' +
   '<div class="sub" style="margin-top:0.5rem;line-height:1.45">In the copy from Google Play, Google shows its own small rating card at this moment: after the first finished chapter, and after the fifth. Google decides whether it shows (it limits how often), and copies not from Google Play never show it.</div></div>' +
   '<button class="btn mid" style="margin-top:1.125rem" data-act="closeSheet">OK</button>';
@@ -3084,17 +3135,22 @@ function writeToUs(t) {
   closeSheet();
   mailTo(T.subject, 'Hi Psst! team,\n\n' + T.ask + deviceNote(T.t === 'pay'));
 }
-function copyText(text, done) {
-  const ok = () => toast(done || 'Copied.');
-  const old = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-624.9375rem;top:0'; document.body.appendChild(t); t.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; } t.remove(); if (r) ok(); else toast('Could not copy. Press and hold the text to copy it.'); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+async function copyText(text, done, failed) {
+  const ok = () => { toast(done || 'Copied.'); return true; };
+  if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.copy) { try { const r = await withTimeout(PLUG.PsstNative.copy({ text: text, label: 'Psst!' }), 3000); if (r && r.ok) return ok(); } catch (e) { /* the browser's way */ } }
+  if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(text); return ok(); } catch (e) { /* the old way */ } }
+  const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-624.9375rem;top:0'; document.body.appendChild(t); t.select();
+  let r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; } t.remove();
+  if (r) return ok();
+  if (failed) failed(); else toast('Could not copy. Press and hold the text to copy it.');
+  return false;
 }
 
 /* ---------- rating ----------
    Google Play's rules: never ask "do you like it?" first, and never put its rating card behind a button (it may not
    show). So the card is asked for at a happy moment (the first finished chapter, and the fifth), and the "Rate Psst!"
    row opens the game's Google Play page instead. Copies not from Google Play can't show the card: the test version
-   shows where it would appear. */
+   shows where it would appear, with a button to the game's Google Play page. */
 function maybeAskReview() {
   if (WEBSITE || APP.screen !== 'chapterDone' || APP.sheet) return;
   const n = CHAPTERS.filter((c, k) => chapterDone(k)).length, key = n >= 5 ? 'rate5' : n >= 1 ? 'rate1' : '';
@@ -3104,9 +3160,9 @@ function maybeAskReview() {
   else openSheet('reviewTest');
 }
 function rateUs() {
-  if (NATIVE && onPlay() && PLUG.PsstNative && PLUG.PsstNative.openStore) { PLUG.PsstNative.openStore().catch(() => {}); return; }
-  if (PLAY_URL) { openUrl(PLAY_URL); return; }
-  toast('Psst! isn\'t on Google Play yet. Once it is, this opens its page so you can rate it.');
+  closeSheet();
+  if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.openStore) { PLUG.PsstNative.openStore().catch(() => {}); return; }
+  openUrl(PLAY_URL || 'https://play.google.com/store/apps/details?id=' + APP_PACKAGE);
 }
 
 /* ---------- purchases ----------
@@ -3132,7 +3188,14 @@ function gaveText(P) {
 const TEST_STORE_KEY = 'psst-test-store-v1';   // the test store's own record: like Google Play, it outlives Reset progress
 const testStore = {
   read() { try { const o = JSON.parse(localStorage.getItem(TEST_STORE_KEY) || '{}'); return Array.isArray(o.list) ? o.list : []; } catch (e) { return []; } },
-  write(list) { try { localStorage.setItem(TEST_STORE_KEY, JSON.stringify({ list: list.slice(-80) })); } catch (e) { /* full */ } },
+  write(list) {
+    const t = JSON.stringify({ list: list.slice(-80), at: Date.now() });
+    try { localStorage.setItem(TEST_STORE_KEY, t); } catch (e) { /* full */ }
+    if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.writeSave) PLUG.PsstNative.writeSave({ name: 'store', data: t }).catch(() => {});
+  },
+  adopt(data) {   // at start: the file copy, if localStorage lost newer purchases (see saveFile in core.js)
+    try { const f = data ? JSON.parse(data) : null, l = JSON.parse(localStorage.getItem(TEST_STORE_KEY) || '{}'); if (f && Array.isArray(f.list) && (f.at || 0) > (l.at || 0)) localStorage.setItem(TEST_STORE_KEY, data); } catch (e) { /* keep localStorage */ }
+  },
   paidNow(list) { const now = Date.now(); list.forEach(p => { if (p.state === 'pending' && now >= p.payAt) { p.state = 'purchased'; p.orderId = 'TEST.' + p.token.slice(5, 13).toUpperCase(); } }); return list; },
   products: async ids => ({ code: 'ok', products: ids.map(id => ({ id: id, price: PRODUCTS[id].price })) }),
   owned: async () => { const list = testStore.paidNow(testStore.read()); testStore.write(list); return { code: 'ok', purchases: list.filter(p => !p.consumed).map(p => Object.assign({}, p)) }; },
@@ -3329,8 +3392,16 @@ const ACT = {
     catch (e) { logError(e); toast('Sorry, the backup code could not be made.'); }
   },
   backupCopy() {
-    const code = APP.backupCode || '';
-    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast('Backup code copied.'), () => { const t = document.querySelector('#sheet textarea'); if (t) { t.focus(); t.select(); } toast('Select the code and copy it.'); });
+    copyText(APP.backupCode || '', 'Backup code copied.', () => { const t = document.querySelector('#sheet textarea'); if (t) { t.focus(); t.select(); } toast('Press and hold the code, then tap Copy.'); });
+  },
+  async backupPaste() {
+    let text = '';
+    if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.paste) { try { const r = await withTimeout(PLUG.PsstNative.paste(), 3000); text = (r && r.text) || ''; } catch (e) { text = ''; } }
+    if (!text && navigator.clipboard && navigator.clipboard.readText) { try { text = await navigator.clipboard.readText(); } catch (e) { text = ''; } }
+    const box = document.getElementById('bcode'), err = document.getElementById('bcerr');
+    if (!text.trim()) { if (err) err.textContent = 'Nothing to paste. Copy the code on your old phone first, or press and hold in the box and tap Paste.'; return; }
+    if (box) box.value = text.trim();
+    if (err) err.textContent = /^\s*PSST[01]-/.test(text) ? '' : 'That doesn\'t look like a backup code. It starts with PSST1-.';
   },
   backupShare() { shareText('My Psst! backup code:', APP.backupCode || ''); },
   async backupUse() {
@@ -3512,8 +3583,15 @@ if (PLUG.App) PLUG.App.addListener('backButton', () => {
 });
 
 /* ---------- boot ---------- */
-if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { MSG_IDEAS: MSG_IDEAS, checkMessage: checkMessage, purchase: purchase, syncPurchases: syncPurchases, testStore: testStore, PRODUCTS: PRODUCTS, maybeAskReview: maybeAskReview, deviceNote: deviceNote, CONTACT_TOPICS: CONTACT_TOPICS, go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
+if (!WEBSITE && /[?&]psst-test\b/.test(location.search)) window.PSST = { makeBackup: makeBackup, readBackup: readBackup, MSG_IDEAS: MSG_IDEAS, checkMessage: checkMessage, purchase: purchase, syncPurchases: syncPurchases, testStore: testStore, PRODUCTS: PRODUCTS, maybeAskReview: maybeAskReview, deviceNote: deviceNote, CONTACT_TOPICS: CONTACT_TOPICS, go: go, render: render, startPlay: startPlay, chapterSpec: chapterSpec, dailySpec: dailySpec, messageSpec: messageSpec, openSheet: openSheet, closeSheet: closeSheet, finishPuzzle: finishPuzzle, foundWord: foundWord, jokeLink: jokeLink, encodeMsg: encodeMsg, APP: APP, LINKS: LINKS, maybeAskLinks: maybeAskLinks, todayKey: todayKey, save: function () { return S; }, setFontScale: function (f) { FONT_SCALE = f; applyScale(); render(); } };
 (function boot() {
+  if (NATIVE && PLUG.PsstNative && PLUG.PsstNative.readSave && !boot.read) {   // the file copy of the save first (saveFile in core.js)
+    boot.read = 1;
+    const t0 = Date.now();
+    Promise.all([withTimeout(PLUG.PsstNative.readSave({ name: 'save' }), 2500).catch(() => null), withTimeout(PLUG.PsstNative.readSave({ name: 'store' }), 2500).catch(() => null)])
+      .then(([sv, st]) => { adoptFileSave(sv, LOADED_AT); testStore.adopt(st && st.ok !== false ? st.data : ''); APP.bootMs = Date.now() - t0; boot(); });
+    return;
+  }
   try {
     applySettings();
     const start = async () => {
