@@ -294,7 +294,7 @@ html[data-dark="1"] .fchip.on{background:var(--brand-ink);border-color:var(--bra
    After changing one: run build.py again (see README.md). */
 
 // Your email. Players' reports and feedback open their email app addressed to it, and it shows on the privacy page.
-const SUPPORT_EMAIL = '';
+const SUPPORT_EMAIL = 'james.odev@outlook.com';
 
 // The game's Google Play page, once it is there (https://play.google.com/store/apps/details?id=com.psstgame.app).
 // The website's "Get the app" buttons open it; until then they say the app is coming soon.
@@ -305,7 +305,7 @@ const PLAY_URL = '';
 //   'teen'  = 13 and older
 //   'kids'  = under 13 only: every player gets kid-safe ads
 //   ''      = not decided yet (no age question)
-const AUDIENCE = '';
+const AUDIENCE = 'teen';
 
 // Real ads: true once the AdMob ad unit IDs below are your own (and your AdMob app ID is in android/app/src/main/AndroidManifest.xml).
 // While false, the Android app shows Google's test ads.
@@ -2229,7 +2229,7 @@ SCREENS.settings = () => {
       : row('link', 'Open links in Psst!<div class="small" style="font-weight:700">On this phone, friends\' links open in the browser</div>', '<span style="font-weight:800;color:var(--brand)">Turn on</span>' + chev, 'sheet', ' data-s="links"')) + '</div>' : '') +
     '<div class="sec">HELP AND PRIVACY</div><div class="list" style="margin:0 1rem">' + row('help', 'How to play', chev, 'sheet', ' data-s="howto"') + row('mail', 'House rules', chev, 'sheet', ' data-s="rules"') + row('chat', 'Contact us', chev, 'sheet', ' data-s="contact"') + row('star', 'Rate Psst!<div class="small" style="font-weight:700">On Google Play</div>', chev, 'rate') + row('shield', 'Privacy policy', chev, 'sheet', ' data-s="privacy"') + row('book', 'Terms of use', chev, 'openPage', ' data-page="terms"') + (NATIVE && ADS_LIVE ? row('eye', 'Ad privacy choices', chev, 'adChoices') : '') + '</div>' +
     '<div style="margin:1.25rem 1rem 0"><button class="btn mid ghost" style="color:var(--danger);border-color:#F3C5D3" data-act="sheet" data-s="reset">' + icon('reset', 18) + 'Reset progress</button></div><div class="small" style="text-align:center;margin-top:0.5rem">It asks a second time before anything is deleted.</div>' +
-    '<div class="small" style="text-align:center;margin-top:1.125rem">' + (WEBSITE ? 'Psst! on the web' : NATIVE ? (ADS_LIVE ? 'Psst! version 1.0 · build ' : 'Psst! test version · build ') + BUILD : 'Psst! test page') + '</div></div>';
+    '<div class="small" style="text-align:center;margin-top:1.125rem">' + (WEBSITE ? 'Psst! on the web' : NATIVE ? (INFO.fromPlay ? 'Psst! version ' + (INFO.version || '1.0') + ' · build ' : 'Psst! test version · build ') + BUILD : 'Psst! test page') + '</div></div>';
 };
 
 /* ---------- sheets ---------- */
